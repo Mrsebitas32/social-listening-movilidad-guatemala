@@ -1,0 +1,2649 @@
+{
+  "meta": {
+    "subject": "Movilidad en Guatemala",
+    "projectId": "1397740531",
+    "provider": "Escucha Digital Brum",
+    "sourceMechanism": "Conectado en directo vía conector MCP autorizado (Proyecto Metroriel #1397740531, 30 días cerrados del 20 nov al 19 dic 2026) + análisis estratégico en 6 pilares y carga CSV opcional.",
+    "liveSyncStatus": "Sincronizado con datos reales verificados de Metroriel al corte cerrado del 19 dic 2026 (excluye el día parcial 20 dic).",
+    "planDocumented": "Arquitectura analítica por ejes de conversación: mención directa MetroRiel/FEGUA, marco legal (Decreto 24-2026), AeroMetro, transporte público y ruido vial ampliado.",
+    "windows": {
+      "w30": {
+        "id": "w30",
+        "label": "20 nov – 19 dic 2026",
+        "days": 30,
+        "generatedDate": "2026-12-20"
+      }
+    },
+    "noiseCaveat": "El monitoreo amplio captura 13.054 menciones sobre movilidad y tránsito en Guatemala (incluyendo 8.131 sobre tránsito/Calle Martí y 1.038 sobre AeroMetro, más notas de transporte de otros países). Al aislar las referencias explícitas a MetroRiel / Metro Riel / FEGUA se obtienen 249 menciones directas (2,58 M de alcance), concentradas en X (45,8%) y Noticias (29,7%)."
+  },
+  "strategicReport": {
+    "methodologicalNote": "Diferencia clave frente al monitoreo básico: en lugar de contar menciones sueltas, este informe cruza Share of Voice competitivo en Guatemala, sentimiento diario ligado a hitos, trayectoria quincenal de narrativas (20 nov–04 dic vs. 05–19 dic), estructura empírica de actores, conversación por corredor territorial y matriz accionable de decisiones.",
+    "pillar1_shareOfVoice": {
+      "gtTotalMentions": 846,
+      "globalTotalMentions": 2347,
+      "gtSystems": [
+        {
+          "system": "AeroMetro",
+          "mentions": 465,
+          "sovPct": 55,
+          "reach": 5458790,
+          "positive": 117,
+          "negative": 75,
+          "posPct": 25.2,
+          "negPct": 16.1,
+          "netSentimentPp": 9.1,
+          "color": "#008991",
+          "role": "Teleférico municipal en obra (70% línea 1); lidera Share of Voice y saldo positivo (+9,0 pp) gracias a entrega física visible."
+        },
+        {
+          "system": "Transmetro / TuBus",
+          "mentions": 277,
+          "sovPct": 32.7,
+          "reach": 3414147,
+          "positive": 37,
+          "negative": 41,
+          "posPct": 13.4,
+          "negPct": 14.8,
+          "netSentimentPp": -1.4,
+          "color": "#682C7C",
+          "role": "Sistema municipal operativo diario; alta mención de servicio e incidentes puntuales, balance casi neutro (-1,4 pp)."
+        },
+        {
+          "system": "MetroRiel / FEGUA",
+          "mentions": 104,
+          "sovPct": 12.3,
+          "reach": 1499834,
+          "positive": 2,
+          "negative": 18,
+          "posPct": 1.9,
+          "negPct": 17.3,
+          "netSentimentPp": -15.4,
+          "color": "#F2BB39",
+          "role": "Proyecto ferroviario en estructuración (Decreto 24-2026); apenas 12,3% del SoV GT y mayor saldo neto negativo (-15,4 pp)."
+        }
+      ],
+      "globalSystems": [
+        {
+          "system": "Transmetro / TuBus",
+          "mentions": 1060,
+          "sovPct": 45.2,
+          "reach": 9118631,
+          "positive": 161,
+          "negative": 278,
+          "posPct": 15.2,
+          "negPct": 26.2,
+          "netSentimentPp": -11,
+          "color": "#682C7C",
+          "role": "Sistema de buses municipales (1.060 menciones totales en el monitor; balance neto -11,0 pp)."
+        },
+        {
+          "system": "AeroMetro",
+          "mentions": 1038,
+          "sovPct": 44.2,
+          "reach": 11108048,
+          "positive": 219,
+          "negative": 295,
+          "posPct": 21.1,
+          "negPct": 28.4,
+          "netSentimentPp": -7.3,
+          "color": "#008991",
+          "role": "1.038 menciones totales (incluye notas comparadas y ruido externo de Quito; balance -7,3 pp)."
+        },
+        {
+          "system": "MetroRiel / FEGUA",
+          "mentions": 249,
+          "sovPct": 10.6,
+          "reach": 2580516,
+          "positive": 14,
+          "negative": 63,
+          "posPct": 5.6,
+          "negPct": 25.3,
+          "netSentimentPp": -19.7,
+          "color": "#F2BB39",
+          "role": "249 menciones explícitas totales (10,6% de los 3 sistemas; 5,6% pos vs 25,3% neg → -19,7 pp)."
+        }
+      ]
+    },
+    "pillar2_sentimentEvents": [
+      {
+        "date": "2026-11-20",
+        "shortDate": "20 nov",
+        "directMentions": 34,
+        "gtMentions": 124,
+        "gtNet": -7,
+        "title": "Decreto 24-2026 y avance catastral 60%",
+        "driver": "Informe de FEGUA al Congreso detalla 60% en 20,5 km Centra Sur–Centra Norte.",
+        "tone": "Informativo / Neutro"
+      },
+      {
+        "date": "2026-11-26",
+        "shortDate": "26–27 nov",
+        "directMentions": 21,
+        "gtMentions": 216,
+        "gtNet": 5,
+        "title": "Recorte al presupuesto 2027 en el Congreso",
+        "driver": "Se divulga recorte de >50% a fondos propuestos; X acusa redirección hacia alcaldías.",
+        "tone": "Crítico en X (6 neg. directas)"
+      },
+      {
+        "date": "2026-12-08",
+        "shortDate": "06–09 dic",
+        "directMentions": 49,
+        "gtMentions": 739,
+        "gtNet": -22,
+        "title": "Contratación directa, costo US$1B y vía",
+        "driver": "República cuestiona excepciones en compras públicas; Soy502 cifra costo en ~US$1.000M; pico de 338 menc. GT el 9 dic.",
+        "tone": "Alta fricción reputacional"
+      },
+      {
+        "date": "2026-12-10",
+        "shortDate": "10–14 dic",
+        "directMentions": 38,
+        "gtMentions": 1153,
+        "gtNet": -17,
+        "title": "Licitaciones 2027, cruces y AeroMetro 70%",
+        "driver": "Prensa fija horizonte post-2028; contraste con reapertura de carriles y avance físico del 70% en AeroMetro.",
+        "tone": "Mixto / Comparativo"
+      },
+      {
+        "date": "2026-12-16",
+        "shortDate": "16–18 dic",
+        "directMentions": 19,
+        "gtMentions": 593,
+        "gtNet": 24,
+        "title": "Debate Q800M, Calle Martí y buses alternos",
+        "driver": "Pico negativo directo del mes (6 neg. el 16 dic) por debate de inversión vs entrega de obra.",
+        "tone": "Polarizado (X & TikTok)"
+      }
+    ],
+    "pillar3_narrativeTrajectories": [
+      {
+        "id": "T1",
+        "name": "AeroMetro y competencia de infraestructura",
+        "query": "AeroMetro OR Aerometro",
+        "q1": 388,
+        "q2": 650,
+        "deltaPct": 67.5,
+        "total": 1038,
+        "reach": 11108048,
+        "pos": 219,
+        "neg": 295,
+        "posPct": 21.1,
+        "negPct": 28.4,
+        "story": "Narrativa en clara expansión (+67.5% en 2ª quincena): captura atención ciudadana por obras en Roosevelt y Mixco.",
+        "trajectory": "Creciente"
+      },
+      {
+        "id": "T2",
+        "name": "Demoras históricas y horizonte 2027–2028",
+        "query": "retraso OR atraso OR promesa OR 2027 OR 2028 OR 2014",
+        "q1": 420,
+        "q2": 454,
+        "deltaPct": 8.1,
+        "total": 874,
+        "reach": 6568041,
+        "pos": 56,
+        "neg": 61,
+        "posPct": 6.4,
+        "negPct": 7,
+        "story": "Sube +8.1% en 2ª quincena (420 → 454) al difundirse que no habrá inauguración antes de enero 2028 y tras recorte 2027.",
+        "trajectory": "Al alza (+8,1%)"
+      },
+      {
+        "id": "T3",
+        "name": "Derecho de vía, familias y cruces viales",
+        "query": "catastral OR derecho de via OR familias OR vivienda OR cruces OR arboles",
+        "q1": 500,
+        "q2": 473,
+        "deltaPct": -5.4,
+        "total": 973,
+        "reach": 7860095,
+        "pos": 77,
+        "neg": 57,
+        "posPct": 7.9,
+        "negPct": 5.9,
+        "story": "Se mantiene alta (973 menc.; 500 en Q1 vs 473 en Q2) movida por ~300 afectaciones, 60+ cruces y debate ambiental.",
+        "trajectory": "Estable (-5.4%)"
+      },
+      {
+        "id": "T4",
+        "name": "Presupuesto, deuda y costo US$980M–$1B",
+        "query": "presupuesto OR millones OR recorte OR endeudamiento OR financiamiento",
+        "q1": 448,
+        "q2": 375,
+        "deltaPct": -16.3,
+        "total": 823,
+        "reach": 6249918,
+        "pos": 44,
+        "neg": 63,
+        "posPct": 5.3,
+        "negPct": 7.7,
+        "story": "Fuerte pico en Q1 por recorte 2027 (448 menc.) y réplica en Q2 (375 menc.) tras publicarse costo estimado.",
+        "trajectory": "Moderando (-16.3%)"
+      },
+      {
+        "id": "T5",
+        "name": "Contratación directa y transparencia FEGUA",
+        "query": "contratacion OR corrupcion OR desvio OR directa OR transparencia",
+        "q1": 217,
+        "q2": 203,
+        "deltaPct": -6.5,
+        "total": 420,
+        "reach": 3622406,
+        "pos": 26,
+        "neg": 35,
+        "posPct": 6.2,
+        "negPct": 8.3,
+        "story": "Eje de riesgo cualitativo (420 menc.; -6.5% Q2 vs Q1) con picos críticos del 6–10 dic tras columnas en República.",
+        "trajectory": "Constante (-6.5%)"
+      },
+      {
+        "id": "T6",
+        "name": "Conversación explícita MetroRiel / FEGUA",
+        "query": "Metroriel OR \"Metro Riel\" OR FEGUA",
+        "q1": 132,
+        "q2": 117,
+        "deltaPct": -11.4,
+        "total": 249,
+        "reach": 2580516,
+        "pos": 14,
+        "neg": 63,
+        "posPct": 5.6,
+        "negPct": 25.3,
+        "story": "Impulso legislativo inicial en Q1 (132 menc. por Decreto 24-2026) frente a cobertura técnica y crítica en Q2 (117 menc.).",
+        "trajectory": "Estable (-11.4%)"
+      }
+    ],
+    "pillar4_actorMap": {
+      "sampleSize": 50,
+      "lowInfluenceNegSampleSize": 25,
+      "tiers": [
+        {
+          "tier": "Medios Tradicionales y Digitales",
+          "count": 21,
+          "sharePct": 42,
+          "positiveCount": 1,
+          "negativeCount": 1,
+          "neutralCount": 19,
+          "negativeRatePct": 4.8,
+          "totalFollowers": 25996176,
+          "examples": [
+            "Noti7 (6.090.046)",
+            "Prensa Libre (3.882.265)",
+            "Telediario (3.592.913)",
+            "Soy502 (3.106.855)",
+            "soy_502 (645.872)"
+          ]
+        },
+        {
+          "tier": "Actores Institucionales",
+          "count": 4,
+          "sharePct": 8,
+          "positiveCount": 1,
+          "negativeCount": 0,
+          "neutralCount": 3,
+          "negativeRatePct": 0,
+          "totalFollowers": 618437,
+          "examples": [
+            "Organismo Legislativo (318.114)",
+            "CongresoGuate (203.409)",
+            "DiariodeCA (96.015)",
+            "GuatemalaUk (899)"
+          ]
+        },
+        {
+          "tier": "Voces Ciudadanas / Creadores",
+          "count": 13,
+          "sharePct": 26,
+          "positiveCount": 1,
+          "negativeCount": 8,
+          "neutralCount": 4,
+          "negativeRatePct": 61.5,
+          "totalFollowers": 366824,
+          "examples": [
+            "duvaliercasta (2413)",
+            "luisaguirre1010 (169.031)",
+            "VjavierHndz (2666)",
+            "La_ReVoluZzion (2735)",
+            "elizabethgbm (1350)"
+          ]
+        },
+        {
+          "tier": "Micro-cuentas <1k seg. (X)",
+          "count": 12,
+          "sharePct": 24,
+          "positiveCount": 0,
+          "negativeCount": 11,
+          "neutralCount": 1,
+          "negativeRatePct": 91.7,
+          "totalFollowers": 4541,
+          "examples": [
+            "Barret_O_ (550)",
+            "AnaLuciaHenlm6 (37)",
+            "Rxbito (7)",
+            "elchapinerrante (297)",
+            "ElBetoGT (263)"
+          ]
+        }
+      ],
+      "topAuthorsSample": [
+        {
+          "name": "duvaliercasta",
+          "url": "http://twitter.com/duvaliercasta",
+          "source": "x",
+          "followers": 2413,
+          "influenceScore": 5,
+          "sentiment": "negative",
+          "date": "2026-11-24",
+          "tier": "Voces Ciudadanas / Creadores",
+          "topMentionUrl": "http://x.com/duvaliercasta/status/2125261961466171839"
+        },
+        {
+          "name": "Noti7",
+          "url": "http://www.facebook.com/111568212199245",
+          "source": "facebook",
+          "followers": 6090046,
+          "influenceScore": 10,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "https://www.facebook.com/reel/2949339112132260"
+        },
+        {
+          "name": "Barret_O_",
+          "url": "http://twitter.com/Barret_O_",
+          "source": "x",
+          "followers": 550,
+          "influenceScore": 5,
+          "sentiment": "negative",
+          "date": "2026-11-27",
+          "tier": "Micro-cuentas <1k seg. (X)",
+          "topMentionUrl": "http://x.com/Barret_O_/status/2126425408228807060"
+        },
+        {
+          "name": "Prensa Libre",
+          "url": "http://www.facebook.com/345419408148",
+          "source": "facebook",
+          "followers": 3882265,
+          "influenceScore": 6,
+          "sentiment": "neutral",
+          "date": "2026-12-16",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "https://www.facebook.com/reel/1150932400881100"
+        },
+        {
+          "name": "Telediario",
+          "url": "http://www.facebook.com/111535845575380",
+          "source": "facebook",
+          "followers": 3592913,
+          "influenceScore": 6,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "https://www.facebook.com/reel/4573906656159623"
+        },
+        {
+          "name": "Soy502",
+          "url": "http://www.facebook.com/531132203602321",
+          "source": "facebook",
+          "followers": 3106855,
+          "influenceScore": 6,
+          "sentiment": "neutral",
+          "date": "2026-12-09",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "https://www.facebook.com/552797677050377/posts/1505842315079237"
+        },
+        {
+          "name": "luisaguirre1010",
+          "url": "https://www.tiktok.com/@luisaguirre1010",
+          "source": "tiktok",
+          "followers": 169031,
+          "influenceScore": 5,
+          "sentiment": "negative",
+          "date": "2026-11-25",
+          "tier": "Voces Ciudadanas / Creadores",
+          "topMentionUrl": "https://www.tiktok.com/@luisaguirre1010/video/7712298589640281396"
+        },
+        {
+          "name": "soy_502",
+          "url": "https://www.instagram.com/soy_502",
+          "source": "instagram",
+          "followers": 645872,
+          "influenceScore": 10,
+          "sentiment": "neutral",
+          "date": "2026-12-09",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "https://www.instagram.com/p/Dgu1bTUmwbG"
+        },
+        {
+          "name": "EmisorasUnidas",
+          "url": "http://twitter.com/EmisorasUnidas",
+          "source": "x",
+          "followers": 1509659,
+          "influenceScore": 1,
+          "sentiment": "neutral",
+          "date": "2026-11-21",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "http://x.com/EmisorasUnidas/status/2124378592650125384"
+        },
+        {
+          "name": "soy_502",
+          "url": "http://twitter.com/soy_502",
+          "source": "x",
+          "followers": 1508298,
+          "influenceScore": 1,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "http://x.com/soy_502/status/2123797104825192882"
+        },
+        {
+          "name": "Noti7Guatemala",
+          "url": "http://twitter.com/Noti7Guatemala",
+          "source": "x",
+          "followers": 1372378,
+          "influenceScore": 1,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "http://x.com/Noti7Guatemala/status/2123843382393082165"
+        },
+        {
+          "name": "Última Hora Guatemala",
+          "url": "http://www.facebook.com/100655791761342",
+          "source": "facebook",
+          "followers": 857127,
+          "influenceScore": 10,
+          "sentiment": "positive",
+          "date": "2026-12-11",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "https://www.facebook.com/497552415753891/posts/1594850699357385"
+        },
+        {
+          "name": "TN23NOTICIAS",
+          "url": "http://twitter.com/TN23NOTICIAS",
+          "source": "x",
+          "followers": 617431,
+          "influenceScore": 10,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "http://x.com/TN23NOTICIAS/status/2123843340647186542"
+        },
+        {
+          "name": "lahoragt",
+          "url": "http://twitter.com/lahoragt",
+          "source": "x",
+          "followers": 600797,
+          "influenceScore": 10,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "http://x.com/lahoragt/status/2123853212394365317"
+        },
+        {
+          "name": "Radio Punto",
+          "url": "http://www.facebook.com/368473271762",
+          "source": "facebook",
+          "followers": 1080483,
+          "influenceScore": 1,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "https://www.facebook.com/reel/1689207412616503"
+        },
+        {
+          "name": "Telenoticias Chimaltenango",
+          "url": "http://www.facebook.com/206270232788188",
+          "source": "facebook",
+          "followers": 147636,
+          "influenceScore": 5,
+          "sentiment": "neutral",
+          "date": "2026-11-26",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "https://www.facebook.com/699600365541496/posts/1586865050148352"
+        },
+        {
+          "name": "ElHeraldoGuate",
+          "url": "http://twitter.com/ElHeraldoGuate",
+          "source": "x",
+          "followers": 1694,
+          "influenceScore": 1,
+          "sentiment": "neutral",
+          "date": "2026-12-01",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "http://x.com/ElHeraldoGuate/status/2127843763166802025"
+        },
+        {
+          "name": "Organismo Legislativo",
+          "url": "http://www.facebook.com/588639177814655",
+          "source": "facebook",
+          "followers": 318114,
+          "influenceScore": 7,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Actores Institucionales",
+          "topMentionUrl": "https://www.facebook.com/366952588809339/posts/1640185481486037"
+        },
+        {
+          "name": "RadioPuntoGT",
+          "url": "http://twitter.com/RadioPuntoGT",
+          "source": "x",
+          "followers": 238400,
+          "influenceScore": 6,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "http://x.com/RadioPuntoGT/status/2123852917123768539"
+        },
+        {
+          "name": "República",
+          "url": "http://www.facebook.com/281554395331686",
+          "source": "facebook",
+          "followers": 295904,
+          "influenceScore": 6,
+          "sentiment": "negative",
+          "date": "2026-12-06",
+          "tier": "Medios Tradicionales y Digitales",
+          "topMentionUrl": "https://www.facebook.com/645773310924911/posts/1645876797581219"
+        },
+        {
+          "name": "CongresoGuate",
+          "url": "http://twitter.com/CongresoGuate",
+          "source": "x",
+          "followers": 203409,
+          "influenceScore": 6,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "tier": "Actores Institucionales",
+          "topMentionUrl": "http://x.com/CongresoGuate/status/2123844784892592337"
+        },
+        {
+          "name": "AnaLuciaHenlm6",
+          "url": "http://twitter.com/AnaLuciaHenlm6",
+          "source": "x",
+          "followers": 37,
+          "influenceScore": 1,
+          "sentiment": "negative",
+          "date": "2026-12-06",
+          "tier": "Micro-cuentas <1k seg. (X)",
+          "topMentionUrl": "http://x.com/AnaLuciaHenlm6/status/2129672194594877784"
+        },
+        {
+          "name": "DiariodeCA",
+          "url": "http://twitter.com/DiariodeCA",
+          "source": "x",
+          "followers": 96015,
+          "influenceScore": 10,
+          "sentiment": "neutral",
+          "date": "2026-11-25",
+          "tier": "Actores Institucionales",
+          "topMentionUrl": "http://x.com/DiariodeCA/status/2125560139801325746"
+        },
+        {
+          "name": "Rxbito",
+          "url": "http://twitter.com/Rxbito",
+          "source": "x",
+          "followers": 7,
+          "influenceScore": 1,
+          "sentiment": "negative",
+          "date": "2026-12-07",
+          "tier": "Micro-cuentas <1k seg. (X)",
+          "topMentionUrl": "http://x.com/Rxbito/status/2130196689851949494"
+        }
+      ],
+      "lowAuthorityCritics": [
+        {
+          "handle": "@Rxbito",
+          "followers": 7,
+          "score": 1,
+          "sentiment": "Negativo",
+          "pattern": "Perfil mínimo (<10 seg.) en X atacando obras en Atanasio"
+        },
+        {
+          "handle": "@CalixDopado",
+          "followers": 9,
+          "score": 1,
+          "sentiment": "Negativo",
+          "pattern": "Perfil mínimo (<10 seg.) en X con señalamiento directo"
+        },
+        {
+          "handle": "@AnaLuciaHenlm6",
+          "followers": 37,
+          "score": 1,
+          "sentiment": "Negativo",
+          "pattern": "Cuenta micro alfanumérica crítica hacia FEGUA"
+        },
+        {
+          "handle": "@7ab3e6a4505c45d",
+          "followers": 423,
+          "score": 4,
+          "sentiment": "Negativo",
+          "pattern": "Identificador tipo hash hexadecimal replicando narrativa de atraso"
+        },
+        {
+          "handle": "@elchapinerrante",
+          "followers": 297,
+          "score": 3,
+          "sentiment": "Negativo",
+          "pattern": "Micro-cuenta crítica sobre presupuesto y ejecución"
+        },
+        {
+          "handle": "@ElBetoGT",
+          "followers": 263,
+          "score": 3,
+          "sentiment": "Negativo",
+          "pattern": "Micro-cuenta crítica con alta negatividad en coyuntura vial"
+        }
+      ],
+      "methodCaveat": "Clasificación empírica sobre los 50 principales autores que mencionaron directamente MetroRiel/FEGUA más la muestra de baja autoridad (influencia 0–3). Las micro-cuentas <1.000 seguidores en X muestran 91,7% tono negativo en la muestra directa (frente a 4,8% en medios y 0% en institucionales), sin inferir automatización (bots) más allá de los indicadores observables de huella y seguidores."
+    },
+    "pillar5_territorialBreakdown": [
+      {
+        "corridor": "Mixco · Calzada Roosevelt · El Milagro",
+        "mentions": 655,
+        "reach": 7085292,
+        "positive": 50,
+        "negative": 60,
+        "dominantTheme": "Centro de transferencia CINTRA Roosevelt (AeroMetro), cierres en Zona 7, tala de árboles en camellones y embotellamientos en El Trébol / El Milagro.",
+        "sentimentTag": "Tensión por obras y tráfico",
+        "relevanceToMetroriel": "Demuestra cómo la ciudadanía reacciona a intervenciones físicas en corredores viales cuando hay comunicación de transbordos."
+      },
+      {
+        "corridor": "Villa Nueva · Aguilar Batres · Ruta al Pacífico",
+        "mentions": 507,
+        "reach": 14575710,
+        "positive": 19,
+        "negative": 40,
+        "dominantTheme": "Bloqueos en Pacífico/Bárcenas, atrasos en Línea 7 de Transmetro, fallas mecánicas e invasión de carril exclusivo; pico de alcance viral (9,59 M el 29 nov).",
+        "sentimentTag": "Fricción alta (2:1 neg/pos)",
+        "relevanceToMetroriel": "Eje sur crítico conectado hacia Centra Sur (extremo sur de los 20,5 km del MetroRiel) con alta demanda insatisfecha."
+      },
+      {
+        "corridor": "Eje Central MetroRiel (Calle Martí · Atanasio · Centra Sur–Norte · Pamplona)",
+        "mentions": 386,
+        "reach": 5760747,
+        "positive": 37,
+        "negative": 39,
+        "dominantTheme": "Trazo oficial Centra Sur–Centra Norte (20,5 km), desvíos en Calle Martí, alertas por 60+ cruces y posible tala en Atanasio Tzul, y enlace en Puente Pamplona.",
+        "sentimentTag": "Equilibrado / Técnico",
+        "relevanceToMetroriel": "Corredor directo del proyecto: aquí se concentran los riesgos de obra, cruces viales y oportunidad de intermodalidad."
+      },
+      {
+        "corridor": "Santa Catarina Pinula · CA-1 Oriente · San Miguel Petapa",
+        "mentions": 369,
+        "reach": 3718462,
+        "positive": 31,
+        "negative": 32,
+        "dominantTheme": "Saturación en CA-1 Oriente (20–45 min km 10–Zona 10), desvíos en Puente Tecún Umán / Av. Petapa, accidentes de transporte pesado y reclamo por falta de transporte masivo.",
+        "sentimentTag": "Demanda latente de solución",
+        "relevanceToMetroriel": "Audiencia metropolitana receptiva a infraestructura masiva ordenada que reduzca tiempos de traslado hacia zonas 9, 10 y 12."
+      }
+    ],
+    "pillar6_strategicActions": {
+      "amplify": [
+        {
+          "title": "Respaldo técnico internacional (Fase 0 UK) + avance catastral 60%",
+          "channel": "TikTok, Instagram, Prensa nacional",
+          "rationale": "Combate de raíz la narrativa de \"promesa vacía desde 2014\" con evidencia técnica verificable en 20,5 km."
+        },
+        {
+          "title": "Integración intermodal (Centra Sur, Puente Pamplona, AeroMetro, Transmetro)",
+          "channel": "Videos explicativos y mapas 3D / infografías",
+          "rationale": "Aprovecha el 55% de SoV de AeroMetro y el dolor diario en Mixco (655), Villa Nueva (507) y Pinula/Petapa (369) posicionando a MetroRiel como columna vertebral del sistema."
+        },
+        {
+          "title": "Activar voz visual propia (hoy 0 menciones propias frente a 27,4% pos. en TikTok)",
+          "channel": "TikTok e Instagram propios de proyecto",
+          "rationale": "El 100% de la conversación actual es ganada/externa; abrir vocería visual capturará la franja favorable donde el negativismo cae por debajo de 6% (IG)."
+        }
+      ],
+      "counter": [
+        {
+          "title": "Blindaje y transparencia en FEGUA (Decreto 24-2026)",
+          "channel": "Prensa económica (República, Prensa Libre, Soy502)",
+          "rationale": "Neutraliza el mayor riesgo reputacional (\"contratación directa y desvío\") mediante portal de auditoría preventiva y comités técnicos independientes."
+        },
+        {
+          "title": "Hoja de ruta honesta 2026–2028 y solución social a ~300 familias",
+          "channel": "Vocería técnica / Diálogos territoriales",
+          "rationale": "Explicar hitos trimestrales previos a la licitación de fines de 2027 evita que la falta de obra civil se interprete como parálisis."
+        },
+        {
+          "title": "Claridad financiera plurianual frente al recorte 2027",
+          "channel": "Comunicación legislativa y medios digitales",
+          "rationale": "Desmontar la confusión entre Q800M presupuestales y el costo total mixto estimado (US$980M–$1B)."
+        }
+      ],
+      "ignore": [
+        {
+          "title": "Ataques de cuentas micro/anónimas en X (<1.000 seg.)",
+          "channel": "X (Twitter)",
+          "rationale": "Perfiles con 7–423 seguidores registran 91,7% negatividad en la muestra directa pero mínimo alcance orgánico; responderles amplifica su relato."
+        },
+        {
+          "title": "Ruido vial cotidiano no atribuible al proyecto (8.131 menciones)",
+          "channel": "Monitor general",
+          "rationale": "Picos virales como el incidente en ruta al Pacífico (11,89 M alcance) o recapeos puntuales distorsionan el volumen si no se separan con filtros Booleanos."
+        },
+        {
+          "title": "Cobertura internacional homónima (Quito, Buenos Aires, CDMX)",
+          "channel": "Configuración de búsquedas",
+          "rationale": "Excluir términos geográficos externos en reportes directivos para mantener precisión local en Guatemala."
+        }
+      ]
+    }
+  },
+  "window30d": {
+    "summary": {
+      "totalMentions": 13054,
+      "totalReach": 135638896,
+      "positiveMentions": 1529,
+      "positivePct": 11.7,
+      "negativeMentions": 1535,
+      "negativePct": 11.8,
+      "neutralMentions": 9990,
+      "neutralPct": 76.5,
+      "directLabel": "MetroRiel / FEGUA directo",
+      "directMentions": 249,
+      "directReach": 2580516,
+      "directPositive": 14,
+      "directPositivePct": 5.6,
+      "directNegative": 63,
+      "directNegativePct": 25.3,
+      "gtMentions": 4345,
+      "gtReach": 45644782,
+      "gtPositive": 516,
+      "gtNegative": 545,
+      "ownedMentions": 0,
+      "earnedMentions": 13054,
+      "aerometroMentions": 1038,
+      "transmetroMentions": 2275,
+      "transitMentions": 8131,
+      "legislativeMentions": 809,
+      "peakDay": {
+        "date": "2026-12-09",
+        "label": "09 dic 2026",
+        "reach": 8159379,
+        "reachDisplay": "8,16 M",
+        "mentions": 770,
+        "reason": "Pico de conversación vial en Ciudad de Guatemala (770 menciones) acompañado de notas sobre costo estimado de MetroRiel (~US$980M–$1B) en Soy502."
+      },
+      "reachPeakDay": {
+        "date": "2026-11-29",
+        "label": "29 nov 2026",
+        "reach": 11891263,
+        "reachDisplay": "11,89 M",
+        "mentions": 268,
+        "reason": "Video viral de incidente vial en ruta al Pacífico amplificado en TikTok (9,08 M de alcance solo en ese canal)."
+      },
+      "mostCriticalPlatform": {
+        "name": "X (Twitter)",
+        "negativeRatePct": 31.4,
+        "detail": "820 menciones negativas sobre 2.611 totales (53,4% de toda la negatividad del proyecto) y 45,8% de las menciones directas a MetroRiel."
+      },
+      "mostFavorablePlatform": {
+        "name": "TikTok",
+        "positiveRatePct": 27.4,
+        "detail": "275 menciones positivas sobre 1.005 totales y 22,12 M de alcance acumulado."
+      },
+      "highlights": [
+        {
+          "title": "Pico directo MetroRiel (20 nov · 34 menciones · 728 mil alc.):",
+          "metric": "Entrada en vigor del Decreto 24-2026 y reporte catastral 60%",
+          "detail": "FEGUA presentó avances de los 20,5 km entre Centra Sur y Centra Norte ante el Congreso tras cobrar vigencia la Ley MetroRiel el 19 de noviembre."
+        },
+        {
+          "title": "Pico de debate 09–11 dic (2.238 menciones totales):",
+          "metric": "328 menciones negativas en tres días",
+          "detail": "Confluencia de tráfico decembrino en GT, cobertura de costos (US$1.000 M sin financiamiento definido) y reasignaciones presupuestarias."
+        }
+      ],
+      "localVsNational": [
+        {
+          "scope": "Conversación geolocalizada en Guatemala",
+          "sharePct": 33.3,
+          "topics": "4345 menciones (45,64 M alcance) con debate local sobre FEGUA, presupuesto 2027, AeroMetro y tráfico capitalino."
+        },
+        {
+          "scope": "Sin geolocalización explícita o contexto regional",
+          "sharePct": 66.7,
+          "topics": "8709 menciones en prensa, videos y redes sin etiqueta geográfica GT o ruido regional de transporte."
+        }
+      ]
+    },
+    "emotions": {
+      "totalTagged": 4776,
+      "positiveGroupPct": 60.4,
+      "negativeGroupPct": 39.6,
+      "analyticalNote": "Alegría (23,6%), Anticipación (20,4%) y Confianza (15,0%) predominan en avances de infraestructura, reaperturas viales y expectativas de movilidad; Enojo (18,1%), Asco/Rechazo (6,3%) y Miedo (6,0%) responden a demoras históricas, sospechas sobre contrataciones en FEGUA y congestionamiento.",
+      "items": [
+        {
+          "key": "joy",
+          "label": "Alegría (Joy)",
+          "count": 1126,
+          "polarity": "positive",
+          "note": "Avances en infraestructura vial, reapertura de carriles y humor en TikTok/FB",
+          "pct": 23.6
+        },
+        {
+          "key": "anticipation",
+          "label": "Anticipación (Anticipation)",
+          "count": 976,
+          "polarity": "positive",
+          "note": "Expectativa por fases del MetroRiel, conexión AeroMetro y planificaciones viales",
+          "pct": 20.4
+        },
+        {
+          "key": "anger",
+          "label": "Enojo (Anger)",
+          "count": 865,
+          "polarity": "negative",
+          "note": "Demoras acumuladas desde 2014, congestión vial y críticas al recorte presupuestario",
+          "pct": 18.1
+        },
+        {
+          "key": "trust",
+          "label": "Confianza (Trust)",
+          "count": 715,
+          "polarity": "positive",
+          "note": "Cobertura técnica sobre estudios UK/FEGUA, aval legislativo (Decreto 24-2026) y transporte masivo",
+          "pct": 15
+        },
+        {
+          "key": "disgust",
+          "label": "Asco / Rechazo (Disgust)",
+          "count": 302,
+          "polarity": "negative",
+          "note": "Señalamientos de contratación directa y temor a desvío o mal uso de fondos públicos",
+          "pct": 6.3
+        },
+        {
+          "key": "fear",
+          "label": "Miedo (Fear)",
+          "count": 286,
+          "polarity": "negative",
+          "note": "Accidentes viales en rutas principales, impacto arbóreo y desalojos en derecho de vía",
+          "pct": 6
+        },
+        {
+          "key": "distrust",
+          "label": "Desconfianza (Distrust)",
+          "count": 212,
+          "polarity": "negative",
+          "note": "Dudas sobre fechas reales de ejecución (2027–2028) y endeudamiento de FEGUA",
+          "pct": 4.4
+        },
+        {
+          "key": "sadness",
+          "label": "Tristeza (Sadness)",
+          "count": 153,
+          "polarity": "negative",
+          "note": "Incidentes de tránsito graves y frustración ciudadana por horas perdidas en tráfico",
+          "pct": 3.2
+        },
+        {
+          "key": "irony",
+          "label": "Ironía (Irony)",
+          "count": 74,
+          "polarity": "negative",
+          "note": "Sátira en X/TikTok comparando promesas ferroviarias frente al tráfico cotidiano",
+          "pct": 1.5
+        },
+        {
+          "key": "surprise",
+          "label": "Sorpresa (Surprise)",
+          "count": 67,
+          "polarity": "positive",
+          "note": "Reacciones a cifras de inversión (US$980M–$1.000M) y cierres imprevistos",
+          "pct": 1.4
+        }
+      ]
+    },
+    "platforms": [
+      {
+        "platform": "Facebook",
+        "mentions": 3617,
+        "sharePct": 27.7,
+        "positiveCount": 549,
+        "negativeCount": 294,
+        "positiveRatePct": 15.2,
+        "negativeRatePct": 8.1,
+        "reach": 63614707,
+        "contentTypes": "Notas compartidas, reportes viales y videos cortos",
+        "dominantOrigin": "Medios informativos, páginas comunitarias y tránsito municipal",
+        "ecosystemRole": "Mayor volumen y alcance (63,6 M); amplifica reportajes de MetroRiel y alertas de tráfico"
+      },
+      {
+        "platform": "X (Twitter)",
+        "mentions": 2611,
+        "sharePct": 20,
+        "positiveCount": 319,
+        "negativeCount": 820,
+        "positiveRatePct": 12.2,
+        "negativeRatePct": 31.4,
+        "reach": 24059307,
+        "contentTypes": "Hilos de opinión, debate legislativo y quejas viales",
+        "dominantOrigin": "Opinión pública, periodistas, Congreso y usuarios críticos",
+        "ecosystemRole": "Lidera la conversación directa de MetroRiel (45,8%) y concentra la mayor negatividad (31,4%)"
+      },
+      {
+        "platform": "News",
+        "mentions": 2377,
+        "sharePct": 18.2,
+        "positiveCount": 56,
+        "negativeCount": 59,
+        "positiveRatePct": 2.4,
+        "negativeRatePct": 2.5,
+        "reach": 17284607,
+        "contentTypes": "Cobertura periodística, decretos y análisis presupuestario",
+        "dominantOrigin": "Prensa Libre, Soy502, La Hora, República, Emisoras Unidas, DCA",
+        "ecosystemRole": "Ancla informativa neutral (95%+ neutra) sobre Decreto 24-2026, costos y plazos 2027–2028"
+      },
+      {
+        "platform": "YouTube/Videos",
+        "mentions": 1728,
+        "sharePct": 13.2,
+        "positiveCount": 55,
+        "negativeCount": 88,
+        "positiveRatePct": 3.2,
+        "negativeRatePct": 5.1,
+        "reach": 5497411,
+        "contentTypes": "Noticieros, comentarios políticos y reportajes viales",
+        "dominantOrigin": "Canales informativos y análisis de coyuntura regional",
+        "ecosystemRole": "Exposición audiovisual de coyuntura urbana con bajo nivel de polarización (5,1% neg.)"
+      },
+      {
+        "platform": "Instagram",
+        "mentions": 1426,
+        "sharePct": 10.9,
+        "positiveCount": 259,
+        "negativeCount": 80,
+        "positiveRatePct": 18.2,
+        "negativeRatePct": 5.6,
+        "reach": 2247180,
+        "contentTypes": "Carruseles informativos, infografías y reels ciudadanos",
+        "dominantOrigin": "Medios digitales (Soy502) y cuentas informativas urbanas",
+        "ecosystemRole": "Balance favorable (18,2% pos. vs 5,6% neg.) en piezas explicativas de ciudad y transporte"
+      },
+      {
+        "platform": "TikTok",
+        "mentions": 1005,
+        "sharePct": 7.7,
+        "positiveCount": 275,
+        "negativeCount": 182,
+        "positiveRatePct": 27.4,
+        "negativeRatePct": 18.1,
+        "reach": 22120445,
+        "contentTypes": "Reels de obras, tráfico, humor vial y crítica generacional",
+        "dominantOrigin": "Creadores locales, Cablevía/AeroMetro y noticieros cortos",
+        "ecosystemRole": "Segundo mayor alcance (22,1 M); combina respaldo a obras (27,4% pos.) con crítica a demoras"
+      },
+      {
+        "platform": "Blogs/Web",
+        "mentions": 290,
+        "sharePct": 2.2,
+        "positiveCount": 16,
+        "negativeCount": 7,
+        "positiveRatePct": 5.5,
+        "negativeRatePct": 2.4,
+        "reach": 800803,
+        "contentTypes": "Artículos de análisis, blogs especializados y documentos",
+        "dominantOrigin": "Análisis legal/académico, portales web y repositorios",
+        "ecosystemRole": "Profundiza en excepciones de contratación de FEGUA y políticas de movilidad"
+      }
+    ],
+    "dailySeries": [
+      {
+        "date": "2026-11-20",
+        "shortDate": "20 nov",
+        "mentions": 378,
+        "reach": 5864386,
+        "positive": 43,
+        "negative": 35,
+        "neutral": 300,
+        "gtMentions": 124,
+        "gtPositive": 14,
+        "gtNegative": 21,
+        "gtNet": -7,
+        "directMentions": 34,
+        "directPositive": 0,
+        "directNegative": 1,
+        "directNet": -1,
+        "directReach": 728098,
+        "aerometroMentions": 16
+      },
+      {
+        "date": "2026-11-21",
+        "shortDate": "21 nov",
+        "mentions": 231,
+        "reach": 3041317,
+        "positive": 27,
+        "negative": 18,
+        "neutral": 186,
+        "gtMentions": 59,
+        "gtPositive": 5,
+        "gtNegative": 11,
+        "gtNet": -6,
+        "directMentions": 7,
+        "directPositive": 0,
+        "directNegative": 0,
+        "directNet": 0,
+        "directReach": 45556,
+        "aerometroMentions": 11
+      },
+      {
+        "date": "2026-11-22",
+        "shortDate": "22 nov",
+        "mentions": 235,
+        "reach": 2667240,
+        "positive": 31,
+        "negative": 21,
+        "neutral": 183,
+        "gtMentions": 44,
+        "gtPositive": 2,
+        "gtNegative": 9,
+        "gtNet": -7,
+        "directMentions": 4,
+        "directPositive": 2,
+        "directNegative": 1,
+        "directNet": 1,
+        "directReach": 31011,
+        "aerometroMentions": 27
+      },
+      {
+        "date": "2026-11-23",
+        "shortDate": "23 nov",
+        "mentions": 411,
+        "reach": 4380019,
+        "positive": 45,
+        "negative": 54,
+        "neutral": 312,
+        "gtMentions": 130,
+        "gtPositive": 19,
+        "gtNegative": 24,
+        "gtNet": -5,
+        "directMentions": 9,
+        "directPositive": 0,
+        "directNegative": 4,
+        "directNet": -4,
+        "directReach": 102756,
+        "aerometroMentions": 42
+      },
+      {
+        "date": "2026-11-24",
+        "shortDate": "24 nov",
+        "mentions": 370,
+        "reach": 3766660,
+        "positive": 37,
+        "negative": 44,
+        "neutral": 289,
+        "gtMentions": 118,
+        "gtPositive": 13,
+        "gtNegative": 22,
+        "gtNet": -9,
+        "directMentions": 14,
+        "directPositive": 0,
+        "directNegative": 5,
+        "directNet": -5,
+        "directReach": 190722,
+        "aerometroMentions": 29
+      },
+      {
+        "date": "2026-11-25",
+        "shortDate": "25 nov",
+        "mentions": 372,
+        "reach": 3338237,
+        "positive": 66,
+        "negative": 41,
+        "neutral": 265,
+        "gtMentions": 102,
+        "gtPositive": 23,
+        "gtNegative": 12,
+        "gtNet": 11,
+        "directMentions": 13,
+        "directPositive": 3,
+        "directNegative": 2,
+        "directNet": 1,
+        "directReach": 97091,
+        "aerometroMentions": 41
+      },
+      {
+        "date": "2026-11-26",
+        "shortDate": "26 nov",
+        "mentions": 456,
+        "reach": 5352966,
+        "positive": 63,
+        "negative": 35,
+        "neutral": 358,
+        "gtMentions": 126,
+        "gtPositive": 20,
+        "gtNegative": 14,
+        "gtNet": 6,
+        "directMentions": 14,
+        "directPositive": 0,
+        "directNegative": 2,
+        "directNet": -2,
+        "directReach": 69164,
+        "aerometroMentions": 26
+      },
+      {
+        "date": "2026-11-27",
+        "shortDate": "27 nov",
+        "mentions": 442,
+        "reach": 4799643,
+        "positive": 47,
+        "negative": 33,
+        "neutral": 362,
+        "gtMentions": 90,
+        "gtPositive": 11,
+        "gtNegative": 12,
+        "gtNet": -1,
+        "directMentions": 7,
+        "directPositive": 0,
+        "directNegative": 4,
+        "directNet": -4,
+        "directReach": 141121,
+        "aerometroMentions": 14
+      },
+      {
+        "date": "2026-11-28",
+        "shortDate": "28 nov",
+        "mentions": 307,
+        "reach": 4162266,
+        "positive": 27,
+        "negative": 18,
+        "neutral": 262,
+        "gtMentions": 83,
+        "gtPositive": 6,
+        "gtNegative": 8,
+        "gtNet": -2,
+        "directMentions": 1,
+        "directPositive": 0,
+        "directNegative": 1,
+        "directNet": -1,
+        "directReach": 4125,
+        "aerometroMentions": 17
+      },
+      {
+        "date": "2026-11-29",
+        "shortDate": "29 nov",
+        "mentions": 268,
+        "reach": 11891263,
+        "positive": 21,
+        "negative": 19,
+        "neutral": 228,
+        "gtMentions": 68,
+        "gtPositive": 6,
+        "gtNegative": 11,
+        "gtNet": -5,
+        "directMentions": 1,
+        "directPositive": 0,
+        "directNegative": 0,
+        "directNet": 0,
+        "directReach": 277,
+        "aerometroMentions": 10
+      },
+      {
+        "date": "2026-11-30",
+        "shortDate": "30 nov",
+        "mentions": 392,
+        "reach": 3423425,
+        "positive": 33,
+        "negative": 31,
+        "neutral": 328,
+        "gtMentions": 111,
+        "gtPositive": 11,
+        "gtNegative": 17,
+        "gtNet": -6,
+        "directMentions": 6,
+        "directPositive": 0,
+        "directNegative": 3,
+        "directNet": -3,
+        "directReach": 2838,
+        "aerometroMentions": 24
+      },
+      {
+        "date": "2026-12-01",
+        "shortDate": "1 dic",
+        "mentions": 422,
+        "reach": 3278087,
+        "positive": 45,
+        "negative": 36,
+        "neutral": 341,
+        "gtMentions": 104,
+        "gtPositive": 16,
+        "gtNegative": 15,
+        "gtNet": 1,
+        "directMentions": 6,
+        "directPositive": 0,
+        "directNegative": 0,
+        "directNet": 0,
+        "directReach": 27065,
+        "aerometroMentions": 23
+      },
+      {
+        "date": "2026-12-02",
+        "shortDate": "2 dic",
+        "mentions": 370,
+        "reach": 3092662,
+        "positive": 32,
+        "negative": 38,
+        "neutral": 300,
+        "gtMentions": 99,
+        "gtPositive": 11,
+        "gtNegative": 15,
+        "gtNet": -4,
+        "directMentions": 7,
+        "directPositive": 0,
+        "directNegative": 2,
+        "directNet": -2,
+        "directReach": 24193,
+        "aerometroMentions": 16
+      },
+      {
+        "date": "2026-12-03",
+        "shortDate": "3 dic",
+        "mentions": 445,
+        "reach": 3620348,
+        "positive": 60,
+        "negative": 36,
+        "neutral": 349,
+        "gtMentions": 131,
+        "gtPositive": 25,
+        "gtNegative": 15,
+        "gtNet": 10,
+        "directMentions": 8,
+        "directPositive": 0,
+        "directNegative": 4,
+        "directNet": -4,
+        "directReach": 16740,
+        "aerometroMentions": 30
+      },
+      {
+        "date": "2026-12-04",
+        "shortDate": "4 dic",
+        "mentions": 451,
+        "reach": 4292276,
+        "positive": 58,
+        "negative": 44,
+        "neutral": 349,
+        "gtMentions": 143,
+        "gtPositive": 20,
+        "gtNegative": 18,
+        "gtNet": 2,
+        "directMentions": 1,
+        "directPositive": 0,
+        "directNegative": 1,
+        "directNet": -1,
+        "directReach": 700,
+        "aerometroMentions": 62
+      },
+      {
+        "date": "2026-12-05",
+        "shortDate": "5 dic",
+        "mentions": 344,
+        "reach": 4297752,
+        "positive": 45,
+        "negative": 37,
+        "neutral": 262,
+        "gtMentions": 97,
+        "gtPositive": 16,
+        "gtNegative": 11,
+        "gtNet": 5,
+        "directMentions": 3,
+        "directPositive": 2,
+        "directNegative": 1,
+        "directNet": 1,
+        "directReach": 24038,
+        "aerometroMentions": 32
+      },
+      {
+        "date": "2026-12-06",
+        "shortDate": "6 dic",
+        "mentions": 301,
+        "reach": 2652647,
+        "positive": 31,
+        "negative": 48,
+        "neutral": 222,
+        "gtMentions": 90,
+        "gtPositive": 8,
+        "gtNegative": 17,
+        "gtNet": -9,
+        "directMentions": 12,
+        "directPositive": 2,
+        "directNegative": 4,
+        "directNet": -2,
+        "directReach": 62502,
+        "aerometroMentions": 43
+      },
+      {
+        "date": "2026-12-07",
+        "shortDate": "7 dic",
+        "mentions": 423,
+        "reach": 3932355,
+        "positive": 49,
+        "negative": 47,
+        "neutral": 327,
+        "gtMentions": 151,
+        "gtPositive": 22,
+        "gtNegative": 18,
+        "gtNet": 4,
+        "directMentions": 16,
+        "directPositive": 0,
+        "directNegative": 3,
+        "directNet": -3,
+        "directReach": 124520,
+        "aerometroMentions": 48
+      },
+      {
+        "date": "2026-12-08",
+        "shortDate": "8 dic",
+        "mentions": 512,
+        "reach": 4563266,
+        "positive": 41,
+        "negative": 79,
+        "neutral": 392,
+        "gtMentions": 160,
+        "gtPositive": 15,
+        "gtNegative": 23,
+        "gtNet": -8,
+        "directMentions": 9,
+        "directPositive": 0,
+        "directNegative": 7,
+        "directNet": -7,
+        "directReach": 27099,
+        "aerometroMentions": 80
+      },
+      {
+        "date": "2026-12-09",
+        "shortDate": "9 dic",
+        "mentions": 770,
+        "reach": 8159379,
+        "positive": 77,
+        "negative": 119,
+        "neutral": 574,
+        "gtMentions": 338,
+        "gtPositive": 35,
+        "gtNegative": 59,
+        "gtNet": -24,
+        "directMentions": 12,
+        "directPositive": 0,
+        "directNegative": 1,
+        "directNet": -1,
+        "directReach": 253250,
+        "aerometroMentions": 85
+      },
+      {
+        "date": "2026-12-10",
+        "shortDate": "10 dic",
+        "mentions": 738,
+        "reach": 7168840,
+        "positive": 71,
+        "negative": 117,
+        "neutral": 550,
+        "gtMentions": 352,
+        "gtPositive": 25,
+        "gtNegative": 49,
+        "gtNet": -24,
+        "directMentions": 21,
+        "directPositive": 0,
+        "directNegative": 3,
+        "directNet": -3,
+        "directReach": 335965,
+        "aerometroMentions": 62
+      },
+      {
+        "date": "2026-12-11",
+        "shortDate": "11 dic",
+        "mentions": 730,
+        "reach": 5475642,
+        "positive": 96,
+        "negative": 92,
+        "neutral": 542,
+        "gtMentions": 286,
+        "gtPositive": 31,
+        "gtNegative": 28,
+        "gtNet": 3,
+        "directMentions": 4,
+        "directPositive": 1,
+        "directNegative": 2,
+        "directNet": -1,
+        "directReach": 25882,
+        "aerometroMentions": 46
+      },
+      {
+        "date": "2026-12-12",
+        "shortDate": "12 dic",
+        "mentions": 430,
+        "reach": 4910162,
+        "positive": 41,
+        "negative": 49,
+        "neutral": 340,
+        "gtMentions": 180,
+        "gtPositive": 17,
+        "gtNegative": 9,
+        "gtNet": 8,
+        "directMentions": 5,
+        "directPositive": 0,
+        "directNegative": 2,
+        "directNet": -2,
+        "directReach": 82913,
+        "aerometroMentions": 23
+      },
+      {
+        "date": "2026-12-13",
+        "shortDate": "13 dic",
+        "mentions": 357,
+        "reach": 3670296,
+        "positive": 55,
+        "negative": 45,
+        "neutral": 257,
+        "gtMentions": 131,
+        "gtPositive": 15,
+        "gtNegative": 13,
+        "gtNet": 2,
+        "directMentions": 4,
+        "directPositive": 0,
+        "directNegative": 2,
+        "directNet": -2,
+        "directReach": 2352,
+        "aerometroMentions": 19
+      },
+      {
+        "date": "2026-12-14",
+        "shortDate": "14 dic",
+        "mentions": 548,
+        "reach": 3896876,
+        "positive": 72,
+        "negative": 61,
+        "neutral": 415,
+        "gtMentions": 204,
+        "gtPositive": 22,
+        "gtNegative": 24,
+        "gtNet": -2,
+        "directMentions": 4,
+        "directPositive": 0,
+        "directNegative": 0,
+        "directNet": 0,
+        "directReach": 20035,
+        "aerometroMentions": 34
+      },
+      {
+        "date": "2026-12-15",
+        "shortDate": "15 dic",
+        "mentions": 389,
+        "reach": 2348386,
+        "positive": 70,
+        "negative": 58,
+        "neutral": 261,
+        "gtMentions": 133,
+        "gtPositive": 23,
+        "gtNegative": 11,
+        "gtNet": 12,
+        "directMentions": 4,
+        "directPositive": 2,
+        "directNegative": 0,
+        "directNet": 2,
+        "directReach": 3868,
+        "aerometroMentions": 36
+      },
+      {
+        "date": "2026-12-16",
+        "shortDate": "16 dic",
+        "mentions": 598,
+        "reach": 7741666,
+        "positive": 71,
+        "negative": 101,
+        "neutral": 426,
+        "gtMentions": 207,
+        "gtPositive": 30,
+        "gtNegative": 9,
+        "gtNet": 21,
+        "directMentions": 15,
+        "directPositive": 2,
+        "directNegative": 6,
+        "directNet": -4,
+        "directReach": 103036,
+        "aerometroMentions": 70
+      },
+      {
+        "date": "2026-12-17",
+        "shortDate": "17 dic",
+        "mentions": 555,
+        "reach": 3526906,
+        "positive": 74,
+        "negative": 71,
+        "neutral": 410,
+        "gtMentions": 209,
+        "gtPositive": 27,
+        "gtNegative": 19,
+        "gtNet": 8,
+        "directMentions": 2,
+        "directPositive": 0,
+        "directNegative": 1,
+        "directNet": -1,
+        "directReach": 951,
+        "aerometroMentions": 36
+      },
+      {
+        "date": "2026-12-18",
+        "shortDate": "18 dic",
+        "mentions": 496,
+        "reach": 4325773,
+        "positive": 59,
+        "negative": 66,
+        "neutral": 371,
+        "gtMentions": 177,
+        "gtPositive": 22,
+        "gtNegative": 23,
+        "gtNet": -1,
+        "directMentions": 2,
+        "directPositive": 0,
+        "directNegative": 0,
+        "directNet": 0,
+        "directReach": 19726,
+        "aerometroMentions": 22
+      },
+      {
+        "date": "2026-12-19",
+        "shortDate": "19 dic",
+        "mentions": 313,
+        "reach": 1998155,
+        "positive": 42,
+        "negative": 42,
+        "neutral": 229,
+        "gtMentions": 98,
+        "gtPositive": 6,
+        "gtNegative": 8,
+        "gtNet": -2,
+        "directMentions": 4,
+        "directPositive": 0,
+        "directNegative": 1,
+        "directNet": -1,
+        "directReach": 12922,
+        "aerometroMentions": 14
+      }
+    ],
+    "aiTopics": [
+      {
+        "id": 1,
+        "name": "Ley MetroRiel Guatemala",
+        "emoji": "🚆",
+        "mentions": 5138,
+        "reach": 61038497,
+        "shareOfVoice": 97.79,
+        "posPct": 11,
+        "neuPct": 77.3,
+        "negPct": 11.7,
+        "description": "El presidente Bernardo Arévalo sanciona la ley del MetroRiel, declarando de interés nacional el proyecto de tren ligero en Guatemala y designando a Ferrocarriles de Guatemala como entidad ejecutora."
+      },
+      {
+        "id": 2,
+        "name": "Negociaciones políticas MetroRiel",
+        "emoji": "🤝",
+        "mentions": 157,
+        "reach": 1378348,
+        "shareOfVoice": 2.21,
+        "posPct": 0,
+        "neuPct": 83.4,
+        "negPct": 16.6,
+        "description": "Negociaciones políticas en el Congreso para la aprobación de la ley del MetroRiel, incluyendo debates sobre presupuesto, recortes de fondos y acuerdos entre bancadas."
+      }
+    ],
+    "narrativeFilters": [
+      {
+        "id": "ALL",
+        "label": "Todas"
+      },
+      {
+        "id": "Directo MetroRiel",
+        "label": "Directo MetroRiel"
+      },
+      {
+        "id": "Ecosistema Movilidad",
+        "label": "Ecosistema Movilidad"
+      }
+    ],
+    "narratives": [
+      {
+        "id": "MR-1",
+        "title": "Vigencia de Ley MetroRiel (Decreto 24-2026) y mandato a FEGUA",
+        "origin": "Directo MetroRiel",
+        "mentionsEstimate": 145,
+        "shareOfTotalPct": 58.2,
+        "platforms": [
+          "News",
+          "X",
+          "Facebook"
+        ],
+        "sentiment": "Neutral / Mixto",
+        "verificationLevel": "Decreto vigente (19 nov)",
+        "trend": "Constante",
+        "status": "NARRATIVA CENTRAL",
+        "description": "Cobertura legislativa y periodística sobre la entrada en vigor del Decreto 24-2026, declaratoria de interés nacional y designación de FEGUA como ente ejecutor con régimen especial."
+      },
+      {
+        "id": "MR-2",
+        "title": "Recorte al presupuesto 2027 y disputa política en el Congreso",
+        "origin": "Directo MetroRiel",
+        "mentionsEstimate": 157,
+        "shareOfTotalPct": 12.1,
+        "platforms": [
+          "X",
+          "News",
+          "Facebook"
+        ],
+        "sentiment": "Negativo",
+        "verificationLevel": "Debate legislativo",
+        "trend": "Alta fricción en X",
+        "status": "FOCO CRÍTICO",
+        "description": "Críticas porque el Congreso asignó menos de la mitad de los recursos propuestos para 2027; usuarios en X acusan redirección de fondos a bancadas y alcaldías."
+      },
+      {
+        "id": "MR-3",
+        "title": "Escepticismo por retrasos desde 2014 y horizonte 2027–2028",
+        "origin": "Directo MetroRiel",
+        "mentionsEstimate": 78,
+        "shareOfTotalPct": 31.3,
+        "platforms": [
+          "X",
+          "TikTok",
+          "Instagram"
+        ],
+        "sentiment": "Negativo",
+        "verificationLevel": "Crítica ciudadana",
+        "trend": "Recurrente",
+        "status": "DESGASTE DE CREDIBILIDAD",
+        "description": "Cuestionamientos sobre más de una década en estudios, licitaciones previstas hasta finales de 2027 y confirmación de que no operará antes de enero de 2028."
+      },
+      {
+        "id": "MR-4",
+        "title": "Costo estimado (US$980M–US$1.000M), deuda y contrataciones directas",
+        "origin": "Directo MetroRiel",
+        "mentionsEstimate": 64,
+        "shareOfTotalPct": 25.7,
+        "platforms": [
+          "News",
+          "X",
+          "Blogs/Web"
+        ],
+        "sentiment": "Negativo / Crítico",
+        "verificationLevel": "Prensa y opinión",
+        "trend": "En aumento",
+        "status": "RIESGO REPUTACIONAL",
+        "description": "Señalamientos de República y analistas sobre excepciones a la Ley de Contrataciones y advertencias en X sobre eventual endeudamiento estatal frente a fuentes de financiamiento aún indefinidas."
+      },
+      {
+        "id": "MR-5",
+        "title": "Derecho de vía, 60% de avance catastral y solución habitacional",
+        "origin": "Directo MetroRiel",
+        "mentionsEstimate": 52,
+        "shareOfTotalPct": 20.9,
+        "platforms": [
+          "News",
+          "Facebook",
+          "TikTok"
+        ],
+        "sentiment": "Neutral / Alerta",
+        "verificationLevel": "Informe técnico",
+        "trend": "Técnica",
+        "status": "RIESGO SOCIAL",
+        "description": "FEGUA reportó 60% de avance catastral en 20,5 km (Centra Sur–Centra Norte), más de 60 cruces viales y ~300 familias potencialmente afectadas en derecho de vía."
+      },
+      {
+        "id": "MR-6",
+        "title": "Contraste MetroRiel (público) vs. AeroMetro / Transmetro (en obra o operación)",
+        "origin": "Ecosistema Movilidad",
+        "mentionsEstimate": 1038,
+        "shareOfTotalPct": 8,
+        "platforms": [
+          "TikTok",
+          "News",
+          "X",
+          "Facebook"
+        ],
+        "sentiment": "Mixto",
+        "verificationLevel": "Comparación directa",
+        "trend": "Activa",
+        "status": "REFERENCIA COMPETITIVA",
+        "description": "AeroMetro reporta 70% en línea 1 y futura interconexión en Puente Pamplona, generando comparaciones sobre inversión pública lenta frente a obra municipal visible — aunque enfrenta críticas por tala de árboles y cierres viales."
+      },
+      {
+        "id": "MR-7",
+        "title": "Colapso vial capitalino, accidentes y demanda de transporte masivo",
+        "origin": "Ecosistema Movilidad",
+        "mentionsEstimate": 8131,
+        "shareOfTotalPct": 62.3,
+        "platforms": [
+          "Facebook",
+          "TikTok",
+          "X"
+        ],
+        "sentiment": "Mixto / Cansancio",
+        "verificationLevel": "Tránsito cotidiano",
+        "trend": "Muy alta",
+        "status": "VENTANA DE OPORTUNIDAD",
+        "description": "Más de 8.100 menciones reflejan frustración diaria por tránsito y recapeo en Calle Martí, lo que refuerza la necesidad percibida de transporte masivo si se demuestra ejecución real."
+      }
+    ],
+    "pressNarratives": [
+      {
+        "id": "PR-1",
+        "period": "19 nov – 11 dic",
+        "state": "Vigente",
+        "trend": "Institucional",
+        "title": "Decreto 24-2026: marco legal especial para MetroRiel",
+        "summary": "Establece un régimen temporal y designa a FEGUA como ejecutora con excepciones a compras del Estado para acelerar fase 1 tras completar fase 0 con apoyo británico.",
+        "media": "La Hora, República, Maro Magazine, Esilapp"
+      },
+      {
+        "id": "PR-2",
+        "period": "08–09 dic",
+        "state": "Cobertura alta",
+        "trend": "Financiamiento",
+        "title": "Modelo mixto y costo proyectado entre US$980M y US$1.000M",
+        "summary": "El Estado financiaría la infraestructura civil mientras un operador privado gestionaría el servicio; fuentes exactas de financiamiento aún no están cerradas.",
+        "media": "Soy502 (web, IG, FB)"
+      },
+      {
+        "id": "PR-3",
+        "period": "20–27 nov",
+        "state": "Fricción fiscal",
+        "trend": "Presupuesto",
+        "title": "Reducción de fondos asignados por el Congreso para 2027",
+        "summary": "Coincidiendo con la presentación técnica de FEGUA, medios y analistas destacaron que el Congreso aprobó menos de la mitad de la partida solicitada para 2027.",
+        "media": "Emisoras Unidas, Organismo Legislativo, República"
+      },
+      {
+        "id": "PR-4",
+        "period": "06–14 dic",
+        "state": "Alerta técnica",
+        "trend": "Cronograma 2027–2028",
+        "title": "Licitaciones hasta finales de 2027 e inauguración después de enero 2028",
+        "summary": "Prensa Libre y TodaNoticia advierten un año previo de estructuración técnica, riesgo de sobrecostos por liberación de vía y necesidad de vivienda para familias ocupantes.",
+        "media": "Prensa Libre, TodaNoticia, DCA"
+      },
+      {
+        "id": "PR-5",
+        "period": "20 nov – 15 dic",
+        "state": "Interconexión",
+        "trend": "Sinergia modal",
+        "title": "Conexión futura con AeroMetro en Puente Pamplona y Puente Ch’utb’al",
+        "summary": "Notas técnicas vinculan el trazo férreo con nodos de transferencia municipal (AeroMetro / CINTRA / puente Ch’utb’al) para aliviar el eje sur–norte.",
+        "media": "Publinews, AGN, ChapinTV, Esilapp"
+      }
+    ],
+    "reputationRiskBaseline": [
+      {
+        "narrative": "Excepciones a Ley de Contrataciones y señalamientos de desvío de fondos",
+        "recurrence": "Media-Alta (prensa y X)",
+        "risk": "Muy alto"
+      },
+      {
+        "narrative": "Desconfianza acumulada por demoras desde 2014 y plazos hasta 2028",
+        "recurrence": "Alta (X, TikTok, IG)",
+        "risk": "Alto"
+      },
+      {
+        "narrative": "Liberación del derecho de vía, ~300 familias afectadas y sobrecostos",
+        "recurrence": "Media (Prensa Libre / TikTok)",
+        "risk": "Alto"
+      },
+      {
+        "narrative": "Recorte presupuestario 2027 y disputa entre Ejecutivo y Congreso",
+        "recurrence": "Episódica (20–27 nov / dic)",
+        "risk": "Media"
+      },
+      {
+        "narrative": "Comparación desfavorable frente al avance físico de AeroMetro (70%)",
+        "recurrence": "Frecuente en X e IG",
+        "risk": "Potencialmente alto"
+      }
+    ],
+    "responseContrasts": [
+      {
+        "episode": "Contratación directa y riesgo de opacidad (Decreto 24-2026)",
+        "claim": "Columnas (República) y cuentas en X señalan que las excepciones a contratación pública podrían facilitar discrecionalidad o endeudamiento opaco en FEGUA.",
+        "response": "DCA y FEGUA informan la creación de una oficina específica de gestión y acompañamiento técnico previo del Reino Unido (fase 0), sin vocería proactiva sobre blindajes de transparencia."
+      },
+      {
+        "episode": "Promesa vs. plazos de construcción (2014 → 2028)",
+        "claim": "Ciudadanos en X y TikTok critican asignaciones de Q800M+ sin fecha de inicio ni obra visible en la legislatura actual.",
+        "response": "El interventor Miguel Ángel Díaz reportó ante el Congreso 60% de levantamiento catastral en 20,5 km y estudios técnicos/legales en curso hacia licitaciones a finales de 2027."
+      },
+      {
+        "episode": "Financiamiento US$980M–$1B vs. recorte en el Congreso",
+        "claim": "Notas advierten fuentes de financiamiento indefinidas y un recorte de más del 50% al presupuesto propuesto para 2027.",
+        "response": "Se plantea esquema mixto (inversión estatal en vía + operación privada), sin campaña pedagógica oficial que explique el flujo financiero plurianual."
+      }
+    ],
+    "episodes": [
+      {
+        "id": "EP-1",
+        "dates": "19–22 nov 2026",
+        "title": "Vigencia del Decreto 24-2026 e informe técnico de FEGUA al Congreso",
+        "volume": "34 menciones directas el 20 nov (728 mil alc.)",
+        "platforms": [
+          "News",
+          "Facebook",
+          "X"
+        ],
+        "pattern": "Agenda legislativa y medios",
+        "tone": "Informativo / Cautela",
+        "summary": "El interventor de FEGUA reportó 60% de avance en estudios catastrales y análisis técnico-legales de la fase 1 Centra Sur–Centra Norte."
+      },
+      {
+        "id": "EP-2",
+        "dates": "24–27 nov 2026",
+        "title": "Recorte presupuestario 2027 y creación de oficina ejecutora",
+        "volume": "14 menciones directas/día · alta fricción en X",
+        "platforms": [
+          "X",
+          "Facebook",
+          "News"
+        ],
+        "pattern": "Crítica política en X",
+        "tone": "Negativo",
+        "summary": "Se divulga que el Congreso redujo a menos de la mitad la asignación propuesta para 2027; X amplifica acusaciones sobre redirección de fondos."
+      },
+      {
+        "id": "EP-3",
+        "dates": "29 nov 2026",
+        "title": "Pico viral de alcance por incidente vial en ruta al Pacífico",
+        "volume": "268 menciones · 11,89 M de alcance",
+        "platforms": [
+          "TikTok"
+        ],
+        "pattern": "Viralidad ajena al proyecto",
+        "tone": "Neutral / Alerta ruido",
+        "summary": "Video sobre seguridad vial generó el mayor pico de alcance del mes (9,08 M en TikTok), evidenciando el ruido general de tránsito en el monitor."
+      },
+      {
+        "id": "EP-4",
+        "dates": "06–09 dic 2026",
+        "title": "Debate sobre contratación directa, costo US$1B y derecho de vía",
+        "volume": "12–16 menciones directas/día · pico total 770 (09 dic)",
+        "platforms": [
+          "News",
+          "Instagram",
+          "X"
+        ],
+        "pattern": "Investigación y análisis",
+        "tone": "Crítico / Técnico",
+        "summary": "Prensa Libre, Soy502 y República publican análisis sobre financiamiento de US$980M–$1B, familias en derecho de vía y régimen especial de compras."
+      },
+      {
+        "id": "EP-5",
+        "dates": "10–14 dic 2026",
+        "title": "Cronograma 2027–2028, 60 cruces viales y avances de AeroMetro",
+        "volume": "21 menciones directas el 10 dic · 336 mil alc.",
+        "platforms": [
+          "News",
+          "TikTok",
+          "X"
+        ],
+        "pattern": "Contraste de infraestructura",
+        "tone": "Mixto",
+        "summary": "TodaNoticia y Prensa Libre fijan posibles obras hasta 2027–2028, mientras AeroMetro reporta 70% de avance físico y reaperturas de carriles."
+      },
+      {
+        "id": "EP-6",
+        "dates": "16–18 dic 2026",
+        "title": "Debate por asignación de Q800M, buses alternos y desvíos en Calle Martí",
+        "volume": "15 menciones directas el 16 dic · 598 totales",
+        "platforms": [
+          "X",
+          "TikTok",
+          "News"
+        ],
+        "pattern": "Polarización ciudadana",
+        "tone": "Negativo en X / Viral en TT",
+        "summary": "Usuarios debaten si conviene priorizar buses o tren y cuestionan invertir Q800M en un proyecto que inauguraría otro gobierno."
+      }
+    ],
+    "events": [
+      {
+        "date": "2026-12-09",
+        "title": "Pico mensual de conversación vial y movilidad capitalina",
+        "peakMentions": 727,
+        "peakReach": 7839441,
+        "summary": "Publicaciones en redes y prensa sobre incidentes viales, seguridad y proyectos de transporte en Ciudad de Guatemala."
+      },
+      {
+        "date": "2026-11-29",
+        "title": "Viralidad vial en ruta al Pacífico (pico de alcance 11,89 M)",
+        "peakMentions": 263,
+        "peakReach": 11621474,
+        "summary": "Video de discusión en motocicleta sobre ruta al Pacífico capturado dentro de búsquedas amplias de tráfico (11,62 M de alcance)."
+      },
+      {
+        "date": "2026-11-20",
+        "title": "Informe de FEGUA ante el Congreso: 60% de levantamiento catastral",
+        "peakMentions": 21,
+        "peakReach": 168392,
+        "summary": "El interventor de FEGUA, Miguel Díaz, presentó al Congreso el 60% de avance catastral sobre la vía férrea."
+      },
+      {
+        "date": "2026-11-20",
+        "title": "Balance técnico-legal Fase 1 Centra Sur – Centra Norte (60%)",
+        "peakMentions": 20,
+        "peakReach": 481921,
+        "summary": "Avance del 60% en análisis técnicos, legales e institucionales para conectar Centra Sur y Centra Norte, aún sin fecha de obra."
+      }
+    ],
+    "unmediatedAlerts": [
+      {
+        "severity": "Crítica",
+        "platform": "X (Twitter)",
+        "title": "Negatividad concentrada (31,4%) y críticas directas (25,3%)",
+        "detail": "X concentra el 45,8% de las menciones explícitas a MetroRiel con foco en retrasos desde 2014, recorte 2027 y opacidad en compras."
+      },
+      {
+        "severity": "Muy alto",
+        "platform": "News / Blogs",
+        "title": "Vacío narrativo sobre blindajes anticorrupción en FEGUA",
+        "detail": "Las notas sobre excepciones a la Ley de Contrataciones circulan sin respuesta técnica institucional que explique mecanismos de auditoría."
+      },
+      {
+        "severity": "Alta",
+        "platform": "Monitor / Configuración",
+        "title": "Alta contaminación de ruido en búsquedas generales (8.131 tráfico)",
+        "detail": "Solo el 1,9% del volumen total (249 de 13.054) nombra directamente a MetroRiel o FEGUA; urge aislar reglas con exclusiones (-tránsito general, -Quito, -Argentina)."
+      },
+      {
+        "severity": "Potencialmente alto",
+        "platform": "TikTok / IG",
+        "title": "Contraste ciudadano frente a obra visible (AeroMetro 70%)",
+        "detail": "Mientras AeroMetro muestra estaciones y carriles reabiertos, MetroRiel carece de comunicación visual propia (0 menciones propias conectadas)."
+      }
+    ],
+    "hashtags": [
+      {
+        "tag": "#MetroRiel / Metro Riel",
+        "narrative": "Mención directa proyecto ferroviario y Decreto 24-2026",
+        "total": 249,
+        "positive": 14,
+        "negative": 63
+      },
+      {
+        "tag": "#AeroMetro",
+        "narrative": "Teleférico urbano (construcción 70%, interconexión y árboles)",
+        "total": 1038,
+        "positive": 219,
+        "negative": 295
+      },
+      {
+        "tag": "#Transmetro / #TuBus / #PMT",
+        "narrative": "Operación diaria de transporte municipal y movilidad capitalina",
+        "total": 2275,
+        "positive": 486,
+        "negative": 355
+      },
+      {
+        "tag": "#LeyMetroRiel / #Congreso",
+        "narrative": "Decreto 24-2026, presupuesto 2027 y postura del Ejecutivo",
+        "total": 809,
+        "positive": 71,
+        "negative": 98
+      },
+      {
+        "tag": "#TránsitoGT / #CalleMartí",
+        "narrative": "Congestión vehicular cotidiana, recapeo y ruido amplio",
+        "total": 8131,
+        "positive": 773,
+        "negative": 861
+      }
+    ],
+    "liveKeywordClusters": [
+      {
+        "group": "MetroRiel / FEGUA (Directo)",
+        "query": "Metroriel OR \"Metro Riel\" OR FEGUA",
+        "mentions": 249,
+        "topChannels": "X 45,8% · News 29,7% · FB 7,2% · TT 6,4% (14 pos / 63 neg · 2,58 M alc.)"
+      },
+      {
+        "group": "Legislativo y Ejecutivo",
+        "query": "Congreso OR Ley OR Arévalo",
+        "mentions": 809,
+        "topChannels": "Debate Decreto 24-2026 y presupuesto 2027 (71 pos / 98 neg · 7,35 M alc.)"
+      },
+      {
+        "group": "AeroMetro (Comparativo)",
+        "query": "AeroMetro OR Aerometro",
+        "mentions": 1038,
+        "topChannels": "Avance 70%, Puente Pamplona, Mixco + menciones homónimas Quito (219 pos / 295 neg)"
+      },
+      {
+        "group": "Sistema Municipal (PMT / Transmetro)",
+        "query": "Transmetro OR TuBus OR PMT OR EMETRA",
+        "mentions": 2275,
+        "topChannels": "Operación diaria y avisos viales (486 pos / 355 neg · 22,44 M alc.)"
+      },
+      {
+        "group": "Tránsito y Congestión General (Ruido)",
+        "query": "Tránsito OR Tráfico OR Calle Martí",
+        "mentions": 8131,
+        "topChannels": "62,3% del total capturado; refleja dolor vial ciudadano e incluye ruido amplio (97,83 M alc.)"
+      }
+    ],
+    "topAuthors": [
+      {
+        "name": "duvaliercasta",
+        "url": "http://twitter.com/duvaliercasta",
+        "source": "x",
+        "followers": 2413,
+        "influenceScore": 5,
+        "sentiment": "negative",
+        "date": "2026-11-24"
+      },
+      {
+        "name": "Noti7",
+        "url": "http://www.facebook.com/111568212199245",
+        "source": "facebook",
+        "followers": 6090046,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-11-20"
+      },
+      {
+        "name": "Barret_O_",
+        "url": "http://twitter.com/Barret_O_",
+        "source": "x",
+        "followers": 550,
+        "influenceScore": 5,
+        "sentiment": "negative",
+        "date": "2026-11-27"
+      },
+      {
+        "name": "Prensa Libre",
+        "url": "http://www.facebook.com/345419408148",
+        "source": "facebook",
+        "followers": 3882265,
+        "influenceScore": 6,
+        "sentiment": "neutral",
+        "date": "2026-12-16"
+      },
+      {
+        "name": "Telediario",
+        "url": "http://www.facebook.com/111535845575380",
+        "source": "facebook",
+        "followers": 3592913,
+        "influenceScore": 6,
+        "sentiment": "neutral",
+        "date": "2026-11-20"
+      },
+      {
+        "name": "Soy502",
+        "url": "http://www.facebook.com/531132203602321",
+        "source": "facebook",
+        "followers": 3106855,
+        "influenceScore": 6,
+        "sentiment": "neutral",
+        "date": "2026-12-09"
+      },
+      {
+        "name": "luisaguirre1010",
+        "url": "https://www.tiktok.com/@luisaguirre1010",
+        "source": "tiktok",
+        "followers": 169031,
+        "influenceScore": 5,
+        "sentiment": "negative",
+        "date": "2026-11-25"
+      },
+      {
+        "name": "soy_502",
+        "url": "https://www.instagram.com/soy_502",
+        "source": "instagram",
+        "followers": 645872,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-12-09"
+      },
+      {
+        "name": "EmisorasUnidas",
+        "url": "http://twitter.com/EmisorasUnidas",
+        "source": "x",
+        "followers": 1509659,
+        "influenceScore": 1,
+        "sentiment": "neutral",
+        "date": "2026-11-21"
+      },
+      {
+        "name": "soy_502",
+        "url": "http://twitter.com/soy_502",
+        "source": "x",
+        "followers": 1508298,
+        "influenceScore": 1,
+        "sentiment": "neutral",
+        "date": "2026-11-20"
+      },
+      {
+        "name": "Noti7Guatemala",
+        "url": "http://twitter.com/Noti7Guatemala",
+        "source": "x",
+        "followers": 1372378,
+        "influenceScore": 1,
+        "sentiment": "neutral",
+        "date": "2026-11-20"
+      },
+      {
+        "name": "Última Hora Guatemala",
+        "url": "http://www.facebook.com/100655791761342",
+        "source": "facebook",
+        "followers": 857127,
+        "influenceScore": 10,
+        "sentiment": "positive",
+        "date": "2026-12-11"
+      },
+      {
+        "name": "TN23NOTICIAS",
+        "url": "http://twitter.com/TN23NOTICIAS",
+        "source": "x",
+        "followers": 617431,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-11-20"
+      },
+      {
+        "name": "lahoragt",
+        "url": "http://twitter.com/lahoragt",
+        "source": "x",
+        "followers": 600797,
+        "influenceScore": 10,
+        "sentiment": "neutral",
+        "date": "2026-11-20"
+      },
+      {
+        "name": "Radio Punto",
+        "url": "http://www.facebook.com/368473271762",
+        "source": "facebook",
+        "followers": 1080483,
+        "influenceScore": 1,
+        "sentiment": "neutral",
+        "date": "2026-11-20"
+      }
+    ],
+    "sources": {
+      "officialChannels": [
+        {
+          "account": "Congreso de la República (@CongresoGuate)",
+          "platform": "X / Facebook",
+          "mentions": "Directo",
+          "sentiment": "Neutral / Institucional",
+          "role": "Aprobación Decreto 24-2026 y audiencias presupuestarias"
+        },
+        {
+          "account": "Diario de Centro América (@DiariodeCA)",
+          "platform": "X / Web",
+          "mentions": "Oficial",
+          "sentiment": "Neutral",
+          "role": "Difusión de oficina gestora MetroRiel y normativa"
+        },
+        {
+          "account": "Embajada UK en Guatemala (@GuatemalaUk)",
+          "platform": "X (Twitter)",
+          "mentions": "Técnico",
+          "sentiment": "Positivo",
+          "role": "Acompañamiento técnico británico en Fase 0"
+        },
+        {
+          "account": "PMT Ciudad de Guatemala",
+          "platform": "Facebook (243 mil seg.)",
+          "mentions": "Movilidad",
+          "sentiment": "Neutral / Operativo",
+          "role": "Avisos de desvíos viales, Calle Martí y tránsito diario"
+        }
+      ],
+      "pressSources": [
+        {
+          "domain": "prensalibre.com",
+          "relevantMentions": "Alta (Fase 0, derecho de vía)",
+          "type": "Prensa nacional",
+          "narratives": "Cronograma 2027–2028, familias ocupantes, sobrecostos"
+        },
+        {
+          "domain": "soy502.com",
+          "relevantMentions": "Alta (Financiamiento)",
+          "type": "Medio digital",
+          "narratives": "Inversión US$980M–$1B, modelo mixto estatal-privado"
+        },
+        {
+          "domain": "republica.com",
+          "relevantMentions": "Media (Opinión / Análisis)",
+          "type": "Medio económico",
+          "narratives": "Excepciones a Ley de Contrataciones y rol de FEGUA"
+        },
+        {
+          "domain": "lahora.gt",
+          "relevantMentions": "Media (Legal)",
+          "type": "Prensa nacional",
+          "narratives": "Vigencia Decreto 24-2026 desde el 19 de noviembre"
+        },
+        {
+          "domain": "emisorasunidas.com",
+          "relevantMentions": "Media (Radial / Digital)",
+          "type": "Radio / Web",
+          "narratives": "Declaraciones del interventor de FEGUA Miguel Díaz"
+        },
+        {
+          "domain": "chapintv.com / noti7",
+          "relevantMentions": "Media-Alta (TV / FB)",
+          "type": "Televisión nacional",
+          "narratives": "60% avance catastral en 20,5 km Centra Sur–Centra Norte"
+        },
+        {
+          "domain": "dca.gob.gt",
+          "relevantMentions": "Oficial",
+          "type": "Diario oficial",
+          "narratives": "Creación de oficina gestora de MetroRiel"
+        },
+        {
+          "domain": "todanoticia.com",
+          "relevantMentions": "Media",
+          "type": "Portal noticioso",
+          "narratives": "Licitaciones estimadas hacia finales de 2027"
+        },
+        {
+          "domain": "publinews.gt",
+          "relevantMentions": "Media",
+          "type": "Prensa urbana",
+          "narratives": "Conexión MetroRiel con puente Ch’utb’al y Calzada Roosevelt"
+        },
+        {
+          "domain": "plazapublica.com.gt",
+          "relevantMentions": "Especializada",
+          "type": "Periodismo de investigación",
+          "narratives": "Impacto ambiental y procedimientos en obras de movilidad"
+        }
+      ],
+      "citizenVoices": [
+        {
+          "name": "unotv",
+          "source": "tiktok",
+          "followers": 4090897,
+          "influenceScore": 7,
+          "sentiment": "neutral",
+          "date": "2026-11-29",
+          "url": "https://www.tiktok.com/@unotv/video/7713672170479586568"
+        },
+        {
+          "name": "Frecuencia Guate",
+          "source": "facebook",
+          "followers": 313515,
+          "influenceScore": 7,
+          "sentiment": "negative",
+          "date": "2026-12-16",
+          "url": "https://www.facebook.com/1539963526630456/posts/2214027549224047"
+        },
+        {
+          "name": "Denuncias de Empagua",
+          "source": "facebook",
+          "followers": 4115,
+          "influenceScore": 7,
+          "sentiment": "negative",
+          "date": "2026-11-20",
+          "url": "https://www.facebook.com/190207010426416/posts/1153863220727452"
+        },
+        {
+          "name": "g_____abriela",
+          "source": "x",
+          "followers": 277,
+          "influenceScore": 3,
+          "sentiment": "negative",
+          "date": "2026-12-07",
+          "url": "http://x.com/g_____abriela/status/2130044943196619010"
+        },
+        {
+          "name": "kateryn_aldana",
+          "source": "tiktok",
+          "followers": 3919,
+          "influenceScore": 6,
+          "sentiment": "neutral",
+          "date": "2026-12-05",
+          "url": "https://www.tiktok.com/@kateryn_aldana/video/7715923413222722822"
+        },
+        {
+          "name": "wilber_sa",
+          "source": "tiktok",
+          "followers": 423,
+          "influenceScore": 4,
+          "sentiment": "neutral",
+          "date": "2026-11-21",
+          "url": "https://www.tiktok.com/@wilber_sa/video/7710810385858759956"
+        },
+        {
+          "name": "dann_orozcogt",
+          "source": "tiktok",
+          "followers": 18192,
+          "influenceScore": 5,
+          "sentiment": "neutral",
+          "date": "2026-11-28",
+          "url": "https://www.tiktok.com/@dann_orozcogt/video/7713254027424779527"
+        },
+        {
+          "name": "Primer Impacto",
+          "source": "facebook",
+          "followers": 12734838,
+          "influenceScore": 5,
+          "sentiment": "neutral",
+          "date": "2026-12-16",
+          "url": "https://www.facebook.com/reel/1530466105846940"
+        },
+        {
+          "name": "cableviagt",
+          "source": "tiktok",
+          "followers": 13872,
+          "influenceScore": 5,
+          "sentiment": "positive",
+          "date": "2026-12-10",
+          "url": "https://www.tiktok.com/@cableviagt/video/7717770853567450376"
+        },
+        {
+          "name": "La Esquina 506 l Alex Murillo",
+          "source": "facebook",
+          "followers": 255582,
+          "influenceScore": 6,
+          "sentiment": "neutral",
+          "date": "2026-11-28",
+          "url": "https://www.facebook.com/1059765962816711/posts/1820848163375150"
+        },
+        {
+          "name": "netobran",
+          "source": "tiktok",
+          "followers": 2740392,
+          "influenceScore": 5,
+          "sentiment": "neutral",
+          "date": "2026-12-08",
+          "url": "https://www.tiktok.com/@netobran/video/7717161419191602450"
+        },
+        {
+          "name": "RamonHernande23",
+          "source": "x",
+          "followers": 4217,
+          "influenceScore": 7,
+          "sentiment": "neutral",
+          "date": "2026-11-20",
+          "url": "http://x.com/RamonHernande23/status/2123755462399082606"
+        }
+      ]
+    }
+  },
+  "searchQueriesConfig": {
+    "configuredCount": 5,
+    "exportPendingNote": "Las consultas mostradas reflejan las agrupaciones temáticas medidas en directo sobre la base de Metroriel (20 nov – 19 dic 2026). Usa el creador Booleano inferior o importa un CSV para segmentar reglas adicionales en sesión.",
+    "thematicGroups": [
+      {
+        "id": "Q1-DIRECTO",
+        "name": "Identidad Directa MetroRiel y FEGUA",
+        "knownTerms": [
+          "Metroriel",
+          "Metro Riel",
+          "FEGUA",
+          "Decreto 24-2026"
+        ],
+        "noiseRisk": "Bajo (249 menciones exactas · 2,58 M alcance)",
+        "slotEstimate": "Eje prioritario 1"
+      },
+      {
+        "id": "Q2-CONGRESO",
+        "name": "Marco Legal y Presupuesto 2027",
+        "knownTerms": [
+          "Congreso",
+          "Presupuesto",
+          "Arévalo",
+          "Ley MetroRiel"
+        ],
+        "noiseRisk": "Medio (809 menciones · mezcla política nacional)",
+        "slotEstimate": "Eje legislativo"
+      },
+      {
+        "id": "Q3-AEROMETRO",
+        "name": "Comparativo AeroMetro y Teleférico",
+        "knownTerms": [
+          "AeroMetro",
+          "Cablevía",
+          "Puente Pamplona",
+          "Roosevelt"
+        ],
+        "noiseRisk": "Medio (1.038 menciones · incluye notas de Quito, Ecuador)",
+        "slotEstimate": "Eje competitivo"
+      },
+      {
+        "id": "Q4-SISTEMA",
+        "name": "Movilidad Urbana y Alimentadores",
+        "knownTerms": [
+          "Transmetro",
+          "TuBus",
+          "PMT",
+          "EMETRA",
+          "Centra Sur"
+        ],
+        "noiseRisk": "Medio-Alto (2.275 menciones de operación diaria)",
+        "slotEstimate": "Eje intermodal"
+      },
+      {
+        "id": "Q5-TRANSITO",
+        "name": "Tráfico y Coyuntura Vial (Ampliado)",
+        "knownTerms": [
+          "Tránsito",
+          "Tráfico",
+          "Calle Martí",
+          "Atanasio Tzul"
+        ],
+        "noiseRisk": "Muy alto (8.131 menciones · requiere filtro +Guatemala -Quito -México)",
+        "slotEstimate": "Monitor de contexto"
+      }
+    ]
+  },
+  "verifiedMentionsSample": [
+    {
+      "id": "MR-M01",
+      "date": "2026-12-14",
+      "author": "prensalibre.com",
+      "platform": "News",
+      "sentiment": "Neutral",
+      "scope": "Directo MetroRiel",
+      "episode": "Fase 0 → Fase 1",
+      "narrative": "MR-1: Marco legal y cronograma",
+      "classification": "Cobertura periodística nacional",
+      "excerpt": "Prensa Libre reporta que MetroRiel completó la fase 0 en 2026 con apoyo técnico del Reino Unido y avanza hacia la fase 1, proyectando que la obra no concluiría antes de enero de 2028.",
+      "sourceDoc": "Monitor Metroriel · prensalibre.com"
+    },
+    {
+      "id": "MR-M02",
+      "date": "2026-12-09",
+      "author": "soy502.com",
+      "platform": "News",
+      "sentiment": "Neutral",
+      "scope": "Directo MetroRiel",
+      "episode": "Costo y financiamiento",
+      "narrative": "MR-4: Costo US$980M–$1B y esquema mixto",
+      "classification": "Cobertura periodística nacional",
+      "excerpt": "Soy502 señala un costo proyectado entre US$980 millones y US$1.000 millones con fuentes de financiamiento aún indefinidas; el Estado pagaría construcción y un privado operaría el servicio.",
+      "sourceDoc": "Monitor Metroriel · soy502.com"
+    },
+    {
+      "id": "MR-M03",
+      "date": "2026-12-10",
+      "author": "lahora.gt",
+      "platform": "News",
+      "sentiment": "Neutral",
+      "scope": "Directo MetroRiel",
+      "episode": "Decreto 24-2026",
+      "narrative": "MR-1: Marco legal especial",
+      "classification": "Análisis normativo",
+      "excerpt": "El Decreto 24-2026 (Ley MetroRiel) entró en vigencia el 19 de noviembre estableciendo un régimen especial temporal bajo ejecución de FEGUA.",
+      "sourceDoc": "Monitor Metroriel · lahora.gt"
+    },
+    {
+      "id": "MR-M04",
+      "date": "2026-12-06",
+      "author": "republica.com",
+      "platform": "News",
+      "sentiment": "Negativo",
+      "scope": "Directo MetroRiel",
+      "episode": "Contratación directa",
+      "narrative": "MR-4: Excepciones a compras públicas",
+      "classification": "Columna / Crítica económica",
+      "excerpt": "Artículo de opinión advierte que las excepciones a la Ley de Contrataciones en la Ley MetroRiel permitirían contrataciones directas con riesgo de discrecionalidad.",
+      "sourceDoc": "Monitor Metroriel · republica.com"
+    },
+    {
+      "id": "MR-M05",
+      "date": "2026-11-20",
+      "author": "chapintv.com / Noti7",
+      "platform": "Facebook",
+      "sentiment": "Neutral",
+      "scope": "Directo MetroRiel",
+      "episode": "Informe al Congreso",
+      "narrative": "MR-5: Avance catastral 60%",
+      "classification": "Cobertura legislativa",
+      "excerpt": "El interventor de FEGUA, Miguel Ángel Díaz, informó ante el Congreso que el levantamiento catastral sobre los 20,5 km entre Centra Sur y Centra Norte alcanzó el 60%.",
+      "sourceDoc": "Monitor Metroriel · chapintv.com"
+    },
+    {
+      "id": "MR-M06",
+      "date": "2026-12-07",
+      "author": "prensalibre.com / esilapp.com",
+      "platform": "News",
+      "sentiment": "Neutral",
+      "scope": "Directo MetroRiel",
+      "episode": "Derecho de vía",
+      "narrative": "MR-5: Ocupaciones y vivienda",
+      "classification": "Análisis técnico",
+      "excerpt": "Especialistas advierten que liberar el derecho de vía podría elevar costos y requiere soluciones habitacionales para familias ubicadas sobre el trazo férreo.",
+      "sourceDoc": "Monitor Metroriel · prensalibre.com"
+    },
+    {
+      "id": "MR-M07",
+      "date": "2026-11-27",
+      "author": "@Barret_O_ / usuarios X",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Directo MetroRiel",
+      "episode": "Recorte presupuesto 2027",
+      "narrative": "MR-2: Disputa presupuestaria",
+      "classification": "Crítica ciudadana / política",
+      "excerpt": "Usuarios en X critican que el Congreso redujera a menos de la mitad los recursos propuestos para MetroRiel en 2027, cuestionando redirecciones hacia alcaldías.",
+      "sourceDoc": "Monitor Metroriel · x.com"
+    },
+    {
+      "id": "MR-M08",
+      "date": "2026-12-17",
+      "author": "TikTok (crítica Q800M)",
+      "platform": "TikTok",
+      "sentiment": "Negativo",
+      "scope": "Directo MetroRiel",
+      "episode": "Credibilidad y tiempos",
+      "narrative": "MR-3: Retrasos desde 2014",
+      "classification": "Opinión en video corto",
+      "excerpt": "Publicaciones virales cuestionan asignaciones de Q800 millones para un proyecto iniciado en planificación en 2014 que el actual gobierno tampoco inauguraría.",
+      "sourceDoc": "Monitor Metroriel · tiktok.com"
+    },
+    {
+      "id": "MR-M09",
+      "date": "2026-12-09",
+      "author": "TikTok (análisis vial)",
+      "platform": "TikTok",
+      "sentiment": "Neutral",
+      "scope": "Directo MetroRiel",
+      "episode": "Cruces viales",
+      "narrative": "MR-5: Impacto urbano",
+      "classification": "Divulgación técnica",
+      "excerpt": "Análisis en TikTok detalla más de 60 cruces viales y alrededor de 300 afectaciones bajo evaluación técnica en el corredor férreo.",
+      "sourceDoc": "Monitor Metroriel · tiktok.com"
+    },
+    {
+      "id": "MR-M10",
+      "date": "2026-12-12",
+      "author": "todanoticia.com",
+      "platform": "News",
+      "sentiment": "Neutral",
+      "scope": "Directo MetroRiel",
+      "episode": "Calendario de licitaciones",
+      "narrative": "MR-3: Horizonte 2027",
+      "classification": "Cobertura informativa",
+      "excerpt": "Se estima aproximadamente un año de planificación para definir material rodante y modelo de operación, con primeras licitaciones de construcción hacia finales de 2027.",
+      "sourceDoc": "Monitor Metroriel · todanoticia.com"
+    },
+    {
+      "id": "MR-M11",
+      "date": "2026-12-01",
+      "author": "ElHeraldoGuate / x.com",
+      "platform": "X (Twitter)",
+      "sentiment": "Neutral",
+      "scope": "Directo MetroRiel",
+      "episode": "Interconexión Puente Pamplona",
+      "narrative": "MR-6: Integración con AeroMetro",
+      "classification": "Nota de movilidad",
+      "excerpt": "Reportes vinculan la estación de AeroMetro en Puente Pamplona con una eventual interconexión directa hacia el futuro MetroRiel.",
+      "sourceDoc": "Monitor Metroriel · x.com"
+    },
+    {
+      "id": "MR-M12",
+      "date": "2026-12-10",
+      "author": "cableviagt",
+      "platform": "TikTok",
+      "sentiment": "Positivo",
+      "scope": "Ecosistema Movilidad",
+      "episode": "Obras AeroMetro",
+      "narrative": "MR-6: Avance físico AeroMetro (70%)",
+      "classification": "Comunicación de proyecto",
+      "excerpt": "Cablevía anunció reapertura de carril en Boulevard Liberación cerca de estación 3 de AeroMetro, línea que reporta 70% de avance constructivo.",
+      "sourceDoc": "Monitor Metroriel · tiktok.com/@cableviagt"
+    },
+    {
+      "id": "MR-M13",
+      "date": "2026-11-30",
+      "author": "plazapublica.com.gt",
+      "platform": "News",
+      "sentiment": "Negativo",
+      "scope": "Ecosistema Movilidad",
+      "episode": "Impacto arbóreo AeroMetro",
+      "narrative": "MR-6: Costo ambiental en transporte",
+      "classification": "Investigación ambiental",
+      "excerpt": "Revisión ambiental cuestiona procedimientos forestales y transparencia por la tala proyectada (~2.596 árboles en discusión en TikTok) asociada a obras de movilidad aérea.",
+      "sourceDoc": "Monitor Metroriel · plazapublica.com.gt"
+    },
+    {
+      "id": "MR-M14",
+      "date": "2026-12-08",
+      "author": "Usuarios en X",
+      "platform": "X (Twitter)",
+      "sentiment": "Negativo",
+      "scope": "Directo MetroRiel",
+      "episode": "Comparativa público vs privado",
+      "narrative": "MR-6: Contraste financiero",
+      "classification": "Debate ciudadano",
+      "excerpt": "Debate en X contrapone el avance con capital privado atribuido a AeroMetro frente a la dependencia de fondos públicos y retrasos operativos del MetroRiel.",
+      "sourceDoc": "Monitor Metroriel · x.com"
+    },
+    {
+      "id": "MR-M15",
+      "date": "2026-12-18",
+      "author": "PMT / cuentas viales X",
+      "platform": "X (Twitter)",
+      "sentiment": "Neutral",
+      "scope": "Ecosistema Movilidad",
+      "episode": "Desvíos Calle Martí",
+      "narrative": "MR-7: Saturación vial diaria",
+      "classification": "Aviso operativo",
+      "excerpt": "Reportes de desvíos por recapeo en Calle Martí y congestionamiento decembrino alimentan el volumen diario de conversación sobre movilidad en la capital.",
+      "sourceDoc": "Monitor Metroriel · x.com"
+    },
+    {
+      "id": "MR-M16",
+      "date": "2026-11-29",
+      "author": "unotv / redes TikTok",
+      "platform": "TikTok",
+      "sentiment": "Neutral",
+      "scope": "Ruido / Externo",
+      "episode": "Pico viral 11,89 M alcance",
+      "narrative": "MR-7: Ruido en monitor amplio",
+      "classification": "Ruido vial no institucional",
+      "excerpt": "Video de altercado en motocicleta sobre ruta al Pacífico superó los 9 millones de alcance en TikTok, inflando el alcance general del proyecto sin tratar sobre MetroRiel.",
+      "sourceDoc": "Monitor Metroriel · tiktok.com/@unotv"
+    }
+  ]
+}
