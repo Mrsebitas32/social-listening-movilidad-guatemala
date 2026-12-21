@@ -58,6 +58,18 @@ import {
   HashtagSentimentDivergenceChart,
 } from './ListeningAdvancedCharts';
 
+const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function formatGeneratedDate(raw) {
+  if (!raw) return '';
+  const m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?/);
+  if (!m) return String(raw);
+  const [, year, month, day, time] = m;
+  const mon = MONTHS_ES[Number(month) - 1] || month;
+  const dateLabel = `${Number(day)} ${mon} ${year}`;
+  return time ? `${dateLabel} · ${time}` : dateLabel;
+}
+
 const LISTENING_SECTIONS = [
   { id: 'intelligence', label: 'Informe Estratégico (6 Pilares)', icon: Compass },
   { id: 'overview', label: 'Resumen y Volumen', icon: BarChart3 },
@@ -343,6 +355,15 @@ export default function SocialListeningApp({ onSwitchModule }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {data.meta.windows?.w30?.generatedDate && (
+              <span
+                title={data.meta.liveSyncStatus || ''}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-purple-100 ring-1 ring-white/15"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Última actualización: {formatGeneratedDate(data.meta.windows.w30.generatedDate)}
+              </span>
+            )}
             {/* Period Switcher */}
             <div className="inline-flex rounded-full bg-black/25 p-1 ring-1 ring-white/15">
               <button
