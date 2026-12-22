@@ -282,7 +282,7 @@ export default function StrategicIntelligenceView({ data }) {
                     : 'text-[#635C72] hover:text-[#292035]'
                 }`}
               >
-                Directo MetroRiel / FEGUA (249)
+                Directo MetroRiel / FEGUA ({formatInt(w30.summary.directMentions)})
               </button>
               <button
                 type="button"
@@ -293,7 +293,7 @@ export default function StrategicIntelligenceView({ data }) {
                     : 'text-[#635C72] hover:text-[#292035]'
                 }`}
               >
-                Ecosistema GT (4.345)
+                Ecosistema GT ({formatInt(w30.summary.gtMentions)})
               </button>
             </div>
           }

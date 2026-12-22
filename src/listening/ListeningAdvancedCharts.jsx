@@ -185,7 +185,7 @@ export function ChannelPolarityMatrixChart({ platforms = [] }) {
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#292035]">
             Eficiencia de Amplificación: % Menciones vs. % Alcance
           </h3>
-          <span className="text-[10px] font-bold text-[#008991]">135,6 M alcance total</span>
+          <span className="text-[10px] font-bold text-[#008991]">{formatReach(totalReachAll)} alcance total</span>
         </div>
         <div className="h-[245px] w-full">
           <ResponsiveContainer width="100%" height="100%">
