@@ -52,10 +52,14 @@ import {
   parseTermList,
 } from './listeningUtils';
 import StrategicIntelligenceView from './StrategicIntelligenceView';
+import DailyChangePulseBanner from './DailyChangePulseBanner';
+import {
+  InteractiveClusterConstellation,
+  InteractiveHashtagPulseChart,
+} from './InteractiveClusterHub';
 import {
   ChannelPolarityMatrixChart,
   EmotionRadarChart,
-  HashtagSentimentDivergenceChart,
 } from './ListeningAdvancedCharts';
 
 const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -160,6 +164,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
   const [error, setError] = useState(null);
   const [section, setSection] = useState('intelligence');
   const [windowMode, setWindowMode] = useState('30d'); // '30d' | '180d'
+  const [selectedPrevCutDate, setSelectedPrevCutDate] = useState('');
   const [narrativeFilter, setNarrativeFilter] = useState('ALL');
   const [mentionPlatform, setMentionPlatform] = useState('ALL');
   const [mentionSentiment, setMentionSentiment] = useState('ALL');
@@ -322,6 +327,15 @@ export default function SocialListeningApp({ onSwitchModule }) {
 
   const w30 = data.window30d;
   const w180 = data.window180d;
+  const history = data.snapshotsHistory || [];
+  const availablePrevCuts = history.length > 1 ? history.slice(0, -1) : [];
+  const prevCut =
+    availablePrevCuts.find((c) => c.cutDate === selectedPrevCutDate) ||
+    availablePrevCuts[availablePrevCuts.length - 1] ||
+    null;
+  const prevCutShort = prevCut?.cutDate
+    ? `${Number(prevCut.cutDate.slice(8))} ${MONTHS_ES[Number(prevCut.cutDate.slice(5, 7)) - 1] || ''}`
+    : '';
   const availablePlatforms = [...new Set((csvMentions || data.verifiedMentionsSample).map((m) => m.platform))];
   const availableScopes = [...new Set((csvMentions || data.verifiedMentionsSample).map((m) => m.scope))];
 
@@ -425,8 +439,16 @@ export default function SocialListeningApp({ onSwitchModule }) {
 
       {/* Main Container */}
       <main className="mx-auto max-w-[1440px] space-y-5 px-4 pt-5 sm:px-6">
+        {/* Always-Visible Daily Intelligence Pulse Banner right on entry */}
+        <DailyChangePulseBanner
+          data={data}
+          selectedPrevCutDate={prevCut?.cutDate || ''}
+          onSelectPrevCutDate={setSelectedPrevCutDate}
+          onJumpSection={setSection}
+        />
+
         {/* ==================== 0: INFORME ESTRATÉGICO (6 PILARES) ==================== */}
-        {section === 'intelligence' && <StrategicIntelligenceView data={data} />}
+        {section === 'intelligence' && <StrategicIntelligenceView data={data} prevCut={prevCut} />}
 
         {/* ==================== 1 & 2: RESUMEN + VOLUMEN Y EVOLUCIÓN ==================== */}
         {section === 'overview' && (
@@ -638,7 +660,17 @@ export default function SocialListeningApp({ onSwitchModule }) {
             </div>
 
             {windowMode === '30d' && w30.hashtags?.length > 0 && (
-              <HashtagSentimentDivergenceChart hashtags={w30.hashtags} />
+              <div className="space-y-5">
+                <InteractiveClusterConstellation
+                  hashtags={w30.hashtags}
+                  totalUniverse={w30.summary.totalMentions}
+                  prevCutLabel={prevCutShort}
+                />
+                <InteractiveHashtagPulseChart
+                  hashtags={w30.hashtags}
+                  windowLabel={data.meta.windows?.w30?.label || '30 días'}
+                />
+              </div>
             )}
           </div>
         )}
@@ -688,7 +720,11 @@ export default function SocialListeningApp({ onSwitchModule }) {
                   </p>
                 )}
                 <div className="mt-4">
-                  <EmotionRadarChart emotions={w30.emotions} />
+                  <EmotionRadarChart
+                    emotions={w30.emotions}
+                    prevEmotions={prevCut?.emotions || null}
+                    prevCutLabel={prevCutShort}
+                  />
                 </div>
               </div>
 
@@ -1139,6 +1175,20 @@ export default function SocialListeningApp({ onSwitchModule }) {
         {/* ==================== 6: PALABRAS CLAVE Y LAS 12 BÚSQUEDAS ==================== */}
         {section === 'queries' && (
           <div className="space-y-5">
+            {w30.hashtags?.length > 0 && (
+              <>
+                <InteractiveHashtagPulseChart
+                  hashtags={w30.hashtags}
+                  windowLabel={data.meta.windows?.w30?.label || '30 días'}
+                />
+                <InteractiveClusterConstellation
+                  hashtags={w30.hashtags}
+                  totalUniverse={w30.summary.totalMentions}
+                  prevCutLabel={prevCutShort}
+                />
+              </>
+            )}
+
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               {/* Hashtags */}
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-5">

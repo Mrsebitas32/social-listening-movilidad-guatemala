@@ -67,7 +67,7 @@ function PillarHeader({ number, tag, icon: Icon, title, subtitle, rightControl }
   );
 }
 
-export default function StrategicIntelligenceView({ data }) {
+export default function StrategicIntelligenceView({ data, prevCut = null }) {
   const report = data?.strategicReport;
   const w30 = data?.window30d;
   const [sovScope, setSovScope] = useState('gt'); // 'gt' | 'global'
@@ -75,8 +75,30 @@ export default function StrategicIntelligenceView({ data }) {
   const [narrativeView, setNarrativeView] = useState('quadrant'); // 'quadrant' | 'bars'
   const [territoryView, setTerritoryView] = useState('map'); // 'map' | 'bars'
   const [selectedCorridorIdx, setSelectedCorridorIdx] = useState(2);
+  const [hoveredNarrativeId, setHoveredNarrativeId] = useState(null);
 
   if (!report || !w30) return null;
+
+  const q1Label = data?.meta?.windows?.w30?.q1Label || '1ª quincena';
+  const q2Label = data?.meta?.windows?.w30?.q2Label || '2ª quincena';
+  const prevCutShort = prevCut?.cutDate
+    ? `${Number(prevCut.cutDate.slice(8))} ${
+        ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][
+          Number(prevCut.cutDate.slice(5, 7)) - 1
+        ] || ''
+      }`
+    : '';
+  const currentCutDate = data?.meta?.windows?.w30?.cutDate || '';
+  const currentCutShort = currentCutDate
+    ? `${Number(currentCutDate.slice(8))} ${
+        ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][
+          Number(currentCutDate.slice(5, 7)) - 1
+        ] || ''
+      }`
+    : 'hoy';
+  const prevSystemsList = sovScope === 'gt' ? prevCut?.gtSystems || [] : prevCut?.globalSystems || [];
+  const prevSystemMap = new Map(prevSystemsList.map((s) => [s.system, s]));
+  const prevNarrativeMap = new Map((prevCut?.narratives || []).map((n) => [n.id, n]));
 
   const {
     pillar1_shareOfVoice: p1,
@@ -211,50 +233,71 @@ export default function StrategicIntelligenceView({ data }) {
           </div>
 
           <div className="min-w-0 space-y-3 lg:col-span-7">
-            {sovList.map((item) => (
-              <div
-                key={item.system}
-                className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-3.5 text-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-3 w-3 rounded-full"
-                      style={{ backgroundColor: item.color }}
+            {sovList.map((item) => {
+              const prevSys = prevSystemMap.get(item.system);
+              const sovDelta = prevSys ? Number((item.sovPct - prevSys.sovPct).toFixed(1)) : null;
+              const netDelta = prevSys
+                ? Number((item.netSentimentPp - prevSys.netSentimentPp).toFixed(1))
+                : null;
+              return (
+                <div
+                  key={item.system}
+                  className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-3.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                      />
+                      <span className="text-sm font-extrabold text-[#292035]">{item.system}</span>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#682C7C] ring-1 ring-[#E5E0EB]">
+                        {item.sovPct}% SoV
+                      </span>
+                      {sovDelta !== null && (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                            sovDelta > 0
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : sovDelta < 0
+                              ? 'bg-rose-50 text-rose-700'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {sovDelta > 0 ? `+${sovDelta}` : sovDelta} pp vs {prevCutShort}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 font-bold tabular-nums">
+                      <span className="text-[#292035]">{formatInt(item.mentions)} menc.</span>
+                      <span className="text-[#008991]">{formatReach(item.reach)} alc.</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                          item.netSentimentPp >= 0
+                            ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                            : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                        }`}
+                      >
+                        Saldo {item.netSentimentPp > 0 ? `+${item.netSentimentPp}` : item.netSentimentPp} pp
+                        {netDelta !== null && netDelta !== 0 ? ` (${netDelta > 0 ? '+' : ''}${netDelta})` : ''}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{ width: `${item.sovPct}%`, backgroundColor: item.color }}
                     />
-                    <span className="text-sm font-extrabold text-[#292035]">{item.system}</span>
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#682C7C] ring-1 ring-[#E5E0EB]">
-                      {item.sovPct}% SoV
-                    </span>
                   </div>
-                  <div className="flex items-center gap-2 font-bold tabular-nums">
-                    <span className="text-[#292035]">{formatInt(item.mentions)} menc.</span>
-                    <span className="text-[#008991]">{formatReach(item.reach)} alc.</span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                        item.netSentimentPp >= 0
-                          ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                          : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
-                      }`}
-                    >
-                      Saldo {item.netSentimentPp > 0 ? `+${item.netSentimentPp}` : item.netSentimentPp} pp
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#635C72]">
+                    <span>{item.role}</span>
+                    <span className="shrink-0 font-semibold">
+                      +{item.posPct}% pos · -{item.negPct}% neg
                     </span>
                   </div>
                 </div>
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{ width: `${item.sovPct}%`, backgroundColor: item.color }}
-                  />
-                </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#635C72]">
-                  <span>{item.role}</span>
-                  <span className="shrink-0 font-semibold">
-                    +{item.posPct}% pos · -{item.negPct}% neg
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -336,7 +379,11 @@ export default function StrategicIntelligenceView({ data }) {
           </div>
 
           <div className="min-w-0 lg:col-span-5">
-            <EmotionRadarChart emotions={w30.emotions} />
+            <EmotionRadarChart
+              emotions={w30.emotions}
+              prevEmotions={prevCut?.emotions || null}
+              prevCutLabel={prevCutShort}
+            />
           </div>
         </div>
 
@@ -367,7 +414,9 @@ export default function StrategicIntelligenceView({ data }) {
           tag="Narrativas en Evolución"
           icon={Flame}
           title="Las 6 Historias que Dominan el Debate y cuáles están Creciendo"
-          subtitle="Comparación empírica entre la 1ª quincena (20 nov – 04 dic) y la 2ª quincena (05 – 19 dic) sobre cada eje narrativo."
+          subtitle={`Comparación empírica entre la 1ª quincena (${q1Label}) y la 2ª quincena (${q2Label}) sobre cada eje narrativo${
+            prevCutShort ? ` · incluye vector de evolución desde el corte del ${prevCutShort}.` : '.'
+          }`}
           rightControl={
             <div className="inline-flex rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
               <button
@@ -399,7 +448,14 @@ export default function StrategicIntelligenceView({ data }) {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-5">
             {narrativeView === 'quadrant' ? (
-              <NarrativeMomentumMatrixChart narratives={p3} />
+              <NarrativeMomentumMatrixChart
+                narratives={p3}
+                prevNarratives={prevCut?.narratives || []}
+                prevCutLabel={prevCutShort}
+                currentCutLabel={currentCutShort}
+                activeId={hoveredNarrativeId}
+                onHoverId={setHoveredNarrativeId}
+              />
             ) : (
               <div className="h-[320px] w-full rounded-2xl border border-[#E5E0EB] bg-[#F7F6FA]/50 p-3">
                 <ResponsiveContainer width="100%" height="100%">
@@ -420,8 +476,8 @@ export default function StrategicIntelligenceView({ data }) {
                       formatter={(val, name) => [formatInt(val), name]}
                       labelFormatter={(id) => trajectoryChartData.find((x) => x.id === id)?.fullName || id}
                     />
-                    <Bar dataKey="q1" name="1ª Quincena (20 nov – 04 dic)" fill="#94A3B8" radius={[0, 4, 4, 0]} />
-                    <Bar dataKey="q2" name="2ª Quincena (05 – 19 dic)" fill="#682C7C" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="q1" name={`1ª Quincena (${q1Label})`} fill="#94A3B8" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="q2" name={`2ª Quincena (${q2Label})`} fill="#682C7C" radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -432,10 +488,26 @@ export default function StrategicIntelligenceView({ data }) {
             {p3.map((n) => {
               const growing = n.deltaPct > 2;
               const falling = n.deltaPct < -10;
+              const prevN = prevNarrativeMap.get(n.id);
+              const momDiff = prevN ? Number((n.deltaPct - prevN.deltaPct).toFixed(1)) : null;
+              const currNet = Number(((n.posPct || 0) - (n.negPct || 0)).toFixed(1));
+              const prevNet = prevN
+                ? prevN.netPp !== undefined
+                  ? Number(prevN.netPp)
+                  : Number(((prevN.posPct || 0) - (prevN.negPct || 0)).toFixed(1))
+                : null;
+              const netDiff = prevNet !== null ? Number((currNet - prevNet).toFixed(1)) : null;
+              const isHighlighted = hoveredNarrativeId === n.id;
               return (
                 <div
                   key={n.id}
-                  className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-3 text-xs"
+                  onMouseEnter={() => setHoveredNarrativeId(n.id)}
+                  onMouseLeave={() => setHoveredNarrativeId(null)}
+                  className={`rounded-xl border p-3 text-xs transition ${
+                    isHighlighted
+                      ? 'border-[#682C7C] bg-[#682C7C]/5 shadow-sm'
+                      : 'border-[#E5E0EB] bg-[#F7F6FA]/70 hover:border-[#682C7C]/45'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -470,6 +542,37 @@ export default function StrategicIntelligenceView({ data }) {
                       +{n.posPct}% pos · -{n.negPct}% neg
                     </span>
                   </div>
+                  {prevN && (
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 border-t border-[#E5E0EB]/80 pt-1.5 text-[10px] font-bold tabular-nums">
+                      <span className="text-[#635C72]">vs {prevCutShort}:</span>
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 ${
+                            momDiff > 0
+                              ? 'bg-amber-50 text-amber-800'
+                              : momDiff < 0
+                              ? 'bg-sky-50 text-sky-800'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          Mom. {momDiff > 0 ? `+${momDiff}` : momDiff} pp
+                        </span>
+                        {netDiff !== null && (
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 ${
+                              netDiff > 0
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : netDiff < 0
+                                ? 'bg-rose-50 text-rose-700'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            Saldo {netDiff > 0 ? `+${netDiff}` : netDiff} pp
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}

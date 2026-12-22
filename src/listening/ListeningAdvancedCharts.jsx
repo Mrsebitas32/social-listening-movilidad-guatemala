@@ -37,19 +37,31 @@ const SENTIMENT_LABELS_ES = {
 /**
  * 1) Radar de Huella Emocional (10 emociones etiquetadas en conversación abierta).
  */
-export function EmotionRadarChart({ emotions }) {
+export function EmotionRadarChart({ emotions, prevEmotions = null, prevCutLabel = '' }) {
+  const [showPrev, setShowPrev] = useState(Boolean(prevEmotions?.items?.length));
+
   if (!emotions?.items?.length) return null;
 
-  const radarData = emotions.items.map((item) => ({
-    emotion: item.label.split(' (')[0],
-    fullLabel: item.label,
-    pct: item.pct,
-    count: item.count,
-    polarity: item.polarity,
-    note: item.note,
-    positiveVal: item.polarity === 'positive' ? item.pct : 0,
-    negativeVal: item.polarity === 'negative' ? item.pct : 0,
-  }));
+  const prevMap = new Map((prevEmotions?.items || []).map((e) => [e.key, e]));
+  const hasPrev = prevMap.size > 0;
+
+  const radarData = emotions.items.map((item) => {
+    const prevItem = prevMap.get(item.key);
+    const prevPct = prevItem ? prevItem.pct : null;
+    const deltaPp = prevPct !== null ? Number((item.pct - prevPct).toFixed(1)) : null;
+    return {
+      emotion: item.label.split(' (')[0],
+      fullLabel: item.label,
+      pct: item.pct,
+      prevPct,
+      deltaPp,
+      count: item.count,
+      polarity: item.polarity,
+      note: item.note,
+      positiveVal: item.polarity === 'positive' ? item.pct : 0,
+      negativeVal: item.polarity === 'negative' ? item.pct : 0,
+    };
+  });
 
   return (
     <div className="rounded-2xl border border-[#E5E0EB] bg-[#F7F6FA]/60 p-4">
@@ -60,7 +72,20 @@ export function EmotionRadarChart({ emotions }) {
             Huella Emocional ({formatInt(emotions.totalTagged)} etiquetas)
           </h3>
         </div>
-        <div className="flex items-center gap-2 text-[10px] font-extrabold">
+        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold">
+          {hasPrev && (
+            <button
+              type="button"
+              onClick={() => setShowPrev((v) => !v)}
+              className={`rounded-full px-2.5 py-0.5 transition ${
+                showPrev
+                  ? 'bg-[#682C7C] text-white'
+                  : 'bg-white text-[#635C72] ring-1 ring-[#E5E0EB] hover:text-[#292035]'
+              }`}
+            >
+              {showPrev ? `✓ Comparando vs ${prevCutLabel || 'previo'}` : `Comparar vs ${prevCutLabel || 'previo'}`}
+            </button>
+          )}
           <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 ring-1 ring-emerald-200">
             +{emotions.positiveGroupPct}% positivas
           </span>
@@ -84,21 +109,55 @@ export function EmotionRadarChart({ emotions }) {
               tick={{ fontSize: 9, fill: '#635C72' }}
               tickFormatter={(v) => `${v}%`}
             />
+            {hasPrev && showPrev && (
+              <Radar
+                name={`Corte anterior (${prevCutLabel || 'previo'})`}
+                dataKey="prevPct"
+                stroke="#94A3B8"
+                strokeWidth={2}
+                strokeDasharray="4 3"
+                fill="#94A3B8"
+                fillOpacity={0.14}
+              />
+            )}
             <Radar
-              name="% Emoción detectada"
+              name="Corte actual"
               dataKey="pct"
               stroke="#682C7C"
-              strokeWidth={2}
+              strokeWidth={2.2}
               fill="#008991"
               fillOpacity={0.28}
             />
             <Tooltip
-              formatter={(value, _name, props) => {
-                const p = props?.payload;
-                return [
-                  `${value}% (${formatInt(p?.count)} menc.) — ${p?.polarity === 'positive' ? 'Positiva' : 'Negativa'}`,
-                  p?.fullLabel || 'Emoción',
-                ];
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const p = payload[0]?.payload;
+                return (
+                  <div className="rounded-xl border border-white/15 bg-[#1C1229]/95 p-2.5 text-xs text-white shadow-xl backdrop-blur-md">
+                    <div className="font-extrabold text-cyan-200">{p?.fullLabel}</div>
+                    <div className="mt-1 space-y-0.5 text-[11px] tabular-nums">
+                      <div>
+                        Actual: <strong>{p?.pct}%</strong> ({formatInt(p?.count)} menc.)
+                      </div>
+                      {hasPrev && p?.prevPct !== null && (
+                        <div className="text-purple-200">
+                          Corte {prevCutLabel}: <strong>{p?.prevPct}%</strong>{' '}
+                          <span
+                            className={
+                              p?.deltaPp > 0
+                                ? 'text-amber-300'
+                                : p?.deltaPp < 0
+                                ? 'text-cyan-300'
+                                : 'text-slate-300'
+                            }
+                          >
+                            ({p?.deltaPp > 0 ? `+${p?.deltaPp}` : p?.deltaPp} pp)
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
               }}
             />
           </RadarChart>
@@ -106,21 +165,30 @@ export function EmotionRadarChart({ emotions }) {
       </div>
 
       <div className="mt-2 grid grid-cols-2 gap-1.5 text-[10px]">
-        {emotions.items.slice(0, 4).map((em) => (
-          <div
-            key={em.key}
-            className="flex items-center justify-between rounded-lg border border-[#E5E0EB] bg-white px-2.5 py-1.5"
-          >
-            <span className="font-bold text-[#292035]">{em.label.split(' (')[0]}</span>
-            <span
-              className={`font-extrabold tabular-nums ${
-                em.polarity === 'positive' ? 'text-emerald-700' : 'text-rose-700'
-              }`}
+        {emotions.items.slice(0, 4).map((em) => {
+          const prevItem = prevMap.get(em.key);
+          const delta = prevItem ? Number((em.pct - prevItem.pct).toFixed(1)) : null;
+          return (
+            <div
+              key={em.key}
+              className="flex items-center justify-between gap-1 rounded-lg border border-[#E5E0EB] bg-white px-2.5 py-1.5"
             >
-              {em.pct}% ({formatInt(em.count)})
-            </span>
-          </div>
-        ))}
+              <span className="truncate font-bold text-[#292035]">{em.label.split(' (')[0]}</span>
+              <span
+                className={`shrink-0 font-extrabold tabular-nums ${
+                  em.polarity === 'positive' ? 'text-emerald-700' : 'text-rose-700'
+                }`}
+              >
+                {em.pct}%
+                {delta !== null && showPrev && (
+                  <span className="ml-1 text-[9px] text-[#635C72]">
+                    ({delta > 0 ? `+${delta}` : delta})
+                  </span>
+                )}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -214,104 +282,314 @@ export function ChannelPolarityMatrixChart({ platforms = [] }) {
 /**
  * 3) Cuadrante de Momentum Narrativo: Aceleración Quincenal (X) vs Saldo Neto (Y) vs Volumen (Z).
  */
-export function NarrativeMomentumMatrixChart({ narratives = [] }) {
+export function NarrativeMomentumMatrixChart({
+  narratives = [],
+  prevNarratives = [],
+  prevCutLabel = '',
+  currentCutLabel = '',
+  activeId = null,
+  onHoverId,
+}) {
+  const [showTrails, setShowTrails] = useState(Boolean(prevNarratives?.length));
+  const [internalHover, setInternalHover] = useState(null);
+
   if (!narratives.length) return null;
 
-  const points = narratives.map((n) => ({
-    id: n.id,
-    name: n.name,
-    deltaPct: Number(n.deltaPct || 0),
-    netPp: Number(((n.posPct || 0) - (n.negPct || 0)).toFixed(1)),
-    total: n.total || 0,
-    reach: n.reach || 0,
-    q1: n.q1,
-    q2: n.q2,
-    trajectory: n.trajectory,
-    fill: n.deltaPct > 2 ? '#F59E0B' : n.posPct - n.negPct < -10 ? '#DC2626' : '#008991',
-  }));
+  const prevMap = new Map((prevNarratives || []).map((n) => [n.id, n]));
+  const hasPrev = prevMap.size > 0;
+  const focusedId = activeId || internalHover;
+
+  const points = narratives.map((n) => {
+    const prev = prevMap.get(n.id) || null;
+    const netPp = Number(((n.posPct || 0) - (n.negPct || 0)).toFixed(1));
+    const prevNetPp = prev
+      ? prev.netPp !== undefined
+        ? Number(prev.netPp)
+        : Number(((prev.posPct || 0) - (prev.negPct || 0)).toFixed(1))
+      : null;
+    const deltaPct = Number(n.deltaPct || 0);
+    const prevDeltaPct = prev ? Number(prev.deltaPct || 0) : null;
+    return {
+      id: n.id,
+      name: n.name,
+      deltaPct,
+      netPp,
+      prevDeltaPct,
+      prevNetPp,
+      momShift: prevDeltaPct !== null ? Number((deltaPct - prevDeltaPct).toFixed(1)) : null,
+      netShift: prevNetPp !== null ? Number((netPp - prevNetPp).toFixed(1)) : null,
+      total: n.total || 0,
+      prevTotal: prev?.total ?? null,
+      reach: n.reach || 0,
+      q1: n.q1,
+      q2: n.q2,
+      fill: deltaPct > 2 ? '#F59E0B' : netPp < -10 ? '#DC2626' : '#008991',
+    };
+  });
+
+  // Coordinate system for interactive vector-trail SVG canvas
+  const W = 440;
+  const H = 292;
+  const padL = 44;
+  const padR = 18;
+  const padT = 18;
+  const padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const xMin = -25;
+  const xMax = 75;
+  const yMin = -25;
+  const yMax = 8;
+
+  const toX = (x) => padL + ((Math.max(xMin, Math.min(xMax, x)) - xMin) / (xMax - xMin)) * plotW;
+  const toY = (y) => padT + ((yMax - Math.max(yMin, Math.min(yMax, y))) / (yMax - yMin)) * plotH;
+
+  const zeroX = toX(0);
+  const zeroY = toY(0);
+  const maxVol = Math.max(...points.map((p) => p.total || 1), 1);
+
+  const hoveredPoint = points.find((p) => p.id === focusedId) || null;
 
   return (
-    <div className="rounded-2xl border border-[#E5E0EB] bg-[#F7F6FA]/50 p-4">
+    <div className="relative rounded-2xl border border-[#E5E0EB] bg-[#F7F6FA]/60 p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[#682C7C]" />
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#292035]">
-            Matriz de Momentum: Aceleración Q1→Q2 vs. Saldo Neto de Sentimiento
+            Matriz de Momentum: Aceleración Q1→Q2 vs. Saldo Neto
           </h3>
         </div>
-        <span className="text-[10px] font-bold text-[#635C72]">
-          Tamaño de burbuja = volumen 30d
-        </span>
+        {hasPrev ? (
+          <button
+            type="button"
+            onClick={() => setShowTrails((v) => !v)}
+            className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold transition ${
+              showTrails
+                ? 'bg-[#682C7C] text-white shadow-xs'
+                : 'bg-white text-[#635C72] ring-1 ring-[#E5E0EB] hover:text-[#292035]'
+            }`}
+          >
+            {showTrails ? `✓ Rastro ${prevCutLabel} → ${currentCutLabel}` : `Mostrar rastro vs ${prevCutLabel}`}
+          </button>
+        ) : (
+          <span className="text-[10px] font-bold text-[#635C72]">Tamaño = volumen 30d</span>
+        )}
       </div>
 
-      <div className="h-[270px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <ScatterChart margin={{ top: 14, right: 20, bottom: 14, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
-            <XAxis
-              type="number"
-              dataKey="deltaPct"
-              name="Cambio Q1→Q2"
-              unit="%"
-              domain={[-25, 75]}
-              tick={{ fontSize: 10, fill: '#635C72' }}
-            />
-            <YAxis
-              type="number"
-              dataKey="netPp"
-              name="Saldo Neto"
-              unit=" pp"
-              domain={[-24, 6]}
-              tick={{ fontSize: 10, fill: '#635C72' }}
-            />
-            <ZAxis type="number" dataKey="total" range={[180, 950]} name="Menciones" />
-            <ReferenceLine x={0} stroke="#292035" strokeOpacity={0.35} strokeDasharray="4 4" />
-            <ReferenceLine y={0} stroke="#292035" strokeOpacity={0.35} strokeDasharray="4 4" />
-            <Tooltip
-              cursor={{ strokeDasharray: '3 3' }}
-              content={({ active, payload }) => {
-                if (!active || !payload?.length) return null;
-                const d = payload[0]?.payload;
-                return (
-                  <div className="max-w-[260px] rounded-xl border border-[#E5E0EB] bg-white p-2.5 text-xs shadow-md">
-                    <div className="font-extrabold text-[#682C7C]">
-                      {d.id} · {d.name}
-                    </div>
-                    <div className="mt-1 space-y-0.5 text-[11px] text-[#292035]">
-                      <div>
-                        Volumen: <strong>{formatInt(d.total)}</strong> ({d.q1} → {d.q2})
-                      </div>
-                      <div>
-                        Momentum: <strong>{d.deltaPct > 0 ? `+${d.deltaPct}%` : `${d.deltaPct}%`}</strong>
-                      </div>
-                      <div>
-                        Saldo neto: <strong>{d.netPp > 0 ? `+${d.netPp}` : d.netPp} pp</strong>
-                      </div>
-                      <div className="text-[#008991]">Alcance: {formatReach(d.reach)}</div>
-                    </div>
-                  </div>
-                );
-              }}
-            />
-            <Scatter data={points} name="Narrativas">
-              {points.map((p) => (
-                <Cell key={p.id} fill={p.fill} fillOpacity={0.85} stroke="#292035" strokeWidth={1} />
-              ))}
-            </Scatter>
-          </ScatterChart>
-        </ResponsiveContainer>
+      <div className="relative overflow-hidden rounded-xl border border-[#E5E0EB] bg-white">
+        <svg viewBox={`0 0 ${W} ${H}`} className="h-[275px] w-full select-none">
+          <defs>
+            <marker id="trailArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#682C7C" />
+            </marker>
+          </defs>
+
+          {/* Subtle Quadrant Tints */}
+          <rect x={zeroX} y={padT} width={W - padR - zeroX} height={zeroY - padT} fill="#10B981" fillOpacity="0.05" />
+          <rect x={zeroX} y={zeroY} width={W - padR - zeroX} height={H - padB - zeroY} fill="#F59E0B" fillOpacity="0.06" />
+          <rect x={padL} y={zeroY} width={zeroX - padL} height={H - padB - zeroY} fill="#EF4444" fillOpacity="0.04" />
+          <rect x={padL} y={padT} width={zeroX - padL} height={zeroY - padT} fill="#008991" fillOpacity="0.04" />
+
+          {/* Grid lines */}
+          {[-25, 0, 25, 50, 75].map((xv) => (
+            <g key={`gx-${xv}`}>
+              <line
+                x1={toX(xv)}
+                y1={padT}
+                x2={toX(xv)}
+                y2={H - padB}
+                stroke={xv === 0 ? '#292035' : '#E5E0EB'}
+                strokeOpacity={xv === 0 ? 0.35 : 0.85}
+                strokeDasharray={xv === 0 ? '4 3' : '2 2'}
+              />
+              <text x={toX(xv)} y={H - 16} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#635C72">
+                {xv > 0 ? `+${xv}%` : `${xv}%`}
+              </text>
+            </g>
+          ))}
+          {[-24, -16, -8, 0, 6].map((yv) => (
+            <g key={`gy-${yv}`}>
+              <line
+                x1={padL}
+                y1={toY(yv)}
+                x2={W - padR}
+                y2={toY(yv)}
+                stroke={yv === 0 ? '#292035' : '#E5E0EB'}
+                strokeOpacity={yv === 0 ? 0.35 : 0.85}
+                strokeDasharray={yv === 0 ? '4 3' : '2 2'}
+              />
+              <text x={padL - 6} y={toY(yv) + 3} textAnchor="end" fontSize="9.5" fontWeight="600" fill="#635C72">
+                {yv > 0 ? `+${yv}` : `${yv}`} pp
+              </text>
+            </g>
+          ))}
+
+          {/* Quadrant Corner Labels */}
+          <text x={W - padR - 4} y={padT + 11} textAnchor="end" fontSize="8" fontWeight="800" fill="#059669" opacity="0.75">
+            EXPANSIÓN POSITIVA
+          </text>
+          <text x={W - padR - 4} y={H - padB - 5} textAnchor="end" fontSize="8" fontWeight="800" fill="#B45309" opacity="0.75">
+            FRICCIÓN EN EXPANSIÓN
+          </text>
+          <text x={padL + 4} y={H - padB - 5} textAnchor="start" fontSize="8" fontWeight="800" fill="#B91C1C" opacity="0.65">
+            FRICCIÓN LATENTE
+          </text>
+
+          {/* Vector Trails (Previous Cut -> Current Cut) */}
+          {hasPrev &&
+            showTrails &&
+            points.map((p) => {
+              if (p.prevDeltaPct === null || p.prevNetPp === null) return null;
+              const x1 = toX(p.prevDeltaPct);
+              const y1 = toY(p.prevNetPp);
+              const x2 = toX(p.deltaPct);
+              const y2 = toY(p.netPp);
+              const dist = Math.hypot(x2 - x1, y2 - y1);
+              const r = 10 + Math.sqrt(p.total / maxVol) * 11;
+              const isFocus = !focusedId || focusedId === p.id;
+              return (
+                <g key={`trail-${p.id}`} opacity={isFocus ? 1 : 0.2}>
+                  {/* Ghost bubble from previous cut */}
+                  <circle
+                    cx={x1}
+                    cy={y1}
+                    r={Math.max(6, r * 0.68)}
+                    fill={p.fill}
+                    fillOpacity="0.16"
+                    stroke={p.fill}
+                    strokeWidth="1.4"
+                    strokeDasharray="3 2"
+                  />
+                  {dist > 6 && (
+                    <line
+                      x1={x1}
+                      y1={y1}
+                      x2={x2 - ((x2 - x1) / dist) * (r + 3)}
+                      y2={y2 - ((y2 - y1) / dist) * (r + 3)}
+                      stroke="#682C7C"
+                      strokeWidth={focusedId === p.id ? 2.4 : 1.5}
+                      strokeDasharray="4 3"
+                      markerEnd="url(#trailArrow)"
+                      className={focusedId === p.id ? 'cluster-beam-flow' : ''}
+                    />
+                  )}
+                </g>
+              );
+            })}
+
+          {/* Current Bubbles */}
+          {points.map((p) => {
+            const cx = toX(p.deltaPct);
+            const cy = toY(p.netPp);
+            const r = 10 + Math.sqrt(p.total / maxVol) * 11;
+            const isActive = focusedId === p.id;
+            const dimmed = focusedId && !isActive;
+
+            return (
+              <g
+                key={p.id}
+                onMouseEnter={() => {
+                  setInternalHover(p.id);
+                  if (onHoverId) onHoverId(p.id);
+                }}
+                onMouseLeave={() => {
+                  setInternalHover(null);
+                  if (onHoverId) onHoverId(null);
+                }}
+                className="cursor-pointer transition-opacity duration-200"
+                opacity={dimmed ? 0.28 : 1}
+              >
+                {isActive && (
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={r + 5}
+                    fill="none"
+                    stroke={p.fill}
+                    strokeWidth="2"
+                    className="cluster-pulse-ring"
+                  />
+                )}
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={r}
+                  fill={p.fill}
+                  fillOpacity={isActive ? 0.98 : 0.86}
+                  stroke="#FFFFFF"
+                  strokeWidth={isActive ? 2.5 : 1.5}
+                />
+                <text
+                  x={cx}
+                  y={cy + 3.5}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="900"
+                  fill="#FFFFFF"
+                >
+                  {p.id}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+
+        {/* Floating Glassmorphism Comparison Tooltip */}
+        {hoveredPoint && (
+          <div className="pointer-events-none absolute right-3 top-3 z-10 w-[235px] rounded-xl border border-white/15 bg-[#1C1229]/95 p-3 text-xs text-white shadow-2xl backdrop-blur-md">
+            <div className="font-extrabold text-cyan-200">
+              {hoveredPoint.id} · {hoveredPoint.name}
+            </div>
+            <div className="mt-1.5 space-y-1 text-[11px] tabular-nums">
+              <div className="flex items-center justify-between">
+                <span className="text-purple-200">Aceleración Q1→Q2:</span>
+                <strong>
+                  {hoveredPoint.prevDeltaPct !== null && showTrails
+                    ? `${hoveredPoint.prevDeltaPct > 0 ? '+' : ''}${hoveredPoint.prevDeltaPct}% → `
+                    : ''}
+                  {hoveredPoint.deltaPct > 0 ? `+${hoveredPoint.deltaPct}%` : `${hoveredPoint.deltaPct}%`}
+                </strong>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-purple-200">Saldo Neto:</span>
+                <strong className={hoveredPoint.netPp < 0 ? 'text-rose-300' : 'text-emerald-300'}>
+                  {hoveredPoint.prevNetPp !== null && showTrails
+                    ? `${hoveredPoint.prevNetPp > 0 ? '+' : ''}${hoveredPoint.prevNetPp} → `
+                    : ''}
+                  {hoveredPoint.netPp > 0 ? `+${hoveredPoint.netPp}` : hoveredPoint.netPp} pp
+                </strong>
+              </div>
+              <div className="flex items-center justify-between border-t border-white/15 pt-1">
+                <span className="text-purple-200">Volumen 30d:</span>
+                <span>
+                  <strong>{formatInt(hoveredPoint.total)}</strong> ({hoveredPoint.q1}→{hoveredPoint.q2})
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-cyan-300">
+                <span>Alcance:</span>
+                <strong>{formatReach(hoveredPoint.reach)}</strong>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-3 text-[10px] font-bold text-[#635C72]">
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> En expansión (Q2 &gt; Q1)
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> Fricción alta (&lt;-10 pp)
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#008991]" /> Estable / Técnica
-        </span>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold text-[#635C72]">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" /> En expansión (Q2 &gt; Q1)
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> Fricción alta (&lt;-10 pp)
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#008991]" /> Estable / Técnica
+          </span>
+        </div>
+        {hasPrev && showTrails && (
+          <span className="text-[#682C7C]">Círculo punteado = {prevCutLabel} · Flecha = dirección de cambio</span>
+        )}
       </div>
     </div>
   );

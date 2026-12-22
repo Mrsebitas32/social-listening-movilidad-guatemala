@@ -35,6 +35,46 @@
   font-variant-numeric: tabular-nums;
 }
 
+@keyframes clusterFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes clusterPulseRing {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.2;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes beamFlow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.cluster-orb-float {
+  animation: clusterFloat 5.5s ease-in-out infinite;
+}
+
+.cluster-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: clusterPulseRing 2.4s ease-in-out infinite;
+}
+
+.cluster-beam-flow {
+  animation: beamFlow 1.6s linear infinite;
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
