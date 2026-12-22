@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -85,11 +85,18 @@ export function InteractiveClusterConstellation({
   totalUniverse = 13292,
   prevCutLabel = '',
   onSelectForPulse,
+  activeSystem = 'ALL',
 }) {
   const [selectedId, setSelectedId] = useState(hashtags[0]?.id || hashtags[0]?.tag || '');
   const [hoveredId, setHoveredId] = useState(null);
   const [viewMode, setViewMode] = useState('constellation'); // 'constellation' | 'polarity'
   const [clusterChartTab, setClusterChartTab] = useState('volume'); // 'volume' | 'sentiment' | 'balance'
+
+  useEffect(() => {
+    if (activeSystem === 'AM') setSelectedId('aerometro');
+    else if (activeSystem === 'TM') setSelectedId('transmetro');
+    else if (activeSystem === 'MR') setSelectedId('metroriel');
+  }, [activeSystem]);
 
   const nodes = useMemo(() => {
     if (!hashtags.length) return [];
@@ -857,7 +864,11 @@ export function InteractiveClusterConstellation({
  * Gráfico Interactivo y Flotante de Variación Diaria de Hashtags / Clústeres (30 días reales)
  * con detección automática de picos y modo Escala Real vs. Índice Base 100.
  */
-export function InteractiveHashtagPulseChart({ hashtags = [], windowLabel = '30 días' }) {
+export function InteractiveHashtagPulseChart({
+  hashtags = [],
+  windowLabel = '30 días',
+  activeSystem = 'ALL',
+}) {
   const withSeries = useMemo(
     () => (hashtags || []).filter((h) => Array.isArray(h.dailySeries) && h.dailySeries.length > 0),
     [hashtags]
@@ -867,6 +878,24 @@ export function InteractiveHashtagPulseChart({ hashtags = [], windowLabel = '30 
     withSeries.filter((h) => h.id !== 'transito').map((h) => h.id || h.tag)
   );
   const [scaleMode, setScaleMode] = useState('absolute'); // 'absolute' | 'index100'
+
+  useEffect(() => {
+    if (!withSeries.length) return;
+    if (activeSystem === 'AM') {
+      const target = withSeries.filter((h) => h.id === 'aerometro').map((h) => h.id || h.tag);
+      if (target.length) setActiveIds(target);
+    } else if (activeSystem === 'TM') {
+      const target = withSeries.filter((h) => h.id === 'transmetro').map((h) => h.id || h.tag);
+      if (target.length) setActiveIds(target);
+    } else if (activeSystem === 'MR') {
+      const target = withSeries
+        .filter((h) => h.id === 'metroriel' || h.id === 'congreso')
+        .map((h) => h.id || h.tag);
+      if (target.length) setActiveIds(target);
+    } else {
+      setActiveIds(withSeries.filter((h) => h.id !== 'transito').map((h) => h.id || h.tag));
+    }
+  }, [activeSystem, withSeries]);
 
   const toggleId = (uid) => {
     setActiveIds((prev) => {

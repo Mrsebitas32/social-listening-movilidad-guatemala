@@ -60,10 +60,14 @@ export default function DailyChangePulseBanner({
   onSelectPrevCutDate,
   onJumpSection,
   onSelectSystem,
+  activeSystem = 'ALL',
 }) {
   const history = data?.snapshotsHistory || [];
   const w30 = data?.window30d;
-  const dailySeries = w30?.dailySeries || [];
+  const sysProfile = activeSystem !== 'ALL' ? data?.systemsByCode?.[activeSystem] || null : null;
+  const sysMeta = SYSTEM_META[activeSystem] || SYSTEM_META.ALL;
+  const dailySeries =
+    sysProfile?.dailySeries?.length > 0 ? sysProfile.dailySeries : w30?.dailySeries || [];
   const p3Full = data?.strategicReport?.pillar3_narrativeTrajectories || [];
 
   const analysis = useMemo(() => {
@@ -139,7 +143,8 @@ export default function DailyChangePulseBanner({
     ];
 
     // 3. Dominant emotion & biggest emotional change (with face!)
-    const dominantEmotionRaw = w30.emotions?.items?.[0] || null;
+    const activeEmotionsObj = sysProfile?.emotions || w30.emotions;
+    const dominantEmotionRaw = activeEmotionsObj?.items?.[0] || null;
     const dominantEmotion = dominantEmotionRaw
       ? {
           ...dominantEmotionRaw,
@@ -148,7 +153,7 @@ export default function DailyChangePulseBanner({
       : null;
 
     let topEmotionMover = null;
-    if (latestCut?.emotions?.items && prevCut?.emotions?.items) {
+    if (activeSystem === 'ALL' && latestCut?.emotions?.items && prevCut?.emotions?.items) {
       const prevMap = new Map(prevCut.emotions.items.map((e) => [e.key, e]));
       for (const em of latestCut.emotions.items) {
         const pEm = prevMap.get(em.key);
@@ -168,7 +173,21 @@ export default function DailyChangePulseBanner({
     // 4. Biggest topic shift (using real readable topic names — ZERO T1..T6!)
     const fullNameMap = new Map(p3Full.map((n) => [n.id, n.shortName || n.name]));
     let topTopicMover = null;
-    if (latestCut?.narratives && prevCut?.narratives) {
+    if (sysProfile?.narratives?.length) {
+      const sortedSys = [...sysProfile.narratives].sort(
+        (a, b) => Math.abs(b.deltaPct || 0) - Math.abs(a.deltaPct || 0)
+      );
+      const top = sortedSys[0];
+      if (top) {
+        topTopicMover = {
+          ...top,
+          readableName: top.shortName || top.name,
+          prevDeltaPct: null,
+          change: top.deltaPct || 0,
+          flippedUp: (top.deltaPct || 0) > 0,
+        };
+      }
+    } else if (latestCut?.narratives && prevCut?.narratives) {
       const prevNMap = new Map(prevCut.narratives.map((n) => [n.id, n]));
       for (const n of latestCut.narratives) {
         const pn = prevNMap.get(n.id);
@@ -218,12 +237,13 @@ export default function DailyChangePulseBanner({
       lastDayState,
       recent7Mentions: dailySeries.slice(-7).map((d) => d.mentions || 0),
       systemsCompare,
+      activeEmotionsObj,
       dominantEmotion,
       topEmotionMover,
       topTopicMover,
       headlineText,
     };
-  }, [w30, history, selectedPrevCutDate, dailySeries, p3Full]);
+  }, [w30, history, selectedPrevCutDate, dailySeries, p3Full, sysProfile, activeSystem]);
 
   if (!analysis) return null;
 
@@ -237,6 +257,7 @@ export default function DailyChangePulseBanner({
     lastDayState,
     recent7Mentions,
     systemsCompare,
+    activeEmotionsObj,
     dominantEmotion,
     topEmotionMover,
     topTopicMover,
@@ -302,8 +323,8 @@ export default function DailyChangePulseBanner({
         >
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#635C72]">
-              <Activity className="h-3.5 w-3.5 text-[#682C7C]" />
-              Último día ({lastDay?.shortDate || '—'})
+              <Activity className="h-3.5 w-3.5" style={{ color: activeSystem === 'ALL' ? '#682C7C' : sysMeta.color }} />
+              Último día · {activeSystem === 'ALL' ? (lastDay?.shortDate || '—') : `${sysMeta.code} (${lastDay?.shortDate || '—'})`}
             </span>
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
@@ -327,7 +348,7 @@ export default function DailyChangePulseBanner({
                 {lastDayVsAvgPct > 0 ? `+${lastDayVsAvgPct}%` : `${lastDayVsAvgPct}%`} frente a un día normal ({formatInt(avg30Mentions)})
               </div>
             </div>
-            <MiniSparkline values={recent7Mentions} color="#682C7C" />
+            <MiniSparkline values={recent7Mentions} color={activeSystem === 'ALL' ? '#682C7C' : sysMeta.color} />
           </div>
           <div className="mt-1.5 text-[10px] text-[#635C72]">
             Alcance del día: <strong>{formatReach(lastDay?.reach || 0)}</strong>
@@ -347,12 +368,18 @@ export default function DailyChangePulseBanner({
             {systemsCompare.map((s) => {
               const up = s.prevPct !== null && s.pct > s.prevPct;
               const down = s.prevPct !== null && s.pct < s.prevPct;
+              const isSelected = activeSystem === s.code;
               return (
                 <button
                   key={s.code}
                   type="button"
                   onClick={() => onSelectSystem && onSelectSystem(s.code)}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-0.5 text-xs transition hover:bg-[#F7F6FA]"
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-0.5 text-xs transition ${
+                    isSelected
+                      ? 'bg-[#F7F6FA] ring-2'
+                      : 'hover:bg-[#F7F6FA]'
+                  }`}
+                  style={isSelected ? { '--tw-ring-color': s.color } : undefined}
                 >
                   <span className="flex items-center gap-1.5 font-extrabold text-[#292035]">
                     <span
@@ -393,7 +420,7 @@ export default function DailyChangePulseBanner({
               Emoción dominante
             </span>
             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
-              {w30.emotions?.positiveGroupPct}% positivas
+              {activeEmotionsObj?.positiveGroupPct}% positivas
             </span>
           </div>
           <div className="mt-2 flex items-center gap-2.5">
@@ -407,12 +434,12 @@ export default function DailyChangePulseBanner({
               <div className="text-[11px] text-[#635C72]">
                 {topEmotionMover
                   ? `Mayor cambio: ${topEmotionMover.emoji} ${topEmotionMover.label} (${topEmotionMover.prevPct}% → ${topEmotionMover.pct}%)`
-                  : `Fricción general: ${w30.emotions?.negativeGroupPct}%`}
+                  : `${sysMeta.short} · Fricción: ${activeEmotionsObj?.negativeGroupPct}%`}
               </div>
             </div>
           </div>
           <div className="mt-1.5 text-[10px] font-bold text-[#682C7C] group-hover:underline">
-            Filtra por AM, TM o MR en Pilar 2 para ver cómo cambia →
+            Ver huella emocional de {sysMeta.short} →
           </div>
         </button>
 
@@ -444,15 +471,27 @@ export default function DailyChangePulseBanner({
                 {topTopicMover.readableName}
               </div>
               <div className="mt-0.5 text-[11px] text-[#635C72]">
-                Pasó de{' '}
-                <strong>
-                  {topTopicMover.prevDeltaPct > 0 ? `+${topTopicMover.prevDeltaPct}%` : `${topTopicMover.prevDeltaPct}%`}
-                </strong>{' '}
-                a{' '}
-                <strong>
-                  {topTopicMover.deltaPct > 0 ? `+${topTopicMover.deltaPct}%` : `${topTopicMover.deltaPct}%`}
-                </strong>{' '}
-                en la última quincena ({formatInt(topTopicMover.total)} menciones).
+                {topTopicMover.prevDeltaPct !== null ? (
+                  <>
+                    Pasó de{' '}
+                    <strong>
+                      {topTopicMover.prevDeltaPct > 0 ? `+${topTopicMover.prevDeltaPct}%` : `${topTopicMover.prevDeltaPct}%`}
+                    </strong>{' '}
+                    a{' '}
+                    <strong>
+                      {topTopicMover.deltaPct > 0 ? `+${topTopicMover.deltaPct}%` : `${topTopicMover.deltaPct}%`}
+                    </strong>{' '}
+                    en la última quincena ({formatInt(topTopicMover.total)} menciones).
+                  </>
+                ) : (
+                  <>
+                    {sysMeta.short}: varió{' '}
+                    <strong>
+                      {topTopicMover.deltaPct > 0 ? `+${topTopicMover.deltaPct}%` : `${topTopicMover.deltaPct}%`}
+                    </strong>{' '}
+                    en la 2ª quincena ({formatInt(topTopicMover.total)} menciones).
+                  </>
+                )}
               </div>
               <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#682C7C]">
                 <Sparkles className="h-3 w-3" />

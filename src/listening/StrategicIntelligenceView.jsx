@@ -257,24 +257,6 @@ export default function StrategicIntelligenceView({
 
   return (
     <div className="space-y-5">
-      {/* ==================== GLOBAL UNIFIED PROJECT FILTER BAR (AM / TM / MR) ==================== */}
-      <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#682C7C]/20 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md">
-        <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-[#682C7C]" />
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-[#292035]">
-              Filtrar los 6 Pilares por Proyecto
-            </span>
-            <p className="text-[11px] text-[#635C72]">
-              Colores unificados en todo el informe: <strong style={{ color: SYSTEM_META.AM.color }}>AM AeroMetro</strong> ·{' '}
-              <strong style={{ color: SYSTEM_META.TM.color }}>TM Transmetro</strong> ·{' '}
-              <strong style={{ color: SYSTEM_META.MR.color }}>MR MetroRiel</strong>
-            </p>
-          </div>
-        </div>
-        <SystemFilterPills value={activeSystem} onChange={setSystem} />
-      </div>
-
       {/* ==================== PILAR 1: PARTICIPACIÓN EN CONVERSACIÓN + REDES POR PROYECTO ==================== */}
       <section className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
         <PillarHeader
