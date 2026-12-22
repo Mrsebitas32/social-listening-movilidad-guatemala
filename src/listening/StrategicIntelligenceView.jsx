@@ -26,6 +26,7 @@ import {
   PieChart,
   ReferenceLine,
   ResponsiveContainer,
+  Sector,
   Tooltip,
   XAxis,
   YAxis,
@@ -67,10 +68,48 @@ function PillarHeader({ number, tag, icon: Icon, title, subtitle, rightControl }
   );
 }
 
+function renderActiveSovSlice(props) {
+  const {
+    cx,
+    cy,
+    innerRadius,
+    outerRadius,
+    startAngle,
+    endAngle,
+    fill,
+  } = props;
+  return (
+    <g>
+      <Sector
+        cx={cx}
+        cy={cy}
+        innerRadius={innerRadius - 3}
+        outerRadius={outerRadius + 9}
+        startAngle={startAngle}
+        endAngle={endAngle}
+        fill={fill}
+        cornerRadius={4}
+      />
+      <Sector
+        cx={cx}
+        cy={cy}
+        startAngle={startAngle}
+        endAngle={endAngle}
+        innerRadius={outerRadius + 13}
+        outerRadius={outerRadius + 17}
+        fill={fill}
+        fillOpacity={0.55}
+      />
+    </g>
+  );
+}
+
 export default function StrategicIntelligenceView({ data, prevCut = null }) {
   const report = data?.strategicReport;
   const w30 = data?.window30d;
   const [sovScope, setSovScope] = useState('gt'); // 'gt' | 'global'
+  const [sovMetric, setSovMetric] = useState('mentions'); // 'mentions' | 'reach'
+  const [activeSovIdx, setActiveSovIdx] = useState(0);
   const [sentimentScope, setSentimentScope] = useState('direct'); // 'direct' | 'gt'
   const [narrativeView, setNarrativeView] = useState('quadrant'); // 'quadrant' | 'bars'
   const [territoryView, setTerritoryView] = useState('map'); // 'map' | 'bars'
@@ -111,6 +150,12 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
 
   const sovList = sovScope === 'gt' ? p1.gtSystems : p1.globalSystems;
   const sovTotal = sovScope === 'gt' ? p1.gtTotalMentions : p1.globalTotalMentions;
+  const sovTotalReach = sovList.reduce((s, item) => s + (item.reach || 0), 0) || 1;
+  const sovChartData = sovList.map((item) => ({
+    ...item,
+    reachSharePct: Number((((item.reach || 0) / sovTotalReach) * 100).toFixed(1)),
+  }));
+  const activeSovItem = sovChartData[activeSovIdx] || sovChartData[0];
 
   const sentimentSeries = (w30.dailySeries || []).map((d) =>
     sentimentScope === 'direct'
@@ -176,7 +221,7 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
           tag="Share of Voice"
           icon={PieIcon}
           title="Share of Voice: MetroRiel vs. Sistemas Competidores en Movilidad"
-          subtitle="Comparación directa de participación en conversación, alcance y saldo neto de sentimiento (Positivo% − Negativo%)."
+          subtitle="Comparación interactiva de participación en conversación, alcance y tono dominante (diferencia entre % positivas y % negativas)."
           rightControl={
             <div className="inline-flex rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
               <button
@@ -202,47 +247,145 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
         />
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-5">
-            <div className="h-[250px] w-full">
+          <div className="min-w-0 flex flex-col items-center justify-center rounded-2xl border border-[#E5E0EB] bg-gradient-to-b from-[#FAF8FC] to-white p-4 lg:col-span-5">
+            {/* Metric toggle inside Donut panel */}
+            <div className="mb-1 inline-flex rounded-full bg-[#F7F6FA] p-0.5 text-[11px] font-bold ring-1 ring-[#E5E0EB]">
+              <button
+                type="button"
+                onClick={() => setSovMetric('mentions')}
+                className={`rounded-full px-3 py-1 transition ${
+                  sovMetric === 'mentions' ? 'bg-[#008991] text-white shadow-xs' : 'text-[#635C72] hover:text-[#292035]'
+                }`}
+              >
+                Por Menciones
+              </button>
+              <button
+                type="button"
+                onClick={() => setSovMetric('reach')}
+                className={`rounded-full px-3 py-1 transition ${
+                  sovMetric === 'reach' ? 'bg-[#682C7C] text-white shadow-xs' : 'text-[#635C72] hover:text-[#292035]'
+                }`}
+              >
+                Por Alcance
+              </button>
+            </div>
+
+            <div className="relative h-[270px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={sovList}
-                    dataKey="mentions"
+                    data={sovChartData}
+                    dataKey={sovMetric === 'reach' ? 'reach' : 'mentions'}
                     nameKey="system"
-                    innerRadius={56}
-                    outerRadius={92}
+                    innerRadius={68}
+                    outerRadius={102}
                     paddingAngle={3}
+                    activeIndex={activeSovIdx}
+                    activeShape={renderActiveSovSlice}
+                    onMouseEnter={(_, idx) => setActiveSovIdx(idx)}
+                    onClick={(_, idx) => setActiveSovIdx(idx)}
+                    className="cursor-pointer outline-none"
                   >
-                    {sovList.map((entry) => (
-                      <Cell key={entry.system} fill={entry.color} />
+                    {sovChartData.map((entry, idx) => (
+                      <Cell
+                        key={entry.system}
+                        fill={entry.color}
+                        fillOpacity={activeSovIdx === idx ? 1 : 0.72}
+                        stroke="#FFFFFF"
+                        strokeWidth={2}
+                      />
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(val, name, props) => [
-                      `${formatInt(val)} menciones (${props?.payload?.sovPct}%)`,
-                      name,
-                    ]}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const item = payload[0]?.payload;
+                      const pct = sovMetric === 'reach' ? item.reachSharePct : item.sovPct;
+                      return (
+                        <div className="rounded-xl border border-white/15 bg-[#1C1229]/95 p-3 text-xs text-white shadow-2xl backdrop-blur-md">
+                          <div className="font-extrabold text-cyan-200">{item.system}</div>
+                          <div className="mt-1 space-y-0.5 text-[11px] tabular-nums">
+                            <div>
+                              Participación: <strong>{pct}%</strong>
+                            </div>
+                            <div>Menciones: <strong>{formatInt(item.mentions)}</strong></div>
+                            <div className="text-cyan-300">Alcance: <strong>{formatReach(item.reach)}</strong></div>
+                            <div className="border-t border-white/15 pt-1 text-[10px]">
+                              <span className="text-emerald-300">+{item.posPct}% pos</span> ·{' '}
+                              <span className="text-rose-300">−{item.negPct}% neg</span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }}
                   />
                 </PieChart>
               </ResponsiveContainer>
+
+              {/* Live Center HUD inside the Donut hole */}
+              {activeSovItem && (
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span className="max-w-[118px] truncate text-[10px] font-extrabold uppercase tracking-wider text-[#635C72]">
+                    {activeSovItem.system.split(' / ')[0]}
+                  </span>
+                  <span
+                    className="text-2xl font-black tabular-nums leading-tight"
+                    style={{ color: activeSovItem.color }}
+                  >
+                    {sovMetric === 'reach' ? `${activeSovItem.reachSharePct}%` : `${activeSovItem.sovPct}%`}
+                  </span>
+                  <span className="text-[11px] font-bold tabular-nums text-[#292035]">
+                    {sovMetric === 'reach'
+                      ? `${formatReach(activeSovItem.reach)} alc.`
+                      : `${formatInt(activeSovItem.mentions)} menc.`}
+                  </span>
+                  <span
+                    className={`mt-0.5 rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ${
+                      activeSovItem.netSentimentPp >= 0
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-rose-50 text-rose-700'
+                    }`}
+                  >
+                    {activeSovItem.netSentimentPp >= 0 ? 'Predomina apoyo' : 'Predomina crítica'}
+                  </span>
+                </div>
+              )}
             </div>
+
             <p className="text-center text-[11px] font-semibold text-[#635C72]">
-              Base comparada: {formatInt(sovTotal)} menciones directas entre los 3 sistemas de transporte
+              {sovMetric === 'reach'
+                ? `Base comparada: ${formatReach(sovTotalReach)} de alcance entre los 3 sistemas`
+                : `Base comparada: ${formatInt(sovTotal)} menciones directas entre los 3 sistemas`}
+              {' · '}
+              <span className="text-[#682C7C]">pasa o haz clic para enfocar</span>
             </p>
           </div>
 
           <div className="min-w-0 space-y-3 lg:col-span-7">
-            {sovList.map((item) => {
+            {sovChartData.map((item, idx) => {
               const prevSys = prevSystemMap.get(item.system);
               const sovDelta = prevSys ? Number((item.sovPct - prevSys.sovPct).toFixed(1)) : null;
               const netDelta = prevSys
                 ? Number((item.netSentimentPp - prevSys.netSentimentPp).toFixed(1))
                 : null;
+              const isSelected = activeSovIdx === idx;
+              const activeBarPct = sovMetric === 'reach' ? item.reachSharePct : item.sovPct;
+              const toneLabel =
+                item.netSentimentPp > 1.5
+                  ? `Apoyo (+${item.netSentimentPp} pts)`
+                  : item.netSentimentPp < -1.5
+                  ? `Crítica (${item.netSentimentPp} pts)`
+                  : `Equilibrado (${item.netSentimentPp} pts)`;
               return (
                 <div
                   key={item.system}
-                  className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-3.5 text-xs"
+                  onMouseEnter={() => setActiveSovIdx(idx)}
+                  onClick={() => setActiveSovIdx(idx)}
+                  className={`cursor-pointer rounded-xl border p-3.5 text-xs transition ${
+                    isSelected
+                      ? 'border-[#682C7C] bg-white shadow-sm ring-2 ring-[#682C7C]/15'
+                      : 'border-[#E5E0EB] bg-[#F7F6FA]/70 hover:border-[#682C7C]/45'
+                  }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -251,8 +394,8 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                         style={{ backgroundColor: item.color }}
                       />
                       <span className="text-sm font-extrabold text-[#292035]">{item.system}</span>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#682C7C] ring-1 ring-[#E5E0EB]">
-                        {item.sovPct}% SoV
+                      <span className="rounded-full bg-[#F7F6FA] px-2 py-0.5 text-[11px] font-extrabold text-[#682C7C] ring-1 ring-[#E5E0EB]">
+                        {activeBarPct}% {sovMetric === 'reach' ? 'Alcance' : 'SoV'}
                       </span>
                       {sovDelta !== null && (
                         <span
@@ -272,27 +415,29 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                       <span className="text-[#292035]">{formatInt(item.mentions)} menc.</span>
                       <span className="text-[#008991]">{formatReach(item.reach)} alc.</span>
                       <span
+                        title="Diferencia entre % de menciones positivas y % de menciones negativas"
                         className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                           item.netSentimentPp >= 0
                             ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
                             : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
                         }`}
                       >
-                        Saldo {item.netSentimentPp > 0 ? `+${item.netSentimentPp}` : item.netSentimentPp} pp
+                        {toneLabel}
                         {netDelta !== null && netDelta !== 0 ? ` (${netDelta > 0 ? '+' : ''}${netDelta})` : ''}
                       </span>
                     </div>
                   </div>
                   <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
                     <div
-                      className="h-full rounded-full transition-all"
-                      style={{ width: `${item.sovPct}%`, backgroundColor: item.color }}
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${activeBarPct}%`, backgroundColor: item.color }}
                     />
                   </div>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#635C72]">
                     <span>{item.role}</span>
                     <span className="shrink-0 font-semibold">
-                      +{item.posPct}% pos · -{item.negPct}% neg
+                      <strong className="text-emerald-700">+{item.posPct}% pos</strong> ·{' '}
+                      <strong className="text-rose-700">−{item.negPct}% neg</strong>
                     </span>
                   </div>
                 </div>
