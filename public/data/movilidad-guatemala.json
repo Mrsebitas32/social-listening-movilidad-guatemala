@@ -36,7 +36,8 @@
           "negPct": 16,
           "netSentimentPp": 9.3,
           "color": "#008991",
-          "role": "Teleférico municipal en obra (70% línea 1); lidera Share of Voice (57.3%) y saldo positivo (+9.3 pp) gracias a entrega física visible."
+          "role": "Teleférico municipal en obra (70% línea 1); lidera Share of Voice (57.3%) y saldo positivo (+9.3 pp) gracias a entrega física visible.",
+          "code": "AM"
         },
         {
           "system": "Transmetro / TuBus",
@@ -49,7 +50,8 @@
           "negPct": 15.1,
           "netSentimentPp": -3.9,
           "color": "#682C7C",
-          "role": "Sistema municipal operativo diario; alta mención de servicio e incidentes puntuales (278 menc. en GT; saldo -3.9 pp)."
+          "role": "Sistema municipal operativo diario; alta mención de servicio e incidentes puntuales (278 menc. en GT; saldo -3.9 pp).",
+          "code": "TM"
         },
         {
           "system": "MetroRiel / FEGUA",
@@ -61,8 +63,9 @@
           "posPct": 2.7,
           "negPct": 24,
           "netSentimentPp": -21.3,
-          "color": "#F2BB39",
-          "role": "Proyecto ferroviario en estructuración (Decreto 24-2026); 9.1% del SoV GT y mayor saldo neto negativo (-21.3 pp)."
+          "color": "#D97706",
+          "role": "Proyecto ferroviario en estructuración (Decreto 24-2026); 9.1% del SoV GT y mayor saldo neto negativo (-21.3 pp).",
+          "code": "MR"
         }
       ],
       "globalSystems": [
@@ -77,7 +80,8 @@
           "negPct": 26.2,
           "netSentimentPp": -12.3,
           "color": "#682C7C",
-          "role": "Sistema de buses municipales (1.110 menciones totales en el monitor; balance neto -12.3 pp)."
+          "role": "Sistema de buses municipales (1.110 menciones totales en el monitor; balance neto -12.3 pp).",
+          "code": "TM"
         },
         {
           "system": "AeroMetro",
@@ -90,7 +94,8 @@
           "negPct": 28,
           "netSentimentPp": -7.2,
           "color": "#008991",
-          "role": "1.057 menciones totales (incluye notas comparadas y ruido externo; balance -7.2 pp)."
+          "role": "1.057 menciones totales (incluye notas comparadas y ruido externo; balance -7.2 pp).",
+          "code": "AM"
         },
         {
           "system": "MetroRiel / FEGUA",
@@ -102,8 +107,9 @@
           "posPct": 6.5,
           "negPct": 29,
           "netSentimentPp": -22.5,
-          "color": "#F2BB39",
-          "role": "214 menciones explícitas totales (9% de los 3 sistemas; 6.5% pos vs 29% neg → -22.5 pp)."
+          "color": "#D97706",
+          "role": "214 menciones explícitas totales (9% de los 3 sistemas; 6.5% pos vs 29% neg → -22.5 pp).",
+          "code": "MR"
         }
       ]
     },
@@ -174,7 +180,9 @@
         "posPct": 20.8,
         "negPct": 28,
         "story": "Narrativa en clara expansión (+42.4% en 2ª quincena: 436 → 621): captura atención ciudadana por obras en Roosevelt y Mixco.",
-        "trajectory": "Creciente"
+        "trajectory": "Creciente",
+        "shortName": "Obras AeroMetro",
+        "systemCode": "AM"
       },
       {
         "id": "T2",
@@ -190,7 +198,9 @@
         "posPct": 6.6,
         "negPct": 6.1,
         "story": "Evolución +11.7% en 2ª quincena (427 → 477, 904 tot.) alrededor del horizonte 2027–2028 y ejecución de obras.",
-        "trajectory": "Al alza (+11,7%)"
+        "trajectory": "Al alza (+11,7%)",
+        "shortName": "Demoras 2028",
+        "systemCode": "MR"
       },
       {
         "id": "T3",
@@ -206,7 +216,9 @@
         "posPct": 7.2,
         "negPct": 6.1,
         "story": "Se mantiene alta (973 menc.; 482 en Q1 vs 491 en Q2) movida por afectaciones, cruces viales y debate ambiental.",
-        "trajectory": "Estable (+1.9%)"
+        "trajectory": "Estable (+1.9%)",
+        "shortName": "Derecho de vía",
+        "systemCode": "MR"
       },
       {
         "id": "T4",
@@ -222,7 +234,9 @@
         "posPct": 4.9,
         "negPct": 7.4,
         "story": "Sostiene alto volumen fiscal (824 menc.; 450 en Q1 vs 374 en Q2) por presupuesto 2027 y costo estimado del proyecto.",
-        "trajectory": "Moderando (-16.9%)"
+        "trajectory": "Moderando (-16.9%)",
+        "shortName": "Presupuesto",
+        "systemCode": "MR"
       },
       {
         "id": "T5",
@@ -238,7 +252,9 @@
         "posPct": 8.5,
         "negPct": 7.6,
         "story": "Eje de riesgo cualitativo (434 menc.; +3.8% Q2 vs Q1) por debate sobre compras públicas y transparencia.",
-        "trajectory": "Al alza (+3,8%)"
+        "trajectory": "Al alza (+3,8%)",
+        "shortName": "Transparencia",
+        "systemCode": "MR"
       },
       {
         "id": "T6",
@@ -254,7 +270,9 @@
         "posPct": 6.5,
         "negPct": 29,
         "story": "Conversación directa MetroRiel / FEGUA (214 menc.; 106 en Q1 vs 108 en Q2) marcada por cobertura técnica y crítica en X.",
-        "trajectory": "Estable (+1.9%)"
+        "trajectory": "Estable (+1.9%)",
+        "shortName": "Debate MetroRiel",
+        "systemCode": "MR"
       }
     ],
     "pillar4_actorMap": {
@@ -827,7 +845,9 @@
           "count": 1181,
           "polarity": "positive",
           "note": "Avances en infraestructura vial, reapertura de carriles y humor en TikTok/FB",
-          "pct": 24.1
+          "pct": 24.1,
+          "shortLabel": "Alegría",
+          "emoji": "😄"
         },
         {
           "key": "anticipation",
@@ -835,7 +855,9 @@
           "count": 997,
           "polarity": "positive",
           "note": "Expectativa por fases del MetroRiel, conexión AeroMetro y planificaciones viales",
-          "pct": 20.4
+          "pct": 20.4,
+          "shortLabel": "Expectativa",
+          "emoji": "🤩"
         },
         {
           "key": "anger",
@@ -843,7 +865,9 @@
           "count": 875,
           "polarity": "negative",
           "note": "Demoras acumuladas desde 2014, congestión vial y críticas al recorte presupuestario",
-          "pct": 17.9
+          "pct": 17.9,
+          "shortLabel": "Enojo",
+          "emoji": "😠"
         },
         {
           "key": "trust",
@@ -851,7 +875,9 @@
           "count": 743,
           "polarity": "positive",
           "note": "Cobertura técnica sobre estudios UK/FEGUA, aval legislativo (Decreto 24-2026) y transporte masivo",
-          "pct": 15.2
+          "pct": 15.2,
+          "shortLabel": "Confianza",
+          "emoji": "🤝"
         },
         {
           "key": "disgust",
@@ -859,7 +885,9 @@
           "count": 302,
           "polarity": "negative",
           "note": "Señalamientos de contratación directa y temor a desvío o mal uso de fondos públicos",
-          "pct": 6.2
+          "pct": 6.2,
+          "shortLabel": "Rechazo",
+          "emoji": "🤢"
         },
         {
           "key": "fear",
@@ -867,7 +895,9 @@
           "count": 287,
           "polarity": "negative",
           "note": "Accidentes viales en rutas principales, impacto arbóreo y desalojos en derecho de vía",
-          "pct": 5.9
+          "pct": 5.9,
+          "shortLabel": "Preocupación",
+          "emoji": "😨"
         },
         {
           "key": "distrust",
@@ -875,7 +905,9 @@
           "count": 206,
           "polarity": "negative",
           "note": "Dudas sobre fechas reales de ejecución (2027–2028) y endeudamiento de FEGUA",
-          "pct": 4.2
+          "pct": 4.2,
+          "shortLabel": "Desconfianza",
+          "emoji": "🤨"
         },
         {
           "key": "sadness",
@@ -883,7 +915,9 @@
           "count": 157,
           "polarity": "negative",
           "note": "Incidentes de tránsito graves y frustración ciudadana por horas perdidas en tráfico",
-          "pct": 3.2
+          "pct": 3.2,
+          "shortLabel": "Tristeza",
+          "emoji": "😢"
         },
         {
           "key": "irony",
@@ -891,7 +925,9 @@
           "count": 77,
           "polarity": "negative",
           "note": "Sátira en X/TikTok comparando promesas ferroviarias frente al tráfico cotidiano",
-          "pct": 1.6
+          "pct": 1.6,
+          "shortLabel": "Ironía",
+          "emoji": "😏"
         },
         {
           "key": "surprise",
@@ -899,7 +935,9 @@
           "count": 73,
           "polarity": "positive",
           "note": "Reacciones a cifras de inversión (US$980M–$1.000M) y cierres imprevistos",
-          "pct": 1.5
+          "pct": 1.5,
+          "shortLabel": "Sorpresa",
+          "emoji": "😮"
         }
       ]
     },
@@ -4492,5 +4530,2100 @@
         }
       ]
     }
-  ]
+  ],
+  "systemsByCode": {
+    "AM": {
+      "code": "AM",
+      "name": "AeroMetro",
+      "shortName": "AM · AeroMetro",
+      "color": "#008991",
+      "mentions": 1057,
+      "reach": 11166695,
+      "positive": 220,
+      "negative": 296,
+      "dailySeries": [
+        {
+          "date": "2026-11-22",
+          "shortDate": "22 nov",
+          "mentions": 27,
+          "reach": 335640,
+          "positive": 7,
+          "negative": 6
+        },
+        {
+          "date": "2026-11-23",
+          "shortDate": "23 nov",
+          "mentions": 42,
+          "reach": 189721,
+          "positive": 17,
+          "negative": 8
+        },
+        {
+          "date": "2026-11-24",
+          "shortDate": "24 nov",
+          "mentions": 29,
+          "reach": 516961,
+          "positive": 8,
+          "negative": 2
+        },
+        {
+          "date": "2026-11-25",
+          "shortDate": "25 nov",
+          "mentions": 41,
+          "reach": 566887,
+          "positive": 13,
+          "negative": 16
+        },
+        {
+          "date": "2026-11-26",
+          "shortDate": "26 nov",
+          "mentions": 26,
+          "reach": 412138,
+          "positive": 3,
+          "negative": 3
+        },
+        {
+          "date": "2026-11-27",
+          "shortDate": "27 nov",
+          "mentions": 14,
+          "reach": 387215,
+          "positive": 3,
+          "negative": 2
+        },
+        {
+          "date": "2026-11-28",
+          "shortDate": "28 nov",
+          "mentions": 17,
+          "reach": 390916,
+          "positive": 6,
+          "negative": 4
+        },
+        {
+          "date": "2026-11-29",
+          "shortDate": "29 nov",
+          "mentions": 10,
+          "reach": 66725,
+          "positive": 2,
+          "negative": 5
+        },
+        {
+          "date": "2026-11-30",
+          "shortDate": "30 nov",
+          "mentions": 24,
+          "reach": 61611,
+          "positive": 8,
+          "negative": 5
+        },
+        {
+          "date": "2026-12-01",
+          "shortDate": "01 dic",
+          "mentions": 23,
+          "reach": 74685,
+          "positive": 7,
+          "negative": 8
+        },
+        {
+          "date": "2026-12-02",
+          "shortDate": "02 dic",
+          "mentions": 16,
+          "reach": 37877,
+          "positive": 5,
+          "negative": 4
+        },
+        {
+          "date": "2026-12-03",
+          "shortDate": "03 dic",
+          "mentions": 30,
+          "reach": 201647,
+          "positive": 11,
+          "negative": 7
+        },
+        {
+          "date": "2026-12-04",
+          "shortDate": "04 dic",
+          "mentions": 62,
+          "reach": 1087940,
+          "positive": 10,
+          "negative": 7
+        },
+        {
+          "date": "2026-12-05",
+          "shortDate": "05 dic",
+          "mentions": 32,
+          "reach": 1284469,
+          "positive": 4,
+          "negative": 11
+        },
+        {
+          "date": "2026-12-06",
+          "shortDate": "06 dic",
+          "mentions": 43,
+          "reach": 204646,
+          "positive": 5,
+          "negative": 14
+        },
+        {
+          "date": "2026-12-07",
+          "shortDate": "07 dic",
+          "mentions": 48,
+          "reach": 393080,
+          "positive": 9,
+          "negative": 15
+        },
+        {
+          "date": "2026-12-08",
+          "shortDate": "08 dic",
+          "mentions": 80,
+          "reach": 570633,
+          "positive": 6,
+          "negative": 21
+        },
+        {
+          "date": "2026-12-09",
+          "shortDate": "09 dic",
+          "mentions": 85,
+          "reach": 592847,
+          "positive": 20,
+          "negative": 22
+        },
+        {
+          "date": "2026-12-10",
+          "shortDate": "10 dic",
+          "mentions": 62,
+          "reach": 1158753,
+          "positive": 8,
+          "negative": 23
+        },
+        {
+          "date": "2026-12-11",
+          "shortDate": "11 dic",
+          "mentions": 46,
+          "reach": 441216,
+          "positive": 10,
+          "negative": 22
+        },
+        {
+          "date": "2026-12-12",
+          "shortDate": "12 dic",
+          "mentions": 23,
+          "reach": 101640,
+          "positive": 1,
+          "negative": 11
+        },
+        {
+          "date": "2026-12-13",
+          "shortDate": "13 dic",
+          "mentions": 19,
+          "reach": 181840,
+          "positive": 4,
+          "negative": 4
+        },
+        {
+          "date": "2026-12-14",
+          "shortDate": "14 dic",
+          "mentions": 34,
+          "reach": 249130,
+          "positive": 12,
+          "negative": 7
+        },
+        {
+          "date": "2026-12-15",
+          "shortDate": "15 dic",
+          "mentions": 36,
+          "reach": 153002,
+          "positive": 6,
+          "negative": 10
+        },
+        {
+          "date": "2026-12-16",
+          "shortDate": "16 dic",
+          "mentions": 70,
+          "reach": 585427,
+          "positive": 10,
+          "negative": 29
+        },
+        {
+          "date": "2026-12-17",
+          "shortDate": "17 dic",
+          "mentions": 36,
+          "reach": 70213,
+          "positive": 9,
+          "negative": 12
+        },
+        {
+          "date": "2026-12-18",
+          "shortDate": "18 dic",
+          "mentions": 23,
+          "reach": 408147,
+          "positive": 8,
+          "negative": 6
+        },
+        {
+          "date": "2026-12-19",
+          "shortDate": "19 dic",
+          "mentions": 17,
+          "reach": 17510,
+          "positive": 3,
+          "negative": 4
+        },
+        {
+          "date": "2026-12-20",
+          "shortDate": "20 dic",
+          "mentions": 24,
+          "reach": 243028,
+          "positive": 1,
+          "negative": 3
+        },
+        {
+          "date": "2026-12-21",
+          "shortDate": "21 dic",
+          "mentions": 18,
+          "reach": 181151,
+          "positive": 4,
+          "negative": 5
+        }
+      ],
+      "sources": [
+        {
+          "platform": "X (Twitter)",
+          "mentions": 513,
+          "sharePct": 48.5
+        },
+        {
+          "platform": "TikTok",
+          "mentions": 178,
+          "sharePct": 16.8
+        },
+        {
+          "platform": "Instagram",
+          "mentions": 152,
+          "sharePct": 14.4
+        },
+        {
+          "platform": "Facebook",
+          "mentions": 100,
+          "sharePct": 9.5
+        },
+        {
+          "platform": "Noticias",
+          "mentions": 65,
+          "sharePct": 6.1
+        },
+        {
+          "platform": "YouTube/Videos",
+          "mentions": 46,
+          "sharePct": 4.3
+        },
+        {
+          "platform": "Blogs/Web",
+          "mentions": 4,
+          "sharePct": 0.4
+        }
+      ],
+      "emotions": {
+        "totalTagged": 914,
+        "positiveGroupPct": 50.4,
+        "negativeGroupPct": 49.6,
+        "items": [
+          {
+            "key": "anger",
+            "label": "Enojo",
+            "emoji": "😠",
+            "polarity": "negative",
+            "count": 228,
+            "pct": 24.9
+          },
+          {
+            "key": "joy",
+            "label": "Alegría",
+            "emoji": "😄",
+            "polarity": "positive",
+            "count": 196,
+            "pct": 21.4
+          },
+          {
+            "key": "anticipation",
+            "label": "Expectativa",
+            "emoji": "🤩",
+            "polarity": "positive",
+            "count": 186,
+            "pct": 20.4
+          },
+          {
+            "key": "disgust",
+            "label": "Rechazo",
+            "emoji": "🤢",
+            "polarity": "negative",
+            "count": 101,
+            "pct": 11.1
+          },
+          {
+            "key": "distrust",
+            "label": "Desconfianza",
+            "emoji": "🤨",
+            "polarity": "negative",
+            "count": 91,
+            "pct": 10
+          },
+          {
+            "key": "trust",
+            "label": "Confianza",
+            "emoji": "🤝",
+            "polarity": "positive",
+            "count": 79,
+            "pct": 8.6
+          },
+          {
+            "key": "fear",
+            "label": "Preocupación",
+            "emoji": "😨",
+            "polarity": "negative",
+            "count": 26,
+            "pct": 2.8
+          },
+          {
+            "key": "sadness",
+            "label": "Tristeza",
+            "emoji": "😢",
+            "polarity": "negative",
+            "count": 7,
+            "pct": 0.8
+          }
+        ],
+        "analyticalNote": "AeroMetro divide emociones al 50/50: la obra física genera alegría (21,4%) y expectativa (20,4%), mientras tráfico y árboles disparan enojo (24,9%)."
+      },
+      "narratives": [
+        {
+          "id": "AM-obras",
+          "shortName": "Avance de obras",
+          "name": "Avance físico de obras, estaciones y cable",
+          "q1": 161,
+          "q2": 182,
+          "total": 343,
+          "deltaPct": 13,
+          "posPct": 28,
+          "negPct": 9.3,
+          "reach": 4957331,
+          "story": "Principal motor positivo de AeroMetro: videos de avance físico en estaciones y torres sostienen 28% de tono favorable frente a 9,3% crítico."
+        },
+        {
+          "id": "AM-ambiente",
+          "shortName": "Árboles y Roosevelt",
+          "name": "Tala de árboles, Pamplona, Roosevelt y Mixco",
+          "q1": 44,
+          "q2": 114,
+          "total": 158,
+          "deltaPct": 159.1,
+          "posPct": 20.3,
+          "negPct": 15.2,
+          "reach": 1835260,
+          "story": "Fuerte aceleración en la segunda quincena por debate ambiental y trabajos en corredores de Calzada Roosevelt y Mixco."
+        },
+        {
+          "id": "AM-tarifa",
+          "shortName": "Tráfico y tarifa",
+          "name": "Impacto en tráfico, pasaje y costo del servicio",
+          "q1": 105,
+          "q2": 125,
+          "total": 230,
+          "deltaPct": 19,
+          "posPct": 20,
+          "negPct": 22.6,
+          "reach": 1464042,
+          "story": "Conversación práctica centrada en congestión temporal por obra y dudas ciudadanas sobre la tarifa futura."
+        }
+      ],
+      "actorTiers": [
+        {
+          "id": "media",
+          "label": "Medios de comunicación",
+          "desc": "Prensa digital, noticieros y portales informativos",
+          "count": 7,
+          "sharePct": 35,
+          "positiveCount": 0,
+          "negativeCount": 1,
+          "neutralCount": 6,
+          "negativeRatePct": 14,
+          "positiveRatePct": 0,
+          "examples": [
+            "Noti7",
+            "Prensa Libre",
+            "Soy502",
+            "Primicias"
+          ]
+        },
+        {
+          "id": "institutional",
+          "label": "Cuentas institucionales y proyecto",
+          "desc": "Canales municipales, operativos y oficiales",
+          "count": 4,
+          "sharePct": 20,
+          "positiveCount": 4,
+          "negativeCount": 0,
+          "neutralCount": 0,
+          "negativeRatePct": 0,
+          "positiveRatePct": 100,
+          "examples": [
+            "Cableviagt",
+            "cableviagt",
+            "munigtentufeed",
+            "aerometrogt"
+          ]
+        },
+        {
+          "id": "creators",
+          "label": "Voces ciudadanas y creadores",
+          "desc": "Creadores, analistas y usuarios con audiencia >1.000 seg.",
+          "count": 8,
+          "sharePct": 40,
+          "positiveCount": 0,
+          "negativeCount": 5,
+          "neutralCount": 3,
+          "negativeRatePct": 63,
+          "positiveRatePct": 0,
+          "examples": [
+            "marvs1488",
+            "JosMChacn2",
+            "Nutri_Kim",
+            "kateryn_aldana"
+          ]
+        },
+        {
+          "id": "micro",
+          "label": "Cuentas pequeñas (<1.000 seg.)",
+          "desc": "Perfiles de baja audiencia con alta carga de crítica",
+          "count": 1,
+          "sharePct": 5,
+          "positiveCount": 1,
+          "negativeCount": 0,
+          "neutralCount": 0,
+          "negativeRatePct": 0,
+          "positiveRatePct": 100,
+          "examples": [
+            "Marie_Mdn"
+          ]
+        }
+      ],
+      "authors": [
+        {
+          "name": "Noti7",
+          "source": "Facebook",
+          "followers": 6090046,
+          "sentiment": "neutral",
+          "date": "2026-11-24",
+          "url": "https://www.facebook.com/642844774552000/posts/1648701733966294"
+        },
+        {
+          "name": "Prensa Libre",
+          "source": "Facebook",
+          "followers": 3882265,
+          "sentiment": "neutral",
+          "date": "2026-12-16",
+          "url": "https://www.facebook.com/reel/1150932400881100"
+        },
+        {
+          "name": "Soy502",
+          "source": "Facebook",
+          "followers": 3106978,
+          "sentiment": "neutral",
+          "date": "2026-12-11",
+          "url": "https://www.facebook.com/reel/1818450316026587"
+        },
+        {
+          "name": "Primicias",
+          "source": "Facebook",
+          "followers": 2892036,
+          "sentiment": "neutral",
+          "date": "2026-11-22",
+          "url": "https://www.facebook.com/640080681483526/posts/1577602757731309"
+        },
+        {
+          "name": "Adrián Lemcke",
+          "source": "YouTube/Videos",
+          "followers": 984000,
+          "sentiment": "neutral",
+          "date": "2026-12-05",
+          "url": "http://www.youtube.com/watch?v=In_8bUQ2rpg"
+        },
+        {
+          "name": "Última Hora Guatemala",
+          "source": "Facebook",
+          "followers": 860443,
+          "sentiment": "neutral",
+          "date": "2026-12-21",
+          "url": "https://www.facebook.com/497552415753891/posts/1605372764971845"
+        },
+        {
+          "name": "Radio Pichincha Multimedia",
+          "source": "YouTube/Videos",
+          "followers": 149000,
+          "sentiment": "negative",
+          "date": "2026-11-22",
+          "url": "http://www.youtube.com/watch?v=DiOj8cJNuw8"
+        },
+        {
+          "name": "marvs1488",
+          "source": "X (Twitter)",
+          "followers": 35533,
+          "sentiment": "negative",
+          "date": "2026-12-05",
+          "url": "http://x.com/marvs1488/status/2129385074437046623"
+        },
+        {
+          "name": "JosMChacn2",
+          "source": "X (Twitter)",
+          "followers": 24042,
+          "sentiment": "negative",
+          "date": "2026-12-06",
+          "url": "http://x.com/JosMChacn2/status/2129593467328143683"
+        },
+        {
+          "name": "Cableviagt",
+          "source": "Facebook",
+          "followers": 17110,
+          "sentiment": "positive",
+          "date": "2026-12-04",
+          "url": "https://www.facebook.com/1277324191116829/posts/1533359835513262"
+        },
+        {
+          "name": "cableviagt",
+          "source": "TikTok",
+          "followers": 13872,
+          "sentiment": "positive",
+          "date": "2026-12-10",
+          "url": "https://www.tiktok.com/@cableviagt/video/7717770853567450376"
+        },
+        {
+          "name": "munigtentufeed",
+          "source": "TikTok",
+          "followers": 6929,
+          "sentiment": "positive",
+          "date": "2026-12-03",
+          "url": "https://www.tiktok.com/@munigtentufeed/video/7715087106665680136"
+        },
+        {
+          "name": "aerometrogt",
+          "source": "TikTok",
+          "followers": 6524,
+          "sentiment": "positive",
+          "date": "2026-12-04",
+          "url": "https://www.tiktok.com/@aerometrogt/video/7715452127857986824"
+        },
+        {
+          "name": "Nutri_Kim",
+          "source": "X (Twitter)",
+          "followers": 6274,
+          "sentiment": "negative",
+          "date": "2026-11-25",
+          "url": "http://x.com/Nutri_Kim/status/2125595337469423773"
+        },
+        {
+          "name": "kateryn_aldana",
+          "source": "TikTok",
+          "followers": 3919,
+          "sentiment": "neutral",
+          "date": "2026-12-05",
+          "url": "https://www.tiktok.com/@kateryn_aldana/video/7715923413222722822"
+        },
+        {
+          "name": "cafecitociudadano2",
+          "source": "TikTok",
+          "followers": 3572,
+          "sentiment": "neutral",
+          "date": "2026-12-04",
+          "url": "https://www.tiktok.com/@cafecitociudadano2/video/7715615214972030215"
+        },
+        {
+          "name": "GuitarrasdGuate",
+          "source": "X (Twitter)",
+          "followers": 3310,
+          "sentiment": "negative",
+          "date": "2026-12-10",
+          "url": "http://x.com/GuitarrasdGuate/status/2131141361642389805"
+        },
+        {
+          "name": "el_mapa_chapin",
+          "source": "TikTok",
+          "followers": 1708,
+          "sentiment": "neutral",
+          "date": "2026-12-14",
+          "url": "https://www.tiktok.com/@el_mapa_chapin/video/7719415914831072533"
+        },
+        {
+          "name": "bcancinos",
+          "source": "X (Twitter)",
+          "followers": 1214,
+          "sentiment": "negative",
+          "date": "2026-11-24",
+          "url": "http://x.com/bcancinos/status/2125238130072498424"
+        },
+        {
+          "name": "Marie_Mdn",
+          "source": "X (Twitter)",
+          "followers": 917,
+          "sentiment": "positive",
+          "date": "2026-12-16",
+          "url": "http://x.com/Marie_Mdn/status/2133266887471419880"
+        }
+      ],
+      "corridorFilter": [
+        "Roosevelt",
+        "Mixco",
+        "Pamplona",
+        "Zona 9",
+        "Centro"
+      ],
+      "actions": {
+        "amplify": [
+          {
+            "topic": "Avance físico de obras en TikTok e Instagram",
+            "rationale": "AeroMetro concentra 31,2% de su conversación en TikTok e Instagram con 28% de menciones positivas sobre obras y estaciones.",
+            "channel": "TikTok · Instagram · Reels"
+          },
+          {
+            "topic": "Beneficios de tiempo de viaje y conectividad",
+            "rationale": "La expectativa (20,4%) y alegría (21,4%) se sostienen cuando se muestran simulaciones de ahorro de tiempo frente al tráfico.",
+            "channel": "Facebook · YouTube"
+          }
+        ],
+        "counter": [
+          {
+            "topic": "Debate ambiental (árboles) y desvíos en Roosevelt / Mixco",
+            "rationale": "Principal disparador de enojo (24,9%) y rechazo (11,1%) en la segunda quincena.",
+            "channel": "X · Medios locales · Mapa de reforestación"
+          },
+          {
+            "topic": "Dudas prácticas sobre tarifa e integración con Transmetro",
+            "rationale": "Responder con cifras claras convierte la incertidumbre en confianza.",
+            "channel": "Infografías cortas · Vocería técnica"
+          }
+        ],
+        "ignore": [
+          {
+            "topic": "Ruido homónimo de Ecuador (Quito)",
+            "rationale": "Menciones externas de \"Aerometro Quito\" no corresponden a Guatemala y no requieren respuesta local.",
+            "channel": "Solo filtrado en monitoreo"
+          }
+        ]
+      }
+    },
+    "TM": {
+      "code": "TM",
+      "name": "Transmetro / TuBus",
+      "shortName": "TM · Transmetro",
+      "color": "#682C7C",
+      "mentions": 2350,
+      "reach": 21407745,
+      "positive": 489,
+      "negative": 366,
+      "dailySeries": [
+        {
+          "date": "2026-11-22",
+          "shortDate": "22 nov",
+          "mentions": 23,
+          "reach": 188331,
+          "positive": 6,
+          "negative": 3
+        },
+        {
+          "date": "2026-11-23",
+          "shortDate": "23 nov",
+          "mentions": 72,
+          "reach": 948854,
+          "positive": 7,
+          "negative": 7
+        },
+        {
+          "date": "2026-11-24",
+          "shortDate": "24 nov",
+          "mentions": 65,
+          "reach": 575180,
+          "positive": 6,
+          "negative": 9
+        },
+        {
+          "date": "2026-11-25",
+          "shortDate": "25 nov",
+          "mentions": 57,
+          "reach": 519296,
+          "positive": 18,
+          "negative": 6
+        },
+        {
+          "date": "2026-11-26",
+          "shortDate": "26 nov",
+          "mentions": 55,
+          "reach": 592978,
+          "positive": 15,
+          "negative": 2
+        },
+        {
+          "date": "2026-11-27",
+          "shortDate": "27 nov",
+          "mentions": 93,
+          "reach": 1165520,
+          "positive": 25,
+          "negative": 13
+        },
+        {
+          "date": "2026-11-28",
+          "shortDate": "28 nov",
+          "mentions": 56,
+          "reach": 629722,
+          "positive": 10,
+          "negative": 4
+        },
+        {
+          "date": "2026-11-29",
+          "shortDate": "29 nov",
+          "mentions": 31,
+          "reach": 435109,
+          "positive": 4,
+          "negative": 1
+        },
+        {
+          "date": "2026-11-30",
+          "shortDate": "30 nov",
+          "mentions": 56,
+          "reach": 533582,
+          "positive": 11,
+          "negative": 6
+        },
+        {
+          "date": "2026-12-01",
+          "shortDate": "01 dic",
+          "mentions": 63,
+          "reach": 571521,
+          "positive": 13,
+          "negative": 5
+        },
+        {
+          "date": "2026-12-02",
+          "shortDate": "02 dic",
+          "mentions": 69,
+          "reach": 664264,
+          "positive": 11,
+          "negative": 6
+        },
+        {
+          "date": "2026-12-03",
+          "shortDate": "03 dic",
+          "mentions": 61,
+          "reach": 271306,
+          "positive": 23,
+          "negative": 10
+        },
+        {
+          "date": "2026-12-04",
+          "shortDate": "04 dic",
+          "mentions": 53,
+          "reach": 647259,
+          "positive": 13,
+          "negative": 8
+        },
+        {
+          "date": "2026-12-05",
+          "shortDate": "05 dic",
+          "mentions": 41,
+          "reach": 320198,
+          "positive": 11,
+          "negative": 7
+        },
+        {
+          "date": "2026-12-06",
+          "shortDate": "06 dic",
+          "mentions": 28,
+          "reach": 197244,
+          "positive": 10,
+          "negative": 3
+        },
+        {
+          "date": "2026-12-07",
+          "shortDate": "07 dic",
+          "mentions": 57,
+          "reach": 530793,
+          "positive": 16,
+          "negative": 5
+        },
+        {
+          "date": "2026-12-08",
+          "shortDate": "08 dic",
+          "mentions": 78,
+          "reach": 792012,
+          "positive": 10,
+          "negative": 14
+        },
+        {
+          "date": "2026-12-09",
+          "shortDate": "09 dic",
+          "mentions": 183,
+          "reach": 2432897,
+          "positive": 18,
+          "negative": 29
+        },
+        {
+          "date": "2026-12-10",
+          "shortDate": "10 dic",
+          "mentions": 183,
+          "reach": 1293503,
+          "positive": 21,
+          "negative": 54
+        },
+        {
+          "date": "2026-12-11",
+          "shortDate": "11 dic",
+          "mentions": 136,
+          "reach": 1231926,
+          "positive": 33,
+          "negative": 13
+        },
+        {
+          "date": "2026-12-12",
+          "shortDate": "12 dic",
+          "mentions": 54,
+          "reach": 443788,
+          "positive": 12,
+          "negative": 7
+        },
+        {
+          "date": "2026-12-13",
+          "shortDate": "13 dic",
+          "mentions": 63,
+          "reach": 766700,
+          "positive": 23,
+          "negative": 10
+        },
+        {
+          "date": "2026-12-14",
+          "shortDate": "14 dic",
+          "mentions": 118,
+          "reach": 857001,
+          "positive": 26,
+          "negative": 20
+        },
+        {
+          "date": "2026-12-15",
+          "shortDate": "15 dic",
+          "mentions": 79,
+          "reach": 355781,
+          "positive": 29,
+          "negative": 13
+        },
+        {
+          "date": "2026-12-16",
+          "shortDate": "16 dic",
+          "mentions": 102,
+          "reach": 1179668,
+          "positive": 16,
+          "negative": 35
+        },
+        {
+          "date": "2026-12-17",
+          "shortDate": "17 dic",
+          "mentions": 122,
+          "reach": 915659,
+          "positive": 29,
+          "negative": 26
+        },
+        {
+          "date": "2026-12-18",
+          "shortDate": "18 dic",
+          "mentions": 112,
+          "reach": 993527,
+          "positive": 17,
+          "negative": 17
+        },
+        {
+          "date": "2026-12-19",
+          "shortDate": "19 dic",
+          "mentions": 81,
+          "reach": 398422,
+          "positive": 18,
+          "negative": 17
+        },
+        {
+          "date": "2026-12-20",
+          "shortDate": "20 dic",
+          "mentions": 66,
+          "reach": 413447,
+          "positive": 21,
+          "negative": 5
+        },
+        {
+          "date": "2026-12-21",
+          "shortDate": "21 dic",
+          "mentions": 93,
+          "reach": 542257,
+          "positive": 17,
+          "negative": 11
+        }
+      ],
+      "sources": [
+        {
+          "platform": "X (Twitter)",
+          "mentions": 725,
+          "sharePct": 30.9
+        },
+        {
+          "platform": "Facebook",
+          "mentions": 685,
+          "sharePct": 29.1
+        },
+        {
+          "platform": "Noticias",
+          "mentions": 432,
+          "sharePct": 18.4
+        },
+        {
+          "platform": "TikTok",
+          "mentions": 175,
+          "sharePct": 7.4
+        },
+        {
+          "platform": "Instagram",
+          "mentions": 171,
+          "sharePct": 7.3
+        },
+        {
+          "platform": "YouTube/Videos",
+          "mentions": 116,
+          "sharePct": 4.9
+        },
+        {
+          "platform": "Blogs/Web",
+          "mentions": 41,
+          "sharePct": 1.7
+        },
+        {
+          "platform": "Otras redes",
+          "mentions": 5,
+          "sharePct": 0.2
+        }
+      ],
+      "emotions": {
+        "totalTagged": 1152,
+        "positiveGroupPct": 59.1,
+        "negativeGroupPct": 40.9,
+        "items": [
+          {
+            "key": "trust",
+            "label": "Confianza",
+            "emoji": "🤝",
+            "polarity": "positive",
+            "count": 273,
+            "pct": 23.7
+          },
+          {
+            "key": "joy",
+            "label": "Alegría",
+            "emoji": "😄",
+            "polarity": "positive",
+            "count": 248,
+            "pct": 21.5
+          },
+          {
+            "key": "anger",
+            "label": "Enojo",
+            "emoji": "😠",
+            "polarity": "negative",
+            "count": 243,
+            "pct": 21.1
+          },
+          {
+            "key": "anticipation",
+            "label": "Expectativa",
+            "emoji": "🤩",
+            "polarity": "positive",
+            "count": 160,
+            "pct": 13.9
+          },
+          {
+            "key": "disgust",
+            "label": "Rechazo",
+            "emoji": "🤢",
+            "polarity": "negative",
+            "count": 84,
+            "pct": 7.3
+          },
+          {
+            "key": "fear",
+            "label": "Preocupación",
+            "emoji": "😨",
+            "polarity": "negative",
+            "count": 74,
+            "pct": 6.4
+          },
+          {
+            "key": "distrust",
+            "label": "Desconfianza",
+            "emoji": "🤨",
+            "polarity": "negative",
+            "count": 52,
+            "pct": 4.5
+          },
+          {
+            "key": "sadness",
+            "label": "Tristeza",
+            "emoji": "😢",
+            "polarity": "negative",
+            "count": 18,
+            "pct": 1.6
+          }
+        ],
+        "analyticalNote": "Transmetro/TuBus es el único sistema donde Confianza (#1 con 23,7%) supera al Enojo (21,1%), apoyado en su uso diario y avisos viales."
+      },
+      "narratives": [
+        {
+          "id": "TM-pmt",
+          "shortName": "Operativos PMT",
+          "name": "Operativos PMT / EMETRA, cierres y tráfico",
+          "q1": 211,
+          "q2": 369,
+          "total": 580,
+          "deltaPct": 74.9,
+          "posPct": 1.2,
+          "negPct": 9.7,
+          "reach": 5700139,
+          "story": "Volumen constante de reportes viales y operativos municipales en horas pico; sube +58% en la segunda quincena por tráfico navideño."
+        },
+        {
+          "id": "TM-servicio",
+          "shortName": "Servicio y rutas",
+          "name": "Operación diaria, rutas, horarios y estaciones",
+          "q1": 114,
+          "q2": 280,
+          "total": 394,
+          "deltaPct": 145.6,
+          "posPct": 9.9,
+          "negPct": 19.3,
+          "reach": 4201396,
+          "story": "Fuerte pico entre el 9 y 10 de diciembre por alta demanda de transporte público y cobertura de horarios extendidos."
+        },
+        {
+          "id": "TM-incidentes",
+          "shortName": "Incidentes viales",
+          "name": "Choques, colas y retrasos en carriles exclusivos",
+          "q1": 63,
+          "q2": 79,
+          "total": 142,
+          "deltaPct": 25.4,
+          "posPct": 7.7,
+          "negPct": 19,
+          "reach": 1687073,
+          "story": "Eje de fricción puntual: incidentes aislados en carriles exclusivos generan quejas rápidas en X y páginas vecinales de Facebook."
+        }
+      ],
+      "actorTiers": [
+        {
+          "id": "media",
+          "label": "Medios de comunicación",
+          "desc": "Prensa digital, noticieros y portales informativos",
+          "count": 11,
+          "sharePct": 55,
+          "positiveCount": 0,
+          "negativeCount": 4,
+          "neutralCount": 7,
+          "negativeRatePct": 36,
+          "positiveRatePct": 0,
+          "examples": [
+            "Noti7",
+            "Código Rojo Baq",
+            "Adalberto Madero",
+            "Villa Nueva News gt"
+          ]
+        },
+        {
+          "id": "institutional",
+          "label": "Cuentas institucionales y proyecto",
+          "desc": "Canales municipales, operativos y oficiales",
+          "count": 3,
+          "sharePct": 15,
+          "positiveCount": 0,
+          "negativeCount": 0,
+          "neutralCount": 3,
+          "negativeRatePct": 0,
+          "positiveRatePct": 0,
+          "examples": [
+            "PMT Ciudad de Guatemala",
+            "Transmetro Guatemala",
+            "pmtscp"
+          ]
+        },
+        {
+          "id": "creators",
+          "label": "Voces ciudadanas y creadores",
+          "desc": "Creadores, analistas y usuarios con audiencia >1.000 seg.",
+          "count": 5,
+          "sharePct": 25,
+          "positiveCount": 1,
+          "negativeCount": 2,
+          "neutralCount": 2,
+          "negativeRatePct": 40,
+          "positiveRatePct": 20,
+          "examples": [
+            "garysgt502",
+            "Herman5818Pb",
+            "cafecitociudadano2",
+            "genry20200"
+          ]
+        },
+        {
+          "id": "micro",
+          "label": "Cuentas pequeñas (<1.000 seg.)",
+          "desc": "Perfiles de baja audiencia con alta carga de crítica",
+          "count": 1,
+          "sharePct": 5,
+          "positiveCount": 0,
+          "negativeCount": 1,
+          "neutralCount": 0,
+          "negativeRatePct": 100,
+          "positiveRatePct": 0,
+          "examples": [
+            "mira.guatemedio.c"
+          ]
+        }
+      ],
+      "authors": [
+        {
+          "name": "Noti7",
+          "source": "Facebook",
+          "followers": 6090046,
+          "sentiment": "neutral",
+          "date": "2026-11-23",
+          "url": "https://www.facebook.com/642844774552000/posts/1647139904122477"
+        },
+        {
+          "name": "Código Rojo Baq",
+          "source": "Facebook",
+          "followers": 1004131,
+          "sentiment": "neutral",
+          "date": "2026-11-27",
+          "url": "https://www.facebook.com/reel/1159816433220827"
+        },
+        {
+          "name": "Adalberto Madero",
+          "source": "Facebook",
+          "followers": 659968,
+          "sentiment": "negative",
+          "date": "2026-11-30",
+          "url": "https://www.facebook.com/787601249396367/posts/1699362894886860"
+        },
+        {
+          "name": "Villa Nueva News gt",
+          "source": "Facebook",
+          "followers": 547304,
+          "sentiment": "neutral",
+          "date": "2026-12-17",
+          "url": "https://www.facebook.com/reel/1907754963744700"
+        },
+        {
+          "name": "La Parroquia",
+          "source": "Facebook",
+          "followers": 356907,
+          "sentiment": "neutral",
+          "date": "2026-12-09",
+          "url": "https://www.facebook.com/reel/1161981110138958"
+        },
+        {
+          "name": "Noticias del Atlántico",
+          "source": "Facebook",
+          "followers": 356577,
+          "sentiment": "neutral",
+          "date": "2026-12-09",
+          "url": "https://www.facebook.com/reel/1522290593186262"
+        },
+        {
+          "name": "Frecuencia Guate",
+          "source": "Facebook",
+          "followers": 313515,
+          "sentiment": "negative",
+          "date": "2026-12-16",
+          "url": "https://www.facebook.com/1539963526630456/posts/2214027549224047"
+        },
+        {
+          "name": "La Doña News Amatitlán",
+          "source": "Facebook",
+          "followers": 306741,
+          "sentiment": "negative",
+          "date": "2026-12-12",
+          "url": "https://www.facebook.com/reel/1096591790074194"
+        },
+        {
+          "name": "PMT Ciudad de Guatemala",
+          "source": "Facebook",
+          "followers": 243342,
+          "sentiment": "neutral",
+          "date": "2026-12-17",
+          "url": "https://www.facebook.com/reel/1466235102164050"
+        },
+        {
+          "name": "Transmetro Guatemala",
+          "source": "Facebook",
+          "followers": 155748,
+          "sentiment": "neutral",
+          "date": "2026-11-27",
+          "url": "https://www.facebook.com/372252188267161/posts/1578039777688390"
+        },
+        {
+          "name": "pmtscp",
+          "source": "Facebook",
+          "followers": 121942,
+          "sentiment": "neutral",
+          "date": "2026-12-09",
+          "url": "https://www.facebook.com/reel/3219250714935136"
+        },
+        {
+          "name": "Tráfico Sur GT",
+          "source": "Facebook",
+          "followers": 87343,
+          "sentiment": "neutral",
+          "date": "2026-12-04",
+          "url": "https://www.facebook.com/reel/1842581400416519"
+        },
+        {
+          "name": "garysgt502",
+          "source": "TikTok",
+          "followers": 70850,
+          "sentiment": "neutral",
+          "date": "2026-12-04",
+          "url": "https://www.tiktok.com/@garysgt502/video/7715610496002575617"
+        },
+        {
+          "name": "_etvnews_",
+          "source": "TikTok",
+          "followers": 43895,
+          "sentiment": "neutral",
+          "date": "2026-12-09",
+          "url": "https://www.tiktok.com/@_etvnews_/video/7717472289444400391"
+        },
+        {
+          "name": "Herman5818Pb",
+          "source": "X (Twitter)",
+          "followers": 27438,
+          "sentiment": "negative",
+          "date": "2026-12-16",
+          "url": "http://x.com/Herman5818Pb/status/2133220396535324846"
+        },
+        {
+          "name": "eP_investiga",
+          "source": "X (Twitter)",
+          "followers": 22715,
+          "sentiment": "negative",
+          "date": "2026-11-23",
+          "url": "http://x.com/eP_investiga/status/2124835366230536351"
+        },
+        {
+          "name": "cafecitociudadano2",
+          "source": "TikTok",
+          "followers": 3572,
+          "sentiment": "positive",
+          "date": "2026-12-05",
+          "url": "https://www.tiktok.com/@cafecitociudadano2/video/7716010725847731463"
+        },
+        {
+          "name": "genry20200",
+          "source": "TikTok",
+          "followers": 1747,
+          "sentiment": "neutral",
+          "date": "2026-12-13",
+          "url": "https://www.tiktok.com/@genry20200/video/7718808224803081479"
+        },
+        {
+          "name": "gussy.gusano",
+          "source": "TikTok",
+          "followers": 1019,
+          "sentiment": "negative",
+          "date": "2026-12-18",
+          "url": "https://www.tiktok.com/@gussy.gusano/video/7720821579336273170"
+        },
+        {
+          "name": "mira.guatemedio.c",
+          "source": "TikTok",
+          "followers": 59,
+          "sentiment": "negative",
+          "date": "2026-12-04",
+          "url": "https://www.tiktok.com/@mira.guatemedio.c/video/7715487698173103381"
+        }
+      ],
+      "corridorFilter": [
+        "Calle Martí",
+        "Zona 12",
+        "Atanasio",
+        "Villa Nueva",
+        "Centro"
+      ],
+      "actions": {
+        "amplify": [
+          {
+            "topic": "Avisos preventivos de tráfico y horarios extendidos",
+            "rationale": "Confianza (#1 con 23,7%) y Alegría (21,7%) crecen cuando los usuarios reciben información útil antes de salir.",
+            "channel": "Facebook (29,1%) · X (30,9%)"
+          },
+          {
+            "topic": "Historias de servicio diario y cobertura de rutas",
+            "rationale": "Contrasta incidentes puntuales con el impacto cotidiano del transporte municipal.",
+            "channel": "TikTok · Reels · Páginas comunitarias"
+          }
+        ],
+        "counter": [
+          {
+            "topic": "Incidentes en carriles exclusivos y tiempos de espera",
+            "rationale": "Son la causa directa de los picos de enojo (21,1%) en páginas vecinales de Villa Nueva, Amatitlán y Atlántico.",
+            "channel": "Respuesta rápida en X y Facebook oficial"
+          }
+        ],
+        "ignore": [
+          {
+            "topic": "Quejas aisladas sin ubicación ni hora verificable",
+            "rationale": "Priorizar reportes concretos de rutas o estaciones sobre comentarios genéricos de desahogo.",
+            "channel": "Monitoreo pasivo"
+          }
+        ]
+      }
+    },
+    "MR": {
+      "code": "MR",
+      "name": "MetroRiel / FEGUA",
+      "shortName": "MR · MetroRiel",
+      "color": "#D97706",
+      "mentions": 214,
+      "reach": 1826797,
+      "positive": 14,
+      "negative": 62,
+      "dailySeries": [
+        {
+          "date": "2026-11-22",
+          "shortDate": "22 nov",
+          "mentions": 4,
+          "reach": 31011,
+          "positive": 2,
+          "negative": 1
+        },
+        {
+          "date": "2026-11-23",
+          "shortDate": "23 nov",
+          "mentions": 9,
+          "reach": 102756,
+          "positive": 0,
+          "negative": 4
+        },
+        {
+          "date": "2026-11-24",
+          "shortDate": "24 nov",
+          "mentions": 14,
+          "reach": 190722,
+          "positive": 0,
+          "negative": 5
+        },
+        {
+          "date": "2026-11-25",
+          "shortDate": "25 nov",
+          "mentions": 13,
+          "reach": 97091,
+          "positive": 3,
+          "negative": 2
+        },
+        {
+          "date": "2026-11-26",
+          "shortDate": "26 nov",
+          "mentions": 14,
+          "reach": 69164,
+          "positive": 0,
+          "negative": 2
+        },
+        {
+          "date": "2026-11-27",
+          "shortDate": "27 nov",
+          "mentions": 7,
+          "reach": 141121,
+          "positive": 0,
+          "negative": 4
+        },
+        {
+          "date": "2026-11-28",
+          "shortDate": "28 nov",
+          "mentions": 1,
+          "reach": 4125,
+          "positive": 0,
+          "negative": 1
+        },
+        {
+          "date": "2026-11-29",
+          "shortDate": "29 nov",
+          "mentions": 1,
+          "reach": 277,
+          "positive": 0,
+          "negative": 0
+        },
+        {
+          "date": "2026-11-30",
+          "shortDate": "30 nov",
+          "mentions": 6,
+          "reach": 2838,
+          "positive": 0,
+          "negative": 3
+        },
+        {
+          "date": "2026-12-01",
+          "shortDate": "01 dic",
+          "mentions": 6,
+          "reach": 27065,
+          "positive": 0,
+          "negative": 0
+        },
+        {
+          "date": "2026-12-02",
+          "shortDate": "02 dic",
+          "mentions": 7,
+          "reach": 24193,
+          "positive": 0,
+          "negative": 2
+        },
+        {
+          "date": "2026-12-03",
+          "shortDate": "03 dic",
+          "mentions": 8,
+          "reach": 16740,
+          "positive": 0,
+          "negative": 4
+        },
+        {
+          "date": "2026-12-04",
+          "shortDate": "04 dic",
+          "mentions": 1,
+          "reach": 700,
+          "positive": 0,
+          "negative": 1
+        },
+        {
+          "date": "2026-12-05",
+          "shortDate": "05 dic",
+          "mentions": 3,
+          "reach": 24038,
+          "positive": 2,
+          "negative": 1
+        },
+        {
+          "date": "2026-12-06",
+          "shortDate": "06 dic",
+          "mentions": 12,
+          "reach": 62502,
+          "positive": 2,
+          "negative": 4
+        },
+        {
+          "date": "2026-12-07",
+          "shortDate": "07 dic",
+          "mentions": 16,
+          "reach": 124520,
+          "positive": 0,
+          "negative": 3
+        },
+        {
+          "date": "2026-12-08",
+          "shortDate": "08 dic",
+          "mentions": 9,
+          "reach": 27099,
+          "positive": 0,
+          "negative": 7
+        },
+        {
+          "date": "2026-12-09",
+          "shortDate": "09 dic",
+          "mentions": 12,
+          "reach": 253360,
+          "positive": 0,
+          "negative": 1
+        },
+        {
+          "date": "2026-12-10",
+          "shortDate": "10 dic",
+          "mentions": 21,
+          "reach": 335965,
+          "positive": 0,
+          "negative": 3
+        },
+        {
+          "date": "2026-12-11",
+          "shortDate": "11 dic",
+          "mentions": 4,
+          "reach": 25882,
+          "positive": 1,
+          "negative": 2
+        },
+        {
+          "date": "2026-12-12",
+          "shortDate": "12 dic",
+          "mentions": 5,
+          "reach": 82921,
+          "positive": 0,
+          "negative": 2
+        },
+        {
+          "date": "2026-12-13",
+          "shortDate": "13 dic",
+          "mentions": 4,
+          "reach": 2352,
+          "positive": 0,
+          "negative": 2
+        },
+        {
+          "date": "2026-12-14",
+          "shortDate": "14 dic",
+          "mentions": 4,
+          "reach": 21096,
+          "positive": 0,
+          "negative": 0
+        },
+        {
+          "date": "2026-12-15",
+          "shortDate": "15 dic",
+          "mentions": 4,
+          "reach": 3868,
+          "positive": 2,
+          "negative": 0
+        },
+        {
+          "date": "2026-12-16",
+          "shortDate": "16 dic",
+          "mentions": 15,
+          "reach": 103046,
+          "positive": 2,
+          "negative": 6
+        },
+        {
+          "date": "2026-12-17",
+          "shortDate": "17 dic",
+          "mentions": 2,
+          "reach": 951,
+          "positive": 0,
+          "negative": 1
+        },
+        {
+          "date": "2026-12-18",
+          "shortDate": "18 dic",
+          "mentions": 2,
+          "reach": 19726,
+          "positive": 0,
+          "negative": 0
+        },
+        {
+          "date": "2026-12-19",
+          "shortDate": "19 dic",
+          "mentions": 6,
+          "reach": 20588,
+          "positive": 0,
+          "negative": 1
+        },
+        {
+          "date": "2026-12-20",
+          "shortDate": "20 dic",
+          "mentions": 3,
+          "reach": 10834,
+          "positive": 0,
+          "negative": 0
+        },
+        {
+          "date": "2026-12-21",
+          "shortDate": "21 dic",
+          "mentions": 1,
+          "reach": 246,
+          "positive": 0,
+          "negative": 0
+        }
+      ],
+      "sources": [
+        {
+          "platform": "X (Twitter)",
+          "mentions": 90,
+          "sharePct": 42.1
+        },
+        {
+          "platform": "Noticias",
+          "mentions": 70,
+          "sharePct": 32.7
+        },
+        {
+          "platform": "TikTok",
+          "mentions": 16,
+          "sharePct": 7.5
+        },
+        {
+          "platform": "Facebook",
+          "mentions": 14,
+          "sharePct": 6.5
+        },
+        {
+          "platform": "YouTube/Videos",
+          "mentions": 11,
+          "sharePct": 5.1
+        },
+        {
+          "platform": "Instagram",
+          "mentions": 8,
+          "sharePct": 3.7
+        },
+        {
+          "platform": "Blogs/Web",
+          "mentions": 5,
+          "sharePct": 2.3
+        }
+      ],
+      "emotions": {
+        "totalTagged": 141,
+        "positiveGroupPct": 24.1,
+        "negativeGroupPct": 75.9,
+        "items": [
+          {
+            "key": "anger",
+            "label": "Enojo",
+            "emoji": "😠",
+            "polarity": "negative",
+            "count": 50,
+            "pct": 35.5
+          },
+          {
+            "key": "distrust",
+            "label": "Desconfianza",
+            "emoji": "🤨",
+            "polarity": "negative",
+            "count": 33,
+            "pct": 23.4
+          },
+          {
+            "key": "disgust",
+            "label": "Rechazo",
+            "emoji": "🤢",
+            "polarity": "negative",
+            "count": 19,
+            "pct": 13.5
+          },
+          {
+            "key": "anticipation",
+            "label": "Expectativa",
+            "emoji": "🤩",
+            "polarity": "positive",
+            "count": 14,
+            "pct": 9.9
+          },
+          {
+            "key": "joy",
+            "label": "Alegría",
+            "emoji": "😄",
+            "polarity": "positive",
+            "count": 12,
+            "pct": 8.5
+          },
+          {
+            "key": "trust",
+            "label": "Confianza",
+            "emoji": "🤝",
+            "polarity": "positive",
+            "count": 8,
+            "pct": 5.7
+          },
+          {
+            "key": "fear",
+            "label": "Preocupación",
+            "emoji": "😨",
+            "polarity": "negative",
+            "count": 3,
+            "pct": 2.1
+          },
+          {
+            "key": "sadness",
+            "label": "Tristeza",
+            "emoji": "😢",
+            "polarity": "negative",
+            "count": 2,
+            "pct": 1.4
+          }
+        ],
+        "analyticalNote": "MetroRiel enfrenta un clima emocional adverso: Enojo (35,5%) y Desconfianza (23,4%) dominan por demoras, costo y falta de obra visible."
+      },
+      "narratives": [
+        {
+          "id": "T2",
+          "name": "Demoras históricas y horizonte 2027–2028",
+          "query": "retraso OR atraso OR promesa OR 2027 OR 2028 OR 2014",
+          "q1": 427,
+          "q2": 477,
+          "deltaPct": 11.7,
+          "total": 904,
+          "reach": 6589858,
+          "pos": 60,
+          "neg": 55,
+          "posPct": 6.6,
+          "negPct": 6.1,
+          "story": "Evolución +11.7% en 2ª quincena (427 → 477, 904 tot.) alrededor del horizonte 2027–2028 y ejecución de obras.",
+          "trajectory": "Al alza (+11,7%)",
+          "shortName": "Demoras 2028",
+          "systemCode": "MR"
+        },
+        {
+          "id": "T3",
+          "name": "Derecho de vía, familias y cruces viales",
+          "query": "catastral OR derecho de via OR familias OR vivienda OR cruces OR arboles",
+          "q1": 482,
+          "q2": 491,
+          "deltaPct": 1.9,
+          "total": 973,
+          "reach": 7751292,
+          "pos": 70,
+          "neg": 59,
+          "posPct": 7.2,
+          "negPct": 6.1,
+          "story": "Se mantiene alta (973 menc.; 482 en Q1 vs 491 en Q2) movida por afectaciones, cruces viales y debate ambiental.",
+          "trajectory": "Estable (+1.9%)",
+          "shortName": "Derecho de vía",
+          "systemCode": "MR"
+        },
+        {
+          "id": "T4",
+          "name": "Presupuesto, deuda y costo US$980M–$1B",
+          "query": "presupuesto OR millones OR recorte OR endeudamiento OR financiamiento",
+          "q1": 450,
+          "q2": 374,
+          "deltaPct": -16.9,
+          "total": 824,
+          "reach": 6152991,
+          "pos": 40,
+          "neg": 61,
+          "posPct": 4.9,
+          "negPct": 7.4,
+          "story": "Sostiene alto volumen fiscal (824 menc.; 450 en Q1 vs 374 en Q2) por presupuesto 2027 y costo estimado del proyecto.",
+          "trajectory": "Moderando (-16.9%)",
+          "shortName": "Presupuesto",
+          "systemCode": "MR"
+        },
+        {
+          "id": "T5",
+          "name": "Contratación directa y transparencia FEGUA",
+          "query": "contratacion OR corrupcion OR desvio OR directa OR transparencia",
+          "q1": 213,
+          "q2": 221,
+          "deltaPct": 3.8,
+          "total": 434,
+          "reach": 3405511,
+          "pos": 37,
+          "neg": 33,
+          "posPct": 8.5,
+          "negPct": 7.6,
+          "story": "Eje de riesgo cualitativo (434 menc.; +3.8% Q2 vs Q1) por debate sobre compras públicas y transparencia.",
+          "trajectory": "Al alza (+3,8%)",
+          "shortName": "Transparencia",
+          "systemCode": "MR"
+        },
+        {
+          "id": "T6",
+          "name": "Conversación explícita MetroRiel / FEGUA",
+          "query": "Metroriel OR \"Metro Riel\" OR FEGUA",
+          "q1": 106,
+          "q2": 108,
+          "deltaPct": 1.9,
+          "total": 214,
+          "reach": 1826797,
+          "pos": 14,
+          "neg": 62,
+          "posPct": 6.5,
+          "negPct": 29,
+          "story": "Conversación directa MetroRiel / FEGUA (214 menc.; 106 en Q1 vs 108 en Q2) marcada por cobertura técnica y crítica en X.",
+          "trajectory": "Estable (+1.9%)",
+          "shortName": "Debate MetroRiel",
+          "systemCode": "MR"
+        }
+      ],
+      "actorTiers": [
+        {
+          "id": "media",
+          "label": "Medios de comunicación",
+          "desc": "Prensa digital, noticieros y portales informativos",
+          "count": 12,
+          "sharePct": 60,
+          "positiveCount": 1,
+          "negativeCount": 1,
+          "neutralCount": 10,
+          "negativeRatePct": 8,
+          "positiveRatePct": 8,
+          "examples": [
+            "Prensa Libre",
+            "Soy502",
+            "soy_502",
+            "Última Hora Guatemala"
+          ]
+        },
+        {
+          "id": "institutional",
+          "label": "Cuentas institucionales y proyecto",
+          "desc": "Canales municipales, operativos y oficiales",
+          "count": 2,
+          "sharePct": 10,
+          "positiveCount": 2,
+          "negativeCount": 0,
+          "neutralCount": 0,
+          "negativeRatePct": 0,
+          "positiveRatePct": 100,
+          "examples": [
+            "Organismo Legislativo",
+            "CongresoGuate"
+          ]
+        },
+        {
+          "id": "creators",
+          "label": "Voces ciudadanas y creadores",
+          "desc": "Creadores, analistas y usuarios con audiencia >1.000 seg.",
+          "count": 2,
+          "sharePct": 10,
+          "positiveCount": 0,
+          "negativeCount": 2,
+          "neutralCount": 0,
+          "negativeRatePct": 100,
+          "positiveRatePct": 0,
+          "examples": [
+            "luisaguirre1010",
+            "duvaliercasta"
+          ]
+        },
+        {
+          "id": "micro",
+          "label": "Cuentas pequeñas (<1.000 seg.)",
+          "desc": "Perfiles de baja audiencia con alta carga de crítica",
+          "count": 4,
+          "sharePct": 20,
+          "positiveCount": 0,
+          "negativeCount": 3,
+          "neutralCount": 1,
+          "negativeRatePct": 75,
+          "positiveRatePct": 0,
+          "examples": [
+            "Barret_O_",
+            "AnaLuciaHenlm6",
+            "Rxbito",
+            "Guatemala Revelado"
+          ]
+        }
+      ],
+      "authors": [
+        {
+          "name": "Prensa Libre",
+          "source": "Facebook",
+          "followers": 3882265,
+          "sentiment": "neutral",
+          "date": "2026-12-16",
+          "url": "https://www.facebook.com/reel/1150932400881100"
+        },
+        {
+          "name": "Soy502",
+          "source": "Facebook",
+          "followers": 3106855,
+          "sentiment": "neutral",
+          "date": "2026-12-09",
+          "url": "https://www.facebook.com/552797677050377/posts/1505842315079237"
+        },
+        {
+          "name": "soy_502",
+          "source": "X (Twitter)",
+          "followers": 1508298,
+          "sentiment": "neutral",
+          "date": "2026-12-09",
+          "url": "http://x.com/soy_502/status/2130626014803829206"
+        },
+        {
+          "name": "Última Hora Guatemala",
+          "source": "Facebook",
+          "followers": 857127,
+          "sentiment": "positive",
+          "date": "2026-12-11",
+          "url": "https://www.facebook.com/497552415753891/posts/1594850699357385"
+        },
+        {
+          "name": "soy_502",
+          "source": "Instagram",
+          "followers": 645872,
+          "sentiment": "neutral",
+          "date": "2026-12-09",
+          "url": "https://www.instagram.com/p/Dgu1bTUmwbG"
+        },
+        {
+          "name": "lahoragt",
+          "source": "X (Twitter)",
+          "followers": 600797,
+          "sentiment": "neutral",
+          "date": "2026-11-26",
+          "url": "http://x.com/lahoragt/status/2126001264878092595"
+        },
+        {
+          "name": "Organismo Legislativo",
+          "source": "Facebook",
+          "followers": 318114,
+          "sentiment": "positive",
+          "date": "2026-12-06",
+          "url": "https://www.facebook.com/366952588809339/posts/1658772019627383"
+        },
+        {
+          "name": "República",
+          "source": "Facebook",
+          "followers": 295904,
+          "sentiment": "negative",
+          "date": "2026-12-06",
+          "url": "https://www.facebook.com/645773310924911/posts/1645876797581219"
+        },
+        {
+          "name": "CongresoGuate",
+          "source": "X (Twitter)",
+          "followers": 203409,
+          "sentiment": "positive",
+          "date": "2026-12-05",
+          "url": "http://x.com/CongresoGuate/status/2129244409329795463"
+        },
+        {
+          "name": "luisaguirre1010",
+          "source": "TikTok",
+          "followers": 169031,
+          "sentiment": "negative",
+          "date": "2026-11-25",
+          "url": "https://www.tiktok.com/@luisaguirre1010/video/7712298589640281396"
+        },
+        {
+          "name": "Telenoticias Chimaltenango",
+          "source": "Facebook",
+          "followers": 147636,
+          "sentiment": "neutral",
+          "date": "2026-11-26",
+          "url": "https://www.facebook.com/699600365541496/posts/1586865050148352"
+        },
+        {
+          "name": "LupaGt_",
+          "source": "X (Twitter)",
+          "followers": 123518,
+          "sentiment": "neutral",
+          "date": "2026-12-10",
+          "url": "http://x.com/LupaGt_/status/2131028125479796889"
+        },
+        {
+          "name": "DiariodeCA",
+          "source": "X (Twitter)",
+          "followers": 96015,
+          "sentiment": "neutral",
+          "date": "2026-11-25",
+          "url": "http://x.com/DiariodeCA/status/2125560139801325746"
+        },
+        {
+          "name": "republicagt",
+          "source": "X (Twitter)",
+          "followers": 82442,
+          "sentiment": "neutral",
+          "date": "2026-12-06",
+          "url": "http://x.com/republicagt/status/2129638947940684039"
+        },
+        {
+          "name": "duvaliercasta",
+          "source": "X (Twitter)",
+          "followers": 2413,
+          "sentiment": "negative",
+          "date": "2026-11-24",
+          "url": "http://x.com/duvaliercasta/status/2125261961466171839"
+        },
+        {
+          "name": "ElHeraldoGuate",
+          "source": "X (Twitter)",
+          "followers": 1694,
+          "sentiment": "neutral",
+          "date": "2026-12-01",
+          "url": "http://x.com/ElHeraldoGuate/status/2127843763166802025"
+        },
+        {
+          "name": "Barret_O_",
+          "source": "X (Twitter)",
+          "followers": 550,
+          "sentiment": "negative",
+          "date": "2026-11-27",
+          "url": "http://x.com/Barret_O_/status/2126425408228807060"
+        },
+        {
+          "name": "AnaLuciaHenlm6",
+          "source": "X (Twitter)",
+          "followers": 37,
+          "sentiment": "negative",
+          "date": "2026-12-06",
+          "url": "http://x.com/AnaLuciaHenlm6/status/2129672194594877784"
+        },
+        {
+          "name": "Rxbito",
+          "source": "X (Twitter)",
+          "followers": 7,
+          "sentiment": "negative",
+          "date": "2026-12-07",
+          "url": "http://x.com/Rxbito/status/2130196689851949494"
+        },
+        {
+          "name": "Guatemala Revelado",
+          "source": "YouTube/Videos",
+          "followers": 0,
+          "sentiment": "neutral",
+          "date": "2026-12-19",
+          "url": "http://www.youtube.com/watch?v=wtU4rB4LDXY"
+        }
+      ],
+      "corridorFilter": [
+        "Calle Martí",
+        "Atanasio",
+        "Zona 12",
+        "Villa Nueva"
+      ],
+      "actions": {
+        "amplify": [
+          {
+            "title": "Respaldo técnico internacional (Fase 0 UK) + avance catastral 60%",
+            "channel": "TikTok, Instagram, Prensa nacional",
+            "rationale": "Combate de raíz la narrativa de \"promesa vacía desde 2014\" con evidencia técnica verificable en 20,5 km."
+          },
+          {
+            "title": "Integración intermodal (Centra Sur, Puente Pamplona, AeroMetro, Transmetro)",
+            "channel": "Videos explicativos y mapas 3D / infografías",
+            "rationale": "Aprovecha el 55% de SoV de AeroMetro y el dolor diario en Mixco (655), Villa Nueva (507) y Pinula/Petapa (369) posicionando a MetroRiel como columna vertebral del sistema."
+          },
+          {
+            "title": "Activar voz visual propia (hoy 0 menciones propias frente a 27,4% pos. en TikTok)",
+            "channel": "TikTok e Instagram propios de proyecto",
+            "rationale": "El 100% de la conversación actual es ganada/externa; abrir vocería visual capturará la franja favorable donde el negativismo cae por debajo de 6% (IG)."
+          }
+        ],
+        "counter": [
+          {
+            "title": "Blindaje y transparencia en FEGUA (Decreto 24-2026)",
+            "channel": "Prensa económica (República, Prensa Libre, Soy502)",
+            "rationale": "Neutraliza el mayor riesgo reputacional (\"contratación directa y desvío\") mediante portal de auditoría preventiva y comités técnicos independientes."
+          },
+          {
+            "title": "Hoja de ruta honesta 2026–2028 y solución social a ~300 familias",
+            "channel": "Vocería técnica / Diálogos territoriales",
+            "rationale": "Explicar hitos trimestrales previos a la licitación de fines de 2027 evita que la falta de obra civil se interprete como parálisis."
+          },
+          {
+            "title": "Claridad financiera plurianual frente al recorte 2027",
+            "channel": "Comunicación legislativa y medios digitales",
+            "rationale": "Desmontar la confusión entre Q800M presupuestales y el costo total mixto estimado (US$980M–$1B)."
+          }
+        ],
+        "ignore": [
+          {
+            "title": "Ataques de cuentas micro/anónimas en X (<1.000 seg.)",
+            "channel": "X (Twitter)",
+            "rationale": "Perfiles con 7–423 seguidores registran 91,7% negatividad en la muestra directa pero mínimo alcance orgánico; responderles amplifica su relato."
+          },
+          {
+            "title": "Ruido vial cotidiano no atribuible al proyecto (8.131 menciones)",
+            "channel": "Monitor general",
+            "rationale": "Picos virales como el incidente en ruta al Pacífico (11,89 M alcance) o recapeos puntuales distorsionan el volumen si no se separan con filtros Booleanos."
+          },
+          {
+            "title": "Cobertura internacional homónima (Quito, Buenos Aires, CDMX)",
+            "channel": "Configuración de búsquedas",
+            "rationale": "Excluir términos geográficos externos en reportes directivos para mantener precisión local en Guatemala."
+          }
+        ]
+      }
+    }
+  }
 }

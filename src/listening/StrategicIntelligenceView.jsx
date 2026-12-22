@@ -4,9 +4,8 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Ban,
-  Compass,
+  Filter,
   Flame,
-  Info,
   MapPin,
   Megaphone,
   Minus,
@@ -33,12 +32,16 @@ import {
 } from 'recharts';
 import { formatInt, formatReach } from './listeningUtils';
 import {
-  AuthorInfluenceScatterChart,
+  ActorIntelligencePanel,
   ChannelPolarityMatrixChart,
   EmotionRadarChart,
   MetroCorridorGeoMap,
   NarrativeMomentumMatrixChart,
 } from './ListeningAdvancedCharts';
+import {
+  SYSTEM_META,
+  SystemFilterPills,
+} from './socialBrandMeta';
 
 function PillarBadge({ number, label }) {
   return (
@@ -69,15 +72,7 @@ function PillarHeader({ number, tag, icon: Icon, title, subtitle, rightControl }
 }
 
 function renderActiveSovSlice(props) {
-  const {
-    cx,
-    cy,
-    innerRadius,
-    outerRadius,
-    startAngle,
-    endAngle,
-    fill,
-  } = props;
+  const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
   return (
     <g>
       <Sector
@@ -104,13 +99,25 @@ function renderActiveSovSlice(props) {
   );
 }
 
-export default function StrategicIntelligenceView({ data, prevCut = null }) {
+const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function fmtCut(iso = '') {
+  if (!iso || iso.length < 10) return '';
+  return `${Number(iso.slice(8, 10))} ${MONTHS_ES[Number(iso.slice(5, 7)) - 1] || ''}`;
+}
+
+export default function StrategicIntelligenceView({
+  data,
+  prevCut = null,
+  activeSystem = 'ALL',
+  onChangeSystem,
+}) {
   const report = data?.strategicReport;
   const w30 = data?.window30d;
+  const systemsByCode = data?.systemsByCode || {};
+
   const [sovScope, setSovScope] = useState('gt'); // 'gt' | 'global'
   const [sovMetric, setSovMetric] = useState('mentions'); // 'mentions' | 'reach'
   const [activeSovIdx, setActiveSovIdx] = useState(0);
-  const [sentimentScope, setSentimentScope] = useState('direct'); // 'direct' | 'gt'
   const [narrativeView, setNarrativeView] = useState('quadrant'); // 'quadrant' | 'bars'
   const [territoryView, setTerritoryView] = useState('map'); // 'map' | 'bars'
   const [selectedCorridorIdx, setSelectedCorridorIdx] = useState(2);
@@ -118,91 +125,121 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
 
   if (!report || !w30) return null;
 
+  const setSystem = (code) => {
+    if (onChangeSystem) onChangeSystem(code);
+    if (code === 'AM') setActiveSovIdx(0);
+    else if (code === 'TM') setActiveSovIdx(1);
+    else if (code === 'MR') setActiveSovIdx(2);
+  };
+
+  const activeSysProfile = activeSystem !== 'ALL' ? systemsByCode[activeSystem] || null : null;
+  const activeSysMeta = SYSTEM_META[activeSystem] || SYSTEM_META.ALL;
+
   const q1Label = data?.meta?.windows?.w30?.q1Label || '1ª quincena';
   const q2Label = data?.meta?.windows?.w30?.q2Label || '2ª quincena';
-  const prevCutShort = prevCut?.cutDate
-    ? `${Number(prevCut.cutDate.slice(8))} ${
-        ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][
-          Number(prevCut.cutDate.slice(5, 7)) - 1
-        ] || ''
-      }`
-    : '';
-  const currentCutDate = data?.meta?.windows?.w30?.cutDate || '';
-  const currentCutShort = currentCutDate
-    ? `${Number(currentCutDate.slice(8))} ${
-        ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][
-          Number(currentCutDate.slice(5, 7)) - 1
-        ] || ''
-      }`
-    : 'hoy';
-  const prevSystemsList = sovScope === 'gt' ? prevCut?.gtSystems || [] : prevCut?.globalSystems || [];
-  const prevSystemMap = new Map(prevSystemsList.map((s) => [s.system, s]));
-  const prevNarrativeMap = new Map((prevCut?.narratives || []).map((n) => [n.id, n]));
+  const prevCutShort = fmtCut(prevCut?.cutDate);
+  const currentCutShort = fmtCut(data?.meta?.windows?.w30?.cutDate) || 'hoy';
 
   const {
     pillar1_shareOfVoice: p1,
     pillar2_sentimentEvents: p2Events,
-    pillar3_narrativeTrajectories: p3,
-    pillar4_actorMap: p4,
+    pillar3_narrativeTrajectories: p3All,
+    pillar4_actorMap: p4All,
     pillar5_territorialBreakdown: p5,
-    pillar6_strategicActions: p6,
+    pillar6_strategicActions: p6All,
   } = report;
 
-  const sovList = sovScope === 'gt' ? p1.gtSystems : p1.globalSystems;
+  // ---------- PILAR 1 DATA ----------
+  const rawSovList = sovScope === 'gt' ? p1.gtSystems : p1.globalSystems;
   const sovTotal = sovScope === 'gt' ? p1.gtTotalMentions : p1.globalTotalMentions;
-  const sovTotalReach = sovList.reduce((s, item) => s + (item.reach || 0), 0) || 1;
-  const sovChartData = sovList.map((item) => ({
-    ...item,
-    reachSharePct: Number((((item.reach || 0) / sovTotalReach) * 100).toFixed(1)),
-  }));
+  const sovTotalReach = rawSovList.reduce((s, item) => s + (item.reach || 0), 0) || 1;
+  const sovChartData = rawSovList.map((item) => {
+    const code = item.code || (/aerometro/i.test(item.system) ? 'AM' : /transmetro/i.test(item.system) ? 'TM' : 'MR');
+    return {
+      ...item,
+      code,
+      color: SYSTEM_META[code]?.color || item.color,
+      reachSharePct: Number((((item.reach || 0) / sovTotalReach) * 100).toFixed(1)),
+    };
+  });
   const activeSovItem = sovChartData[activeSovIdx] || sovChartData[0];
+  const prevSystemsList = sovScope === 'gt' ? prevCut?.gtSystems || [] : prevCut?.globalSystems || [];
+  const prevSystemMap = new Map(prevSystemsList.map((s) => [s.system, s]));
 
-  const sentimentSeries = (w30.dailySeries || []).map((d) =>
-    sentimentScope === 'direct'
-      ? {
+  // ---------- PILAR 2 DATA (Sensitive to Todos / AM / TM / MR) ----------
+  const activeDailySentiment =
+    activeSystem !== 'ALL' && activeSysProfile?.dailySeries?.length
+      ? activeSysProfile.dailySeries.map((d) => ({
           shortDate: d.shortDate,
           date: d.date,
-          mentions: d.directMentions,
-          positive: d.directPositive,
-          negative: -(d.directNegative || 0),
-          negativeAbs: d.directNegative || 0,
-          net: d.directNet || 0,
-        }
-      : {
+          mentions: d.mentions,
+          positive: d.positive || 0,
+          negative: -(d.negative || 0),
+          negativeAbs: d.negative || 0,
+          net: (d.positive || 0) - (d.negative || 0),
+        }))
+      : (w30.dailySeries || []).map((d) => ({
           shortDate: d.shortDate,
           date: d.date,
           mentions: d.gtMentions,
-          positive: d.gtPositive,
+          positive: d.gtPositive || 0,
           negative: -(d.gtNegative || 0),
           negativeAbs: d.gtNegative || 0,
           net: d.gtNet || 0,
-        }
-  );
+        }));
 
-  const trajectoryChartData = p3.map((n) => ({
+  const activeEmotions =
+    activeSystem !== 'ALL' && activeSysProfile?.emotions
+      ? activeSysProfile.emotions
+      : w30.emotions;
+
+  // ---------- PILAR 3 DATA (Sensitive to Todos / AM / TM / MR — ZERO T1..T6!) ----------
+  const activeNarratives =
+    activeSystem !== 'ALL' && activeSysProfile?.narratives?.length
+      ? activeSysProfile.narratives
+      : p3All;
+  const prevNarrativeMap = new Map((prevCut?.narratives || []).map((n) => [n.id, n]));
+  const trajectoryChartData = activeNarratives.map((n) => ({
     id: n.id,
-    name: n.name.length > 26 ? `${n.name.slice(0, 26)}…` : n.name,
+    label: n.shortName || (n.name.length > 22 ? `${n.name.slice(0, 22)}…` : n.name),
     fullName: n.name,
     q1: n.q1,
     q2: n.q2,
     deltaPct: n.deltaPct,
   }));
 
-  const actorChartData = p4.tiers.map((t) => ({
-    tier: t.tier
-      .replace('Medios Tradicionales y Digitales', 'Medios')
-      .replace('Actores Institucionales', 'Institucionales')
-      .replace('Voces Ciudadanas / Creadores', 'Ciudadanos / Creadores')
-      .replace('Micro-cuentas <1k seg. (X)', 'Micro <1k (X)'),
-    fullTier: t.tier,
-    count: t.count,
-    sharePct: t.sharePct,
-    negativeRatePct: t.negativeRatePct,
-    positiveCount: t.positiveCount,
-    negativeCount: t.negativeCount,
-    neutralCount: t.neutralCount,
-  }));
+  // ---------- PILAR 4 DATA (Redesigned from scratch — Sensitive to Todos / AM / TM / MR) ----------
+  const combinedAllAuthors = [
+    ...(systemsByCode.AM?.authors || []),
+    ...(systemsByCode.TM?.authors || []),
+    ...(systemsByCode.MR?.authors || []),
+  ];
+  // Deduplicate combined authors by name+source
+  const dedupAllAuthors = Array.from(
+    new Map(combinedAllAuthors.map((a) => [`${a.name}::${a.source}`, a])).values()
+  );
+  const activeActorTiers =
+    activeSystem !== 'ALL' && activeSysProfile?.actorTiers?.length
+      ? activeSysProfile.actorTiers
+      : (p4All?.tiers || []).map((t) => ({
+          id: t.tier,
+          label: t.tier,
+          count: t.count,
+          sharePct: t.sharePct,
+          positiveCount: t.positiveCount,
+          negativeCount: t.negativeCount,
+          neutralCount: t.neutralCount,
+          negativeRatePct: t.negativeRatePct,
+          examples: t.examples,
+        }));
+  const activeAuthors =
+    activeSystem !== 'ALL' && activeSysProfile?.authors?.length
+      ? activeSysProfile.authors
+      : dedupAllAuthors.length
+      ? dedupAllAuthors
+      : p4All?.topAuthorsSample || w30.topAuthors || [];
 
+  // ---------- PILAR 5 DATA ----------
   const territoryChartData = p5.map((t) => ({
     shortName: t.corridor.split('·')[0].trim(),
     corridor: t.corridor,
@@ -212,16 +249,40 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
     reach: t.reach,
   }));
 
+  // ---------- PILAR 6 DATA (Sensitive to Todos / AM / TM / MR) ----------
+  const activeActions =
+    activeSystem !== 'ALL' && activeSysProfile?.actions
+      ? activeSysProfile.actions
+      : p6All;
+
   return (
     <div className="space-y-5">
-      {/* ==================== PILAR 1: SHARE OF VOICE ==================== */}
+      {/* ==================== GLOBAL UNIFIED PROJECT FILTER BAR (AM / TM / MR) ==================== */}
+      <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#682C7C]/20 bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md">
+        <div className="flex items-center gap-2">
+          <Filter className="h-4 w-4 text-[#682C7C]" />
+          <div>
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#292035]">
+              Filtrar los 6 Pilares por Proyecto
+            </span>
+            <p className="text-[11px] text-[#635C72]">
+              Colores unificados en todo el informe: <strong style={{ color: SYSTEM_META.AM.color }}>AM AeroMetro</strong> ·{' '}
+              <strong style={{ color: SYSTEM_META.TM.color }}>TM Transmetro</strong> ·{' '}
+              <strong style={{ color: SYSTEM_META.MR.color }}>MR MetroRiel</strong>
+            </p>
+          </div>
+        </div>
+        <SystemFilterPills value={activeSystem} onChange={setSystem} />
+      </div>
+
+      {/* ==================== PILAR 1: PARTICIPACIÓN EN CONVERSACIÓN + REDES POR PROYECTO ==================== */}
       <section className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
         <PillarHeader
           number="1"
-          tag="Share of Voice"
+          tag="Participación y Canales"
           icon={PieIcon}
-          title="Share of Voice: MetroRiel vs. Sistemas Competidores en Movilidad"
-          subtitle="Comparación interactiva de participación en conversación, alcance y tono dominante (diferencia entre % positivas y % negativas)."
+          title="Participación en Conversación: AM (AeroMetro), TM (Transmetro) y MR (MetroRiel)"
+          subtitle="Comparación interactiva de cuánta conversación y alcance genera cada sistema, y en qué redes sociales vive cada proyecto."
           rightControl={
             <div className="inline-flex rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
               <button
@@ -240,15 +301,15 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                   sovScope === 'global' ? 'bg-[#682C7C] text-white' : 'text-[#635C72] hover:text-[#292035]'
                 }`}
               >
-                Universo sin geo ({formatInt(p1.globalTotalMentions)})
+                Universo total ({formatInt(p1.globalTotalMentions)})
               </button>
             </div>
           }
         />
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {/* Interactive Donut with AM / TM / MR Center HUD */}
           <div className="min-w-0 flex flex-col items-center justify-center rounded-2xl border border-[#E5E0EB] bg-gradient-to-b from-[#FAF8FC] to-white p-4 lg:col-span-5">
-            {/* Metric toggle inside Donut panel */}
             <div className="mb-1 inline-flex rounded-full bg-[#F7F6FA] p-0.5 text-[11px] font-bold ring-1 ring-[#E5E0EB]">
               <button
                 type="button"
@@ -283,12 +344,18 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                     activeIndex={activeSovIdx}
                     activeShape={renderActiveSovSlice}
                     onMouseEnter={(_, idx) => setActiveSovIdx(idx)}
-                    onClick={(_, idx) => setActiveSovIdx(idx)}
+                    onClick={(_, idx) => {
+                      setActiveSovIdx(idx);
+                      const clicked = sovChartData[idx];
+                      if (clicked?.code) {
+                        setSystem(activeSystem === clicked.code ? 'ALL' : clicked.code);
+                      }
+                    }}
                     className="cursor-pointer outline-none"
                   >
                     {sovChartData.map((entry, idx) => (
                       <Cell
-                        key={entry.system}
+                        key={entry.code}
                         fill={entry.color}
                         fillOpacity={activeSovIdx === idx ? 1 : 0.72}
                         stroke="#FFFFFF"
@@ -303,16 +370,22 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                       const pct = sovMetric === 'reach' ? item.reachSharePct : item.sovPct;
                       return (
                         <div className="rounded-xl border border-white/15 bg-[#1C1229]/95 p-3 text-xs text-white shadow-2xl backdrop-blur-md">
-                          <div className="font-extrabold text-cyan-200">{item.system}</div>
+                          <div className="flex items-center gap-1.5 font-extrabold text-cyan-200">
+                            <span
+                              className="rounded px-1.5 py-0.5 text-[10px] font-black text-white"
+                              style={{ backgroundColor: item.color }}
+                            >
+                              {item.code}
+                            </span>
+                            <span>{item.system}</span>
+                          </div>
                           <div className="mt-1 space-y-0.5 text-[11px] tabular-nums">
-                            <div>
-                              Participación: <strong>{pct}%</strong>
-                            </div>
+                            <div>Participación: <strong>{pct}%</strong></div>
                             <div>Menciones: <strong>{formatInt(item.mentions)}</strong></div>
                             <div className="text-cyan-300">Alcance: <strong>{formatReach(item.reach)}</strong></div>
                             <div className="border-t border-white/15 pt-1 text-[10px]">
-                              <span className="text-emerald-300">+{item.posPct}% pos</span> ·{' '}
-                              <span className="text-rose-300">−{item.negPct}% neg</span>
+                              <span className="text-emerald-300">+{item.posPct}% a favor</span> ·{' '}
+                              <span className="text-rose-300">−{item.negPct}% en contra</span>
                             </div>
                           </div>
                         </div>
@@ -322,14 +395,16 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                 </PieChart>
               </ResponsiveContainer>
 
-              {/* Live Center HUD inside the Donut hole */}
               {activeSovItem && (
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="max-w-[118px] truncate text-[10px] font-extrabold uppercase tracking-wider text-[#635C72]">
-                    {activeSovItem.system.split(' / ')[0]}
+                  <span
+                    className="rounded-md px-2 py-0.5 text-[10px] font-black text-white"
+                    style={{ backgroundColor: activeSovItem.color }}
+                  >
+                    {activeSovItem.code}
                   </span>
                   <span
-                    className="text-2xl font-black tabular-nums leading-tight"
+                    className="mt-0.5 text-2xl font-black tabular-nums leading-tight"
                     style={{ color: activeSovItem.color }}
                   >
                     {sovMetric === 'reach' ? `${activeSovItem.reachSharePct}%` : `${activeSovItem.sovPct}%`}
@@ -353,81 +428,76 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
             </div>
 
             <p className="text-center text-[11px] font-semibold text-[#635C72]">
-              {sovMetric === 'reach'
-                ? `Base comparada: ${formatReach(sovTotalReach)} de alcance entre los 3 sistemas`
-                : `Base comparada: ${formatInt(sovTotal)} menciones directas entre los 3 sistemas`}
-              {' · '}
-              <span className="text-[#682C7C]">pasa o haz clic para enfocar</span>
+              Base: {sovMetric === 'reach' ? formatReach(sovTotalReach) : `${formatInt(sovTotal)} menciones`} ·{' '}
+              <span className="text-[#682C7C]">clic en una porción para filtrar todo el tablero</span>
             </p>
           </div>
 
+          {/* 3 Interactive Cards with AM / TM / MR Badges */}
           <div className="min-w-0 space-y-3 lg:col-span-7">
             {sovChartData.map((item, idx) => {
               const prevSys = prevSystemMap.get(item.system);
-              const sovDelta = prevSys ? Number((item.sovPct - prevSys.sovPct).toFixed(1)) : null;
-              const netDelta = prevSys
-                ? Number((item.netSentimentPp - prevSys.netSentimentPp).toFixed(1))
-                : null;
-              const isSelected = activeSovIdx === idx;
+              const isSelected = activeSovIdx === idx || activeSystem === item.code;
+              const isFiltered = activeSystem === item.code;
               const activeBarPct = sovMetric === 'reach' ? item.reachSharePct : item.sovPct;
               const toneLabel =
                 item.netSentimentPp > 1.5
-                  ? `Apoyo (+${item.netSentimentPp} pts)`
+                  ? 'Predomina apoyo'
                   : item.netSentimentPp < -1.5
-                  ? `Crítica (${item.netSentimentPp} pts)`
-                  : `Equilibrado (${item.netSentimentPp} pts)`;
+                  ? 'Predomina crítica'
+                  : 'Tono equilibrado';
+
               return (
                 <div
-                  key={item.system}
+                  key={item.code}
                   onMouseEnter={() => setActiveSovIdx(idx)}
-                  onClick={() => setActiveSovIdx(idx)}
+                  onClick={() => setSystem(isFiltered ? 'ALL' : item.code)}
                   className={`cursor-pointer rounded-xl border p-3.5 text-xs transition ${
                     isSelected
-                      ? 'border-[#682C7C] bg-white shadow-sm ring-2 ring-[#682C7C]/15'
-                      : 'border-[#E5E0EB] bg-[#F7F6FA]/70 hover:border-[#682C7C]/45'
+                      ? 'bg-white shadow-sm ring-2'
+                      : 'border-[#E5E0EB] bg-[#F7F6FA]/70 hover:bg-white'
                   }`}
+                  style={
+                    isSelected
+                      ? { borderColor: item.color, '--tw-ring-color': `${item.color}30` }
+                      : undefined
+                  }
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className="h-3 w-3 rounded-full"
+                        className="inline-flex h-6 w-9 items-center justify-center rounded-lg text-[11px] font-black text-white shadow-xs"
                         style={{ backgroundColor: item.color }}
-                      />
-                      <span className="text-sm font-extrabold text-[#292035]">{item.system}</span>
-                      <span className="rounded-full bg-[#F7F6FA] px-2 py-0.5 text-[11px] font-extrabold text-[#682C7C] ring-1 ring-[#E5E0EB]">
-                        {activeBarPct}% {sovMetric === 'reach' ? 'Alcance' : 'SoV'}
+                      >
+                        {item.code}
                       </span>
-                      {sovDelta !== null && (
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                            sovDelta > 0
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : sovDelta < 0
-                              ? 'bg-rose-50 text-rose-700'
-                              : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          {sovDelta > 0 ? `+${sovDelta}` : sovDelta} pp vs {prevCutShort}
+                      <span className="text-sm font-extrabold text-[#292035]">{item.system}</span>
+                      <span className="rounded-full bg-[#F7F6FA] px-2.5 py-0.5 text-[11px] font-extrabold text-[#292035] ring-1 ring-[#E5E0EB]">
+                        {activeBarPct}% del debate
+                      </span>
+                      {prevSys && (
+                        <span className="text-[10px] font-bold text-[#635C72]">
+                          (antes {prevSys.sovPct}%)
                         </span>
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 font-bold tabular-nums">
                       <span className="text-[#292035]">{formatInt(item.mentions)} menc.</span>
-                      <span className="text-[#008991]">{formatReach(item.reach)} alc.</span>
+                      <span style={{ color: item.color }}>{formatReach(item.reach)} alc.</span>
                       <span
-                        title="Diferencia entre % de menciones positivas y % de menciones negativas"
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                          item.netSentimentPp >= 0
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                          item.netSentimentPp > 1.5
                             ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                            : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                            : item.netSentimentPp < -1.5
+                            ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                            : 'bg-slate-100 text-slate-700'
                         }`}
                       >
                         {toneLabel}
-                        {netDelta !== null && netDelta !== 0 ? ` (${netDelta > 0 ? '+' : ''}${netDelta})` : ''}
                       </span>
                     </div>
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{ width: `${activeBarPct}%`, backgroundColor: item.color }}
@@ -436,8 +506,8 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#635C72]">
                     <span>{item.role}</span>
                     <span className="shrink-0 font-semibold">
-                      <strong className="text-emerald-700">+{item.posPct}% pos</strong> ·{' '}
-                      <strong className="text-rose-700">−{item.negPct}% neg</strong>
+                      <strong className="text-emerald-700">+{item.posPct}% a favor</strong> ·{' '}
+                      <strong className="text-rose-700">−{item.negPct}% en contra</strong>
                     </span>
                   </div>
                 </div>
@@ -446,72 +516,74 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
           </div>
         </div>
 
+        {/* Social Networks Comparison per Project (AM / TM / MR) with Icons & Distinct Colors */}
         <div className="mt-5 border-t border-[#E5E0EB] pt-5">
-          <ChannelPolarityMatrixChart platforms={w30.platforms || []} />
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-extrabold text-[#292035]">
+                Redes Sociales por Proyecto · {activeSysMeta.short}
+              </h3>
+              <p className="text-xs text-[#635C72]">
+                Cambia entre <strong>Todos</strong>, <strong>AM</strong>, <strong>TM</strong> y <strong>MR</strong> para comparar en qué redes sociales conversa cada proyecto.
+              </p>
+            </div>
+            <SystemFilterPills value={activeSystem} onChange={setSystem} compact />
+          </div>
+          <ChannelPolarityMatrixChart
+            platforms={w30.platforms || []}
+            systemCode={activeSystem}
+            systemProfile={activeSysProfile}
+          />
         </div>
       </section>
 
-      {/* ==================== PILAR 2: SENTIMIENTO EN EL TIEMPO + EVENTOS ==================== */}
+      {/* ==================== PILAR 2: PULSO EMOCIONAL Y COYUNTURA (FILTRABLE AM / TM / MR + CARAS) ==================== */}
       <section className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
         <PillarHeader
           number="2"
           tag="Pulso Emocional y Coyuntura"
           icon={TrendingUp}
-          title="Sentimiento en el Tiempo Vinculado a Hitos y Debates"
-          subtitle="Comparación diaria entre menciones positivas (hacia arriba), negativas (hacia abajo) y saldo neto diario conectado con hechos reales."
-          rightControl={
-            <div className="inline-flex rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
-              <button
-                type="button"
-                onClick={() => setSentimentScope('direct')}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                  sentimentScope === 'direct'
-                    ? 'bg-[#008991] text-white'
-                    : 'text-[#635C72] hover:text-[#292035]'
-                }`}
-              >
-                Directo MetroRiel / FEGUA ({formatInt(w30.summary.directMentions)})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSentimentScope('gt')}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                  sentimentScope === 'gt'
-                    ? 'bg-[#008991] text-white'
-                    : 'text-[#635C72] hover:text-[#292035]'
-                }`}
-              >
-                Ecosistema GT ({formatInt(w30.summary.gtMentions)})
-              </button>
-            </div>
-          }
+          title={`Sentimiento Diario y Emociones · ${activeSysMeta.short}`}
+          subtitle="Menciones a favor (verde hacia arriba), en contra (rojo hacia abajo) y huella emocional real con expresiones según el proyecto seleccionado."
+          rightControl={<SystemFilterPills value={activeSystem} onChange={setSystem} compact />}
         />
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
-            <div className="h-[310px] w-full">
+            <div className="h-[330px] w-full rounded-2xl border border-[#E5E0EB] bg-white p-2">
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={sentimentSeries} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
+                <ComposedChart data={activeDailySentiment} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
                   <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: '#635C72' }} interval={2} />
                   <YAxis tick={{ fontSize: 11, fill: '#635C72' }} />
                   <ReferenceLine y={0} stroke="#292035" strokeOpacity={0.35} />
-                  <ReferenceLine x="20 nov" stroke="#682C7C" strokeDasharray="3 3" strokeOpacity={0.45} />
-                  <ReferenceLine x="09 dic" stroke="#DC2626" strokeDasharray="3 3" strokeOpacity={0.55} />
-                  <ReferenceLine x="16 dic" stroke="#F59E0B" strokeDasharray="3 3" strokeOpacity={0.55} />
+                  <ReferenceLine x="09 dic" stroke="#DC2626" strokeDasharray="3 3" strokeOpacity={0.5} />
+                  <ReferenceLine x="16 dic" stroke="#F59E0B" strokeDasharray="3 3" strokeOpacity={0.5} />
                   <Tooltip
-                    formatter={(val, name) => {
-                      if (name === 'Negativas') return [formatInt(Math.abs(val)), name];
-                      return [formatInt(val), name];
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const r = payload[0].payload;
+                      return (
+                        <div className="rounded-xl border border-white/15 bg-[#1C1229]/95 p-3 text-xs text-white shadow-xl backdrop-blur-md">
+                          <div className="font-extrabold text-cyan-200">{r.shortDate} · {activeSysMeta.short}</div>
+                          <div className="mt-1 space-y-0.5 text-[11px] tabular-nums">
+                            <div className="text-emerald-300">A favor: <strong>+{formatInt(r.positive)}</strong></div>
+                            <div className="text-rose-300">En contra: <strong>−{formatInt(r.negativeAbs)}</strong></div>
+                            <div className="border-t border-white/15 pt-1 text-purple-200">
+                              Balance del día: <strong>{r.net > 0 ? `+${r.net}` : r.net}</strong> (de {formatInt(r.mentions)} menc.)
+                            </div>
+                          </div>
+                        </div>
+                      );
                     }}
                   />
-                  <Bar dataKey="positive" name="Positivas" fill="#059669" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="negative" name="Negativas" fill="#DC2626" radius={[0, 0, 4, 4]} />
+                  <Bar dataKey="positive" name="A favor" fill="#10B981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="negative" name="En contra" fill="#F43F5E" radius={[0, 0, 4, 4]} />
                   <Line
                     type="monotone"
                     dataKey="net"
-                    name="Saldo neto (Pos − Neg)"
-                    stroke="#682C7C"
+                    name="Balance diario"
+                    stroke={activeSysMeta.color}
                     strokeWidth={2.5}
                     dot={{ r: 2.5 }}
                   />
@@ -519,15 +591,16 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
               </ResponsiveContainer>
             </div>
             <p className="mt-1.5 text-[10px] font-semibold text-[#635C72]">
-              Líneas verticales punteadas marcan coyunturas clave: <strong>20 nov</strong> (catastro FEGUA), <strong>09 dic</strong> (pico vial GT / costos) y <strong>16 dic</strong> (debate presupuestario).
+              Líneas verticales punteadas marcan coyunturas clave: <strong>09 dic</strong> (pico vial y costos) y <strong>16 dic</strong> (debate presupuestario).
             </p>
           </div>
 
           <div className="min-w-0 lg:col-span-5">
             <EmotionRadarChart
-              emotions={w30.emotions}
+              emotions={activeEmotions}
               prevEmotions={prevCut?.emotions || null}
               prevCutLabel={prevCutShort}
+              systemCode={activeSystem}
             />
           </div>
         </div>
@@ -552,40 +625,41 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
         </div>
       </section>
 
-      {/* ==================== PILAR 3: NARRATIVAS Y TRAYECTORIA Q1 VS Q2 ==================== */}
+      {/* ==================== PILAR 3: TEMAS E HISTORIAS EN EVOLUCIÓN (FILTRABLE AM / TM / MR, SIN T1..T6) ==================== */}
       <section className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
         <PillarHeader
           number="3"
-          tag="Narrativas en Evolución"
+          tag="Temas en Evolución"
           icon={Flame}
-          title="Las 6 Historias que Dominan el Debate y cuáles están Creciendo"
-          subtitle={`Comparación empírica entre la 1ª quincena (${q1Label}) y la 2ª quincena (${q2Label}) sobre cada eje narrativo${
-            prevCutShort ? ` · incluye vector de evolución desde el corte del ${prevCutShort}.` : '.'
-          }`}
+          title={`Principales Temas que Mueven la Conversación · ${activeSysMeta.short}`}
+          subtitle={`Comparación real entre la 1ª quincena (${q1Label}) y la 2ª quincena (${q2Label}) para detectar qué temas están ganando fuerza o generando fricción.`}
           rightControl={
-            <div className="inline-flex rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
-              <button
-                type="button"
-                onClick={() => setNarrativeView('quadrant')}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                  narrativeView === 'quadrant'
-                    ? 'bg-[#682C7C] text-white'
-                    : 'text-[#635C72] hover:text-[#292035]'
-                }`}
-              >
-                Cuadrante Momentum
-              </button>
-              <button
-                type="button"
-                onClick={() => setNarrativeView('bars')}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                  narrativeView === 'bars'
-                    ? 'bg-[#682C7C] text-white'
-                    : 'text-[#635C72] hover:text-[#292035]'
-                }`}
-              >
-                Comparativa Q1 vs Q2
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <SystemFilterPills value={activeSystem} onChange={setSystem} compact />
+              <div className="inline-flex rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
+                <button
+                  type="button"
+                  onClick={() => setNarrativeView('quadrant')}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                    narrativeView === 'quadrant'
+                      ? 'bg-[#682C7C] text-white'
+                      : 'text-[#635C72] hover:text-[#292035]'
+                  }`}
+                >
+                  Mapa de Temas
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNarrativeView('bars')}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                    narrativeView === 'bars'
+                      ? 'bg-[#682C7C] text-white'
+                      : 'text-[#635C72] hover:text-[#292035]'
+                  }`}
+                >
+                  1ª vs 2ª Quincena
+                </button>
+              </div>
             </div>
           }
         />
@@ -594,7 +668,7 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
           <div className="min-w-0 lg:col-span-5">
             {narrativeView === 'quadrant' ? (
               <NarrativeMomentumMatrixChart
-                narratives={p3}
+                narratives={activeNarratives}
                 prevNarratives={prevCut?.narratives || []}
                 prevCutLabel={prevCutShort}
                 currentCutLabel={currentCutShort}
@@ -602,7 +676,7 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                 onHoverId={setHoveredNarrativeId}
               />
             ) : (
-              <div className="h-[320px] w-full rounded-2xl border border-[#E5E0EB] bg-[#F7F6FA]/50 p-3">
+              <div className="h-[325px] w-full rounded-2xl border border-[#E5E0EB] bg-[#F7F6FA]/50 p-3">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={trajectoryChartData}
@@ -613,16 +687,16 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                     <XAxis type="number" tick={{ fontSize: 11, fill: '#635C72' }} />
                     <YAxis
                       type="category"
-                      dataKey="id"
-                      width={36}
-                      tick={{ fontSize: 11, fontWeight: 700, fill: '#292035' }}
+                      dataKey="label"
+                      width={120}
+                      tick={{ fontSize: 10.5, fontWeight: 700, fill: '#292035' }}
                     />
                     <Tooltip
-                      formatter={(val, name) => [formatInt(val), name]}
-                      labelFormatter={(id) => trajectoryChartData.find((x) => x.id === id)?.fullName || id}
+                      formatter={(val, name) => [`${formatInt(val)} menciones`, name]}
+                      labelFormatter={(lbl) => trajectoryChartData.find((x) => x.label === lbl)?.fullName || lbl}
                     />
-                    <Bar dataKey="q1" name={`1ª Quincena (${q1Label})`} fill="#94A3B8" radius={[0, 4, 4, 0]} />
-                    <Bar dataKey="q2" name={`2ª Quincena (${q2Label})`} fill="#682C7C" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="q1" name={`1ª quincena (${q1Label})`} fill="#94A3B8" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="q2" name={`2ª quincena (${q2Label})`} fill={activeSysMeta.color} radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -630,34 +704,39 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
           </div>
 
           <div className="min-w-0 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-7">
-            {p3.map((n) => {
+            {activeNarratives.map((n) => {
               const growing = n.deltaPct > 2;
               const falling = n.deltaPct < -10;
               const prevN = prevNarrativeMap.get(n.id);
-              const momDiff = prevN ? Number((n.deltaPct - prevN.deltaPct).toFixed(1)) : null;
-              const currNet = Number(((n.posPct || 0) - (n.negPct || 0)).toFixed(1));
-              const prevNet = prevN
-                ? prevN.netPp !== undefined
-                  ? Number(prevN.netPp)
-                  : Number(((prevN.posPct || 0) - (prevN.negPct || 0)).toFixed(1))
-                : null;
-              const netDiff = prevNet !== null ? Number((currNet - prevNet).toFixed(1)) : null;
               const isHighlighted = hoveredNarrativeId === n.id;
+              const sysTag = n.systemCode || (activeSystem !== 'ALL' ? activeSystem : null);
               return (
                 <div
                   key={n.id}
                   onMouseEnter={() => setHoveredNarrativeId(n.id)}
                   onMouseLeave={() => setHoveredNarrativeId(null)}
-                  className={`rounded-xl border p-3 text-xs transition ${
+                  className={`rounded-xl border p-3.5 text-xs transition ${
                     isHighlighted
                       ? 'border-[#682C7C] bg-[#682C7C]/5 shadow-sm'
                       : 'border-[#E5E0EB] bg-[#F7F6FA]/70 hover:border-[#682C7C]/45'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] font-extrabold text-[#682C7C]">{n.id}</span>
-                      <h3 className="font-bold text-[#292035]">{n.name}</h3>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        {sysTag && SYSTEM_META[sysTag] && (
+                          <span
+                            className="rounded px-1.5 py-0.5 text-[9.5px] font-black text-white"
+                            style={{ backgroundColor: SYSTEM_META[sysTag].color }}
+                          >
+                            {sysTag}
+                          </span>
+                        )}
+                        <span className="truncate text-[11px] font-extrabold text-[#682C7C]">
+                          {n.shortName || n.name.split(' ')[0]}
+                        </span>
+                      </div>
+                      <h3 className="mt-1 font-bold leading-snug text-[#292035]">{n.name}</h3>
                     </div>
                     <span
                       className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
@@ -679,43 +758,19 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                     </span>
                   </div>
                   <p className="mt-1.5 text-[11px] leading-relaxed text-[#635C72]">{n.story}</p>
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-[#E5E0EB]/80 pt-2 text-[10px] font-semibold">
                     <span className="text-[#292035]">
-                      Q1: {n.q1} → Q2: {n.q2} ({formatInt(n.total)} tot.)
+                      {n.q1} → {n.q2} menc. (<strong>{formatInt(n.total)}</strong> en 30d)
                     </span>
-                    <span className="text-rose-700">
-                      +{n.posPct}% pos · -{n.negPct}% neg
+                    <span>
+                      <strong className="text-emerald-700">+{n.posPct}%</strong> ·{' '}
+                      <strong className="text-rose-700">−{n.negPct}%</strong>
                     </span>
                   </div>
                   {prevN && (
-                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 border-t border-[#E5E0EB]/80 pt-1.5 text-[10px] font-bold tabular-nums">
-                      <span className="text-[#635C72]">vs {prevCutShort}:</span>
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 ${
-                            momDiff > 0
-                              ? 'bg-amber-50 text-amber-800'
-                              : momDiff < 0
-                              ? 'bg-sky-50 text-sky-800'
-                              : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          Mom. {momDiff > 0 ? `+${momDiff}` : momDiff} pp
-                        </span>
-                        {netDiff !== null && (
-                          <span
-                            className={`rounded-full px-1.5 py-0.5 ${
-                              netDiff > 0
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : netDiff < 0
-                                ? 'bg-rose-50 text-rose-700'
-                                : 'bg-slate-100 text-slate-600'
-                            }`}
-                          >
-                            Saldo {netDiff > 0 ? `+${netDiff}` : netDiff} pp
-                          </span>
-                        )}
-                      </div>
+                    <div className="mt-1 text-[10px] font-semibold text-[#635C72]">
+                      Corte anterior ({prevCutShort}): tendencia{' '}
+                      <strong>{prevN.deltaPct > 0 ? `+${prevN.deltaPct}%` : `${prevN.deltaPct}%`}</strong>
                     </div>
                   )}
                 </div>
@@ -725,132 +780,59 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
         </div>
       </section>
 
-      {/* ==================== PILAR 4: MAPA DE ACTORES Y CUENTAS ATÍPICAS ==================== */}
+      {/* ==================== PILAR 4: REDISEÑADO DESDE CERO — ¿QUIÉN HABLA Y QUIÉN CRITICA? ==================== */}
       <section className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
         <PillarHeader
           number="4"
-          tag="Mapa de Actores y Comunidades"
+          tag="Voces y Comunidades"
           icon={Users}
-          title={`Quién Impulsa la Conversación Directa (Muestra ${p4.sampleSize} Autores MetroRiel / FEGUA)`}
-          subtitle="Contraste estructural entre medios tradicionales, actores institucionales, voces políticas/ciudadanas y micro-cuentas de alta fricción en X."
+          title={`Quién Impulsa la Conversación y Quién Critica · ${activeSysMeta.short}`}
+          subtitle="Radiografía directa sin gráficas confusas: compara cuánto pesan los medios, las instituciones, los ciudadanos y las cuentas pequeñas críticas."
+          rightControl={<SystemFilterPills value={activeSystem} onChange={setSystem} compact />}
         />
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-6">
-            <div className="h-[260px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={actorChartData} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
-                  <XAxis dataKey="tier" tick={{ fontSize: 10, fill: '#292035', fontWeight: 600 }} />
-                  <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#635C72' }} />
-                  <YAxis yAxisId="right" orientation="right" unit="%" tick={{ fontSize: 11, fill: '#DC2626' }} />
-                  <Tooltip
-                    labelFormatter={(lbl) => actorChartData.find((a) => a.tier === lbl)?.fullTier || lbl}
-                  />
-                  <Bar yAxisId="left" dataKey="count" name="Autores en muestra" fill="#682C7C" radius={[6, 6, 0, 0]} />
-                  <Line
-                    yAxisId="right"
-                    type="monotone"
-                    dataKey="negativeRatePct"
-                    name="% Mención negativa"
-                    stroke="#DC2626"
-                    strokeWidth={2.5}
-                    dot={{ r: 4 }}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div className="mt-3 space-y-2">
-              {p4.tiers.map((t) => (
-                <div key={t.tier} className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-2.5 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-bold text-[#292035]">{t.tier}</span>
-                    <div className="flex items-center gap-2 text-[11px] font-bold">
-                      <span className="text-[#682C7C]">{t.count} autores ({t.sharePct}%)</span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] ${
-                          t.negativeRatePct > 50
-                            ? 'bg-rose-50 text-rose-700'
-                            : 'bg-emerald-50 text-emerald-700'
-                        }`}
-                      >
-                        {t.negativeRatePct}% neg.
-                      </span>
-                    </div>
-                  </div>
-                  <p className="mt-1 text-[11px] text-[#635C72]">
-                    Ejemplos: {t.examples.join(' · ')}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="min-w-0 space-y-3 lg:col-span-6">
-            <AuthorInfluenceScatterChart authors={p4.topAuthorsSample || w30.topAuthors || []} />
-
-            <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4 text-xs">
-              <div className="flex items-center gap-2 font-extrabold text-rose-800">
-                <ShieldAlert className="h-4 w-4" />
-                Foco de fricción: Micro-cuentas &lt;1.000 seg. y perfiles atípicos en X
-              </div>
-              <p className="mt-1 text-[11px] text-rose-900/90">
-                Mientras medios e instituciones registran <strong>0%–4,8%</strong> de negatividad, el bloque micro en X alcanza <strong>91,7%</strong> de ataques negativos con audiencias mínimas:
-              </p>
-              <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {p4.lowAuthorityCritics.map((c) => (
-                  <div key={c.handle} className="rounded-lg border border-rose-200/80 bg-white p-2.5">
-                    <div className="flex items-center justify-between font-bold text-[#292035]">
-                      <span>{c.handle}</span>
-                      <span className="text-[10px] text-rose-700">{c.followers} seg. · Inf. {c.score}/10</span>
-                    </div>
-                    <p className="mt-1 text-[10px] text-[#635C72]">{c.pattern}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-3 text-[11px] leading-relaxed text-[#635C72]">
-              <Info className="mr-1.5 inline h-3.5 w-3.5 text-[#008991]" />
-              <strong>Rigor metodológico:</strong> {p4.methodCaveat}
-            </div>
-          </div>
-        </div>
+        <ActorIntelligencePanel
+          tiers={activeActorTiers}
+          authors={activeAuthors}
+          systemCode={activeSystem}
+        />
       </section>
 
-      {/* ==================== PILAR 5: DESGLOSE TERRITORIAL POR CORREDOR ==================== */}
+      {/* ==================== PILAR 5: DESGLOSE TERRITORIAL (CÍRCULOS RELLENOS POS/NEU/NEG + FILTROS AM/TM/MR) ==================== */}
       <section className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
         <PillarHeader
           number="5"
           tag="Desglose Territorial"
           icon={MapPin}
-          title="Qué se Dice por Municipio y Corredor Metropolitano"
-          subtitle="Menciones, alcance y preocupaciones verificadas en los cuatro ejes territoriales que rodean al MetroRiel (las categorías pueden traslaparse si una nota cita dos zonas)."
+          title={`Qué se Dice por Municipio y Corredor Metropolitano · ${activeSysMeta.short}`}
+          subtitle="Cada círculo del mapa se rellena con el porcentaje real de menciones positivas (verde), neutras (gris) y negativas (rojo) en ese corredor."
           rightControl={
-            <div className="inline-flex rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
-              <button
-                type="button"
-                onClick={() => setTerritoryView('map')}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                  territoryView === 'map'
-                    ? 'bg-[#008991] text-white'
-                    : 'text-[#635C72] hover:text-[#292035]'
-                }`}
-              >
-                Mapa de Corredores
-              </button>
-              <button
-                type="button"
-                onClick={() => setTerritoryView('bars')}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                  territoryView === 'bars'
-                    ? 'bg-[#008991] text-white'
-                    : 'text-[#635C72] hover:text-[#292035]'
-                }`}
-              >
-                Comparativa Volumen
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <SystemFilterPills value={activeSystem} onChange={setSystem} compact />
+              <div className="inline-flex rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
+                <button
+                  type="button"
+                  onClick={() => setTerritoryView('map')}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                    territoryView === 'map'
+                      ? 'bg-[#008991] text-white'
+                      : 'text-[#635C72] hover:text-[#292035]'
+                  }`}
+                >
+                  Mapa de Corredores
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTerritoryView('bars')}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
+                    territoryView === 'bars'
+                      ? 'bg-[#008991] text-white'
+                      : 'text-[#635C72] hover:text-[#292035]'
+                  }`}
+                >
+                  Barras Volumen
+                </button>
+              </div>
             </div>
           }
         />
@@ -862,6 +844,7 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                 corridors={p5}
                 selectedIdx={selectedCorridorIdx}
                 onSelect={setSelectedCorridorIdx}
+                systemCode={activeSystem}
               />
             ) : (
               <div className="h-[300px] w-full rounded-2xl border border-[#E5E0EB] bg-[#F7F6FA]/50 p-3">
@@ -870,10 +853,10 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
                     <XAxis dataKey="shortName" tick={{ fontSize: 10, fill: '#292035', fontWeight: 600 }} />
                     <YAxis tick={{ fontSize: 11, fill: '#635C72' }} />
-                    <Tooltip formatter={(val, name) => [formatInt(val), name]} />
-                    <Bar dataKey="mentions" name="Menciones totales" fill="#008991" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="negative" name="Negativas" fill="#DC2626" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="positive" name="Positivas" fill="#059669" radius={[4, 4, 0, 0]} />
+                    <Tooltip formatter={(val, name) => [`${formatInt(val)} menciones`, name]} />
+                    <Bar dataKey="mentions" name="Menciones totales" fill={activeSysMeta.color} radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="positive" name="A favor" fill="#10B981" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="negative" name="En contra" fill="#F43F5E" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -881,48 +864,60 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
           </div>
 
           <div className="min-w-0 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
-            {p5.map((ter, idx) => (
-              <button
-                type="button"
-                key={ter.corridor}
-                onClick={() => {
-                  setTerritoryView('map');
-                  setSelectedCorridorIdx(idx);
-                }}
-                className={`rounded-xl border p-3.5 text-left text-xs transition ${
-                  selectedCorridorIdx === idx
-                    ? 'border-[#682C7C] bg-[#682C7C]/5 ring-1 ring-[#682C7C]/30'
-                    : 'border-[#E5E0EB] bg-[#F7F6FA]/70 hover:border-[#008991]/50'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-extrabold text-[#292035]">{ter.corridor}</span>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#008991] ring-1 ring-[#E5E0EB]">
-                    {formatInt(ter.mentions)} menc. · {formatReach(ter.reach)}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#635C72]">{ter.dominantTheme}</p>
-                <div className="mt-2 rounded-lg bg-white p-2 text-[10px] text-[#292035] ring-1 ring-[#E5E0EB]/80">
-                  <strong className="text-[#682C7C]">Lectura estratégica:</strong> {ter.relevanceToMetroriel}
-                </div>
-                <div className="mt-1.5 flex items-center justify-between text-[10px] font-bold">
-                  <span className="text-[#008991]">{ter.sentimentTag}</span>
-                  <span className="text-[#635C72]">+{ter.positive} pos · -{ter.negative} neg</span>
-                </div>
-              </button>
-            ))}
+            {p5.map((ter, idx) => {
+              const total = ter.mentions || 1;
+              const posPct = Number(((ter.positive / total) * 100).toFixed(1));
+              const negPct = Number(((ter.negative / total) * 100).toFixed(1));
+              const neuPct = Math.max(0, Number((100 - posPct - negPct).toFixed(1)));
+              return (
+                <button
+                  type="button"
+                  key={ter.corridor}
+                  onClick={() => {
+                    setTerritoryView('map');
+                    setSelectedCorridorIdx(idx);
+                  }}
+                  className={`rounded-xl border p-3.5 text-left text-xs transition ${
+                    selectedCorridorIdx === idx
+                      ? 'border-[#682C7C] bg-[#682C7C]/5 ring-1 ring-[#682C7C]/30'
+                      : 'border-[#E5E0EB] bg-[#F7F6FA]/70 hover:border-[#008991]/50'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-extrabold text-[#292035]">{ter.corridor}</span>
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#008991] ring-1 ring-[#E5E0EB]">
+                      {formatInt(ter.mentions)} menc. · {formatReach(ter.reach)}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-[#635C72]">{ter.dominantTheme}</p>
+                  <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div style={{ width: `${posPct}%` }} className="bg-emerald-500" />
+                    <div style={{ width: `${neuPct}%` }} className="bg-slate-400" />
+                    <div style={{ width: `${negPct}%` }} className="bg-rose-500" />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between text-[10px] font-bold">
+                    <span className="text-[#008991]">{ter.sentimentTag}</span>
+                    <span>
+                      <strong className="text-emerald-700">+{ter.positive}</strong> ·{' '}
+                      <strong className="text-rose-700">−{ter.negative}</strong>
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ==================== PILAR 6: MATRIZ DE DECISIONES (AMPLIFICAR / CONTRARRESTAR / IGNORAR) ==================== */}
+      {/* ==================== PILAR 6: HOJA DE RUTA Y DECISIONES (FILTRABLE AM / TM / MR) ==================== */}
       <section className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
         <PillarHeader
           number="6"
-          tag="Alertas y Hoja de Ruta"
+          tag="Decisiones y Hoja de Ruta"
           icon={AlertOctagon}
-          title="Matriz de Decisiones: Qué Amplificar, Qué Contrarrestar y Qué Ignorar"
-          subtitle="Traducción directa de la escucha digital en decisiones operativas de comunicación política y reputacional."
+          title={`Qué Amplificar, Qué Responder y Qué Ignorar · ${activeSysMeta.short}`}
+          subtitle="Recomendaciones prácticas listas para ejecutar en comunicación digital según el proyecto seleccionado."
+          rightControl={<SystemFilterPills value={activeSystem} onChange={setSystem} compact />}
         />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -932,9 +927,9 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
               <Megaphone className="h-4 w-4" /> Qué Amplificar (Ofensiva)
             </div>
             <div className="space-y-2.5">
-              {p6.amplify.map((item) => (
-                <div key={item.title} className="rounded-xl border border-emerald-200/80 bg-white p-3 text-xs">
-                  <div className="font-bold text-[#292035]">{item.title}</div>
+              {(activeActions?.amplify || []).map((item) => (
+                <div key={item.title || item.topic} className="rounded-xl border border-emerald-200/80 bg-white p-3 text-xs">
+                  <div className="font-bold text-[#292035]">{item.title || item.topic}</div>
                   <div className="mt-1 text-[10px] font-extrabold text-emerald-700">{item.channel}</div>
                   <p className="mt-1 text-[11px] leading-relaxed text-[#635C72]">{item.rationale}</p>
                 </div>
@@ -945,12 +940,12 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
           {/* Contrarrestar */}
           <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-4">
             <div className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-rose-800">
-              <ShieldAlert className="h-4 w-4" /> Qué Contrarrestar (Defensiva)
+              <ShieldAlert className="h-4 w-4" /> Qué Responder (Defensiva)
             </div>
             <div className="space-y-2.5">
-              {p6.counter.map((item) => (
-                <div key={item.title} className="rounded-xl border border-rose-200/80 bg-white p-3 text-xs">
-                  <div className="font-bold text-[#292035]">{item.title}</div>
+              {(activeActions?.counter || []).map((item) => (
+                <div key={item.title || item.topic} className="rounded-xl border border-rose-200/80 bg-white p-3 text-xs">
+                  <div className="font-bold text-[#292035]">{item.title || item.topic}</div>
                   <div className="mt-1 text-[10px] font-extrabold text-rose-700">{item.channel}</div>
                   <p className="mt-1 text-[11px] leading-relaxed text-[#635C72]">{item.rationale}</p>
                 </div>
@@ -961,12 +956,12 @@ export default function StrategicIntelligenceView({ data, prevCut = null }) {
           {/* Ignorar */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
             <div className="mb-3 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-700">
-              <Ban className="h-4 w-4" /> Qué Ignorar / Filtrar (Higiene)
+              <Ban className="h-4 w-4" /> Qué Ignorar / Filtrar
             </div>
             <div className="space-y-2.5">
-              {p6.ignore.map((item) => (
-                <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-3 text-xs">
-                  <div className="font-bold text-[#292035]">{item.title}</div>
+              {(activeActions?.ignore || []).map((item) => (
+                <div key={item.title || item.topic} className="rounded-xl border border-slate-200 bg-white p-3 text-xs">
+                  <div className="font-bold text-[#292035]">{item.title || item.topic}</div>
                   <div className="mt-1 text-[10px] font-extrabold text-slate-600">{item.channel}</div>
                   <p className="mt-1 text-[11px] leading-relaxed text-[#635C72]">{item.rationale}</p>
                 </div>

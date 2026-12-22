@@ -165,6 +165,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
   const [section, setSection] = useState('intelligence');
   const [windowMode, setWindowMode] = useState('30d'); // '30d' | '180d'
   const [selectedPrevCutDate, setSelectedPrevCutDate] = useState('');
+  const [activeSystem, setActiveSystem] = useState('ALL'); // 'ALL' | 'AM' | 'TM' | 'MR'
   const [narrativeFilter, setNarrativeFilter] = useState('ALL');
   const [mentionPlatform, setMentionPlatform] = useState('ALL');
   const [mentionSentiment, setMentionSentiment] = useState('ALL');
@@ -445,10 +446,21 @@ export default function SocialListeningApp({ onSwitchModule }) {
           selectedPrevCutDate={prevCut?.cutDate || ''}
           onSelectPrevCutDate={setSelectedPrevCutDate}
           onJumpSection={setSection}
+          onSelectSystem={(code) => {
+            setActiveSystem((prev) => (prev === code ? 'ALL' : code));
+            setSection('intelligence');
+          }}
         />
 
         {/* ==================== 0: INFORME ESTRATÉGICO (6 PILARES) ==================== */}
-        {section === 'intelligence' && <StrategicIntelligenceView data={data} prevCut={prevCut} />}
+        {section === 'intelligence' && (
+          <StrategicIntelligenceView
+            data={data}
+            prevCut={prevCut}
+            activeSystem={activeSystem}
+            onChangeSystem={setActiveSystem}
+          />
+        )}
 
         {/* ==================== 1 & 2: RESUMEN + VOLUMEN Y EVOLUCIÓN ==================== */}
         {section === 'overview' && (

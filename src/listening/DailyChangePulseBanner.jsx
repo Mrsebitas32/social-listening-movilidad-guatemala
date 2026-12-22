@@ -1,25 +1,22 @@
 import React, { useMemo } from 'react';
 import {
   Activity,
-  AlertTriangle,
   ArrowDownRight,
   ArrowUpRight,
   Flame,
   HeartPulse,
-  Minus,
   Radio,
   Sparkles,
-  TrendingDown,
   TrendingUp,
 } from 'lucide-react';
 import { formatInt, formatReach } from './listeningUtils';
+import { getEmotionFace, SYSTEM_META } from './socialBrandMeta';
 
-function formatSigned(val, suffix = '') {
-  if (val === null || val === undefined || Number.isNaN(val)) return '—';
-  const rounded = Number(val.toFixed(1));
-  if (rounded > 0) return `+${rounded}${suffix}`;
-  if (rounded < 0) return `${rounded}${suffix}`;
-  return `0${suffix}`;
+const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function fmtCutShort(iso = '') {
+  if (!iso || iso.length < 10) return iso;
+  return `${Number(iso.slice(8, 10))} ${MONTHS_ES[Number(iso.slice(5, 7)) - 1] || ''}`;
 }
 
 function MiniSparkline({ values = [], color = '#008991' }) {
@@ -54,15 +51,20 @@ function MiniSparkline({ values = [], color = '#008991' }) {
   );
 }
 
+/**
+ * Pulso Ejecutivo — Resumen en español claro y directo (cero SoV, cero pp, cero códigos T1..T6).
+ */
 export default function DailyChangePulseBanner({
   data,
   selectedPrevCutDate,
   onSelectPrevCutDate,
   onJumpSection,
+  onSelectSystem,
 }) {
   const history = data?.snapshotsHistory || [];
   const w30 = data?.window30d;
   const dailySeries = w30?.dailySeries || [];
+  const p3Full = data?.strategicReport?.pillar3_narrativeTrajectories || [];
 
   const analysis = useMemo(() => {
     if (!w30) return null;
@@ -76,164 +78,152 @@ export default function DailyChangePulseBanner({
 
     // 1. Last closed day vs 30d daily average
     const lastDay = dailySeries[dailySeries.length - 1] || null;
-    const prevDay = dailySeries[dailySeries.length - 2] || null;
     const avg30Mentions =
       dailySeries.length > 0
         ? dailySeries.reduce((s, d) => s + (d.mentions || 0), 0) / dailySeries.length
         : 0;
-    const avg30Direct =
-      dailySeries.length > 0
-        ? dailySeries.reduce((s, d) => s + (d.directMentions || 0), 0) / dailySeries.length
-        : 0;
-
     const lastDayVsAvgPct =
       lastDay && avg30Mentions > 0
-        ? Number((((lastDay.mentions - avg30Mentions) / avg30Mentions) * 100).toFixed(1))
+        ? Number((((lastDay.mentions - avg30Mentions) / avg30Mentions) * 100).toFixed(0))
         : 0;
     const lastDayState =
       lastDayVsAvgPct >= 25
-        ? { label: 'Pico diario', tone: 'amber' }
+        ? { label: 'Día con pico', tone: 'amber' }
         : lastDayVsAvgPct <= -25
-        ? { label: 'Jornada en calma', tone: 'slate' }
-        : { label: 'Actividad habitual', tone: 'teal' };
+        ? { label: 'Día tranquilo', tone: 'slate' }
+        : { label: 'Ritmo habitual', tone: 'teal' };
 
-    // 2. MetroRiel GT SoV & Sentiment shift vs prevCut
-    const currMetroGt = latestCut?.gtSystems?.find((s) => /metroriel/i.test(s.system)) || null;
-    const prevMetroGt = prevCut?.gtSystems?.find((s) => /metroriel/i.test(s.system)) || null;
-    const metroSovDelta =
-      currMetroGt && prevMetroGt ? Number((currMetroGt.sovPct - prevMetroGt.sovPct).toFixed(1)) : null;
-    const metroNetDelta =
-      currMetroGt && prevMetroGt
-        ? Number((currMetroGt.netSentimentPp - prevMetroGt.netSentimentPp).toFixed(1))
-        : null;
+    // 2. AM / TM / MR participation comparison (plain language!)
+    const currGt = latestCut?.gtSystems || [];
+    const prevGt = prevCut?.gtSystems || [];
+    const findSys = (list, rx) => list.find((s) => rx.test(s.system)) || null;
 
-    const currAeroGt = latestCut?.gtSystems?.find((s) => /aerometro/i.test(s.system)) || null;
-    const prevAeroGt = prevCut?.gtSystems?.find((s) => /aerometro/i.test(s.system)) || null;
-    const aeroSovDelta =
-      currAeroGt && prevAeroGt ? Number((currAeroGt.sovPct - prevAeroGt.sovPct).toFixed(1)) : null;
+    const amCurr = findSys(currGt, /aerometro/i);
+    const amPrev = findSys(prevGt, /aerometro/i);
+    const tmCurr = findSys(currGt, /transmetro/i);
+    const tmPrev = findSys(prevGt, /transmetro/i);
+    const mrCurr = findSys(currGt, /metroriel/i);
+    const mrPrev = findSys(prevGt, /metroriel/i);
 
-    // 3. Biggest emotional shift between cuts
+    const systemsCompare = [
+      {
+        code: 'AM',
+        name: 'AeroMetro',
+        color: SYSTEM_META.AM.color,
+        pct: amCurr?.sovPct ?? 0,
+        prevPct: amPrev?.sovPct ?? null,
+        mentions: amCurr?.mentions ?? 0,
+        posPct: amCurr?.posPct ?? 0,
+        negPct: amCurr?.negPct ?? 0,
+      },
+      {
+        code: 'TM',
+        name: 'Transmetro',
+        color: SYSTEM_META.TM.color,
+        pct: tmCurr?.sovPct ?? 0,
+        prevPct: tmPrev?.sovPct ?? null,
+        mentions: tmCurr?.mentions ?? 0,
+        posPct: tmCurr?.posPct ?? 0,
+        negPct: tmCurr?.negPct ?? 0,
+      },
+      {
+        code: 'MR',
+        name: 'MetroRiel',
+        color: SYSTEM_META.MR.color,
+        pct: mrCurr?.sovPct ?? 0,
+        prevPct: mrPrev?.sovPct ?? null,
+        mentions: mrCurr?.mentions ?? 0,
+        posPct: mrCurr?.posPct ?? 0,
+        negPct: mrCurr?.negPct ?? 0,
+      },
+    ];
+
+    // 3. Dominant emotion & biggest emotional change (with face!)
+    const dominantEmotionRaw = w30.emotions?.items?.[0] || null;
+    const dominantEmotion = dominantEmotionRaw
+      ? {
+          ...dominantEmotionRaw,
+          ...getEmotionFace(dominantEmotionRaw.key, dominantEmotionRaw.label),
+        }
+      : null;
+
     let topEmotionMover = null;
     if (latestCut?.emotions?.items && prevCut?.emotions?.items) {
       const prevMap = new Map(prevCut.emotions.items.map((e) => [e.key, e]));
       for (const em of latestCut.emotions.items) {
         const pEm = prevMap.get(em.key);
         if (!pEm) continue;
-        const deltaPp = Number((em.pct - pEm.pct).toFixed(1));
-        if (!topEmotionMover || Math.abs(deltaPp) > Math.abs(topEmotionMover.deltaPp)) {
+        const diff = Number((em.pct - pEm.pct).toFixed(1));
+        if (!topEmotionMover || Math.abs(diff) > Math.abs(topEmotionMover.diff)) {
           topEmotionMover = {
             ...em,
+            ...getEmotionFace(em.key, em.label),
             prevPct: pEm.pct,
-            deltaPp,
+            diff,
           };
         }
       }
     }
-    const dominantEmotion = w30.emotions?.items?.[0] || null;
-    const frictionDeltaPp =
-      latestCut && prevCut
-        ? Number((latestCut.emotions.negativeGroupPct - prevCut.emotions.negativeGroupPct).toFixed(1))
-        : null;
 
-    // 4. Biggest narrative pivot between cuts (Pilar 3)
-    let topNarrativeMover = null;
+    // 4. Biggest topic shift (using real readable topic names — ZERO T1..T6!)
+    const fullNameMap = new Map(p3Full.map((n) => [n.id, n.shortName || n.name]));
+    let topTopicMover = null;
     if (latestCut?.narratives && prevCut?.narratives) {
       const prevNMap = new Map(prevCut.narratives.map((n) => [n.id, n]));
       for (const n of latestCut.narratives) {
         const pn = prevNMap.get(n.id);
         if (!pn) continue;
-        const momDelta = Number((n.deltaPct - pn.deltaPct).toFixed(1));
-        const netDelta = Number((n.netPp - pn.netPp).toFixed(1));
-        const flippedToGrowth = pn.deltaPct <= 0 && n.deltaPct > 0;
-        const score = Math.abs(momDelta) + (flippedToGrowth ? 15 : 0);
-        if (!topNarrativeMover || score > topNarrativeMover.score) {
-          topNarrativeMover = {
+        const change = Number((n.deltaPct - pn.deltaPct).toFixed(1));
+        const flippedUp = pn.deltaPct <= 0 && n.deltaPct > 0;
+        const score = Math.abs(change) + (flippedUp ? 12 : 0);
+        if (!topTopicMover || score > topTopicMover.score) {
+          topTopicMover = {
             ...n,
+            readableName: fullNameMap.get(n.id) || n.name,
             prevDeltaPct: pn.deltaPct,
-            prevNetPp: pn.netPp,
-            momDelta,
-            netDelta,
-            flippedToGrowth,
+            change,
+            flippedUp,
             score,
           };
         }
       }
     }
 
-    // 5. Total universe delta between cuts
-    const totalDelta =
-      latestCut && prevCut ? latestCut.summary.totalMentions - prevCut.summary.totalMentions : null;
-    const directDelta =
-      latestCut && prevCut ? latestCut.summary.directMentions - prevCut.summary.directMentions : null;
-
-    // Auto-generated executive takeaway
-    const insights = [];
-    if (currMetroGt && prevMetroGt && metroSovDelta !== null) {
-      insights.push(
-        `MetroRiel pasó de ${prevMetroGt.sovPct}% a ${currMetroGt.sovPct}% de Share of Voice en GT (${formatSigned(
-          metroSovDelta,
-          ' pp'
-        )}) con un saldo neto de ${currMetroGt.netSentimentPp} pp (${formatSigned(metroNetDelta, ' pp')})`
+    // Executive plain-Spanish brief (value-first, zero acronyms)
+    const parts = [];
+    if (amCurr && amPrev && mrCurr && mrPrev) {
+      parts.push(
+        `AeroMetro (AM) amplió su liderazgo al ${amCurr.sovPct}% de la conversación en Guatemala (antes ${amPrev.sovPct}%), mientras MetroRiel (MR) bajó de ${mrPrev.sovPct}% a ${mrCurr.sovPct}% con mayor peso de críticas (${mrCurr.negPct}% en contra frente a ${mrCurr.posPct}% a favor)`
       );
     }
-    if (currAeroGt && aeroSovDelta !== null && Math.abs(aeroSovDelta) >= 0.5) {
-      insights.push(
-        `AeroMetro ${aeroSovDelta > 0 ? 'subió' : 'cedió'} a ${currAeroGt.sovPct}% SoV (${formatSigned(
-          aeroSovDelta,
-          ' pp'
-        )})`
+    if (topTopicMover) {
+      parts.push(
+        topTopicMover.flippedUp
+          ? `el tema "${topTopicMover.readableName}" dejó de caer y volvió a crecer (+${topTopicMover.deltaPct}% en la última quincena)`
+          : `el tema con mayor cambio fue "${topTopicMover.readableName}"`
       );
     }
-    if (topNarrativeMover) {
-      insights.push(
-        topNarrativeMover.flippedToGrowth
-          ? `${topNarrativeMover.id} (${topNarrativeMover.name.split(' ')[0]}) revirtió su caída y pasó a expansión (${formatSigned(
-              topNarrativeMover.prevDeltaPct,
-              '%'
-            )} → ${formatSigned(topNarrativeMover.deltaPct, '%')})`
-          : `el mayor giro narrativo fue ${topNarrativeMover.id} (${formatSigned(
-              topNarrativeMover.prevDeltaPct,
-              '%'
-            )} → ${formatSigned(topNarrativeMover.deltaPct, '%')})`
-      );
-    }
-
     const headlineText =
-      insights.length > 0
-        ? `Desde el corte del ${prevCut?.cutDate?.slice(8)} ${
-            ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][
-              Number(prevCut?.cutDate?.slice(5, 7)) - 1
-            ] || ''
-          }: ${insights.join('; ')}.`
-        : `Último día cerrado (${lastDay?.shortDate}): ${formatInt(lastDay?.mentions || 0)} menciones totales (${formatSigned(
-            lastDayVsAvgPct,
-            '%'
-          )} vs promedio 30d).`;
+      parts.length > 0
+        ? `Qué pasó desde el corte del ${fmtCutShort(prevCut?.cutDate)}: ${parts.join('; ')}.`
+        : `Último día cerrado (${lastDay?.shortDate}): ${formatInt(lastDay?.mentions || 0)} menciones totales en movilidad.`;
 
     return {
       latestCut,
       prevCut,
       availablePrevCuts,
       lastDay,
-      prevDay,
       avg30Mentions: Math.round(avg30Mentions),
-      avg30Direct: Number(avg30Direct.toFixed(1)),
       lastDayVsAvgPct,
       lastDayState,
       recent7Mentions: dailySeries.slice(-7).map((d) => d.mentions || 0),
-      currMetroGt,
-      prevMetroGt,
-      metroSovDelta,
-      metroNetDelta,
-      topEmotionMover,
+      systemsCompare,
       dominantEmotion,
-      frictionDeltaPp,
-      topNarrativeMover,
-      totalDelta,
-      directDelta,
+      topEmotionMover,
+      topTopicMover,
       headlineText,
     };
-  }, [w30, history, selectedPrevCutDate, dailySeries]);
+  }, [w30, history, selectedPrevCutDate, dailySeries, p3Full]);
 
   if (!analysis) return null;
 
@@ -246,41 +236,37 @@ export default function DailyChangePulseBanner({
     lastDayVsAvgPct,
     lastDayState,
     recent7Mentions,
-    currMetroGt,
-    prevMetroGt,
-    metroSovDelta,
-    metroNetDelta,
-    topEmotionMover,
+    systemsCompare,
     dominantEmotion,
-    frictionDeltaPp,
-    topNarrativeMover,
+    topEmotionMover,
+    topTopicMover,
     headlineText,
   } = analysis;
 
   return (
     <section className="overflow-hidden rounded-2xl border border-[#682C7C]/20 bg-white shadow-sm">
-      {/* Top Executive Market-Ticker Header */}
+      {/* Executive Plain-Language Header */}
       <div
-        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-white sm:px-5"
+        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-white sm:px-5"
         style={{ background: 'linear-gradient(95deg, #292035 0%, #4C1D5E 55%, #006D75 100%)' }}
       >
         <div className="flex items-start gap-2.5">
-          <span className="mt-1 relative flex h-2.5 w-2.5 shrink-0">
+          <span className="relative mt-1 flex h-2.5 w-2.5 shrink-0">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
           </span>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200">
-                Pulso Ejecutivo · ¿Qué cambió desde el último corte?
+                Resumen de Cambios · ¿Qué pasó desde el último corte?
               </span>
               {prevCut && latestCut && (
-                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white">
-                  {prevCut.cutDate} → {latestCut.cutDate}
+                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                  {fmtCutShort(prevCut.cutDate)} → {fmtCutShort(latestCut.cutDate)}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs leading-relaxed text-purple-100/95 sm:text-[13px]">
+            <p className="mt-1 max-w-4xl text-xs leading-relaxed text-purple-100 sm:text-[13px]">
               {headlineText}
             </p>
           </div>
@@ -289,7 +275,7 @@ export default function DailyChangePulseBanner({
         {availablePrevCuts.length > 0 && (
           <div className="flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 text-[11px] font-bold ring-1 ring-white/15">
             <Radio className="h-3.5 w-3.5 text-cyan-300" />
-            <span className="text-purple-200">Comparar vs:</span>
+            <span className="text-purple-200">Comparar con:</span>
             <select
               aria-label="Seleccionar corte histórico de comparación"
               value={prevCut?.cutDate || ''}
@@ -298,7 +284,7 @@ export default function DailyChangePulseBanner({
             >
               {availablePrevCuts.map((c) => (
                 <option key={c.cutDate} value={c.cutDate} className="text-[#292035]">
-                  Corte {c.cutDate} ({c.label})
+                  Corte {fmtCutShort(c.cutDate)} ({c.label})
                 </option>
               ))}
             </select>
@@ -306,13 +292,13 @@ export default function DailyChangePulseBanner({
         )}
       </div>
 
-      {/* 4 Signal Ticker Cards */}
+      {/* 4 Clear Executive Signal Cards */}
       <div className="grid grid-cols-1 divide-y divide-[#E5E0EB] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-        {/* Card 1: Last closed day anomaly radar */}
+        {/* Card 1: Activity of Last Closed Day */}
         <button
           type="button"
           onClick={() => onJumpSection && onJumpSection('overview')}
-          className="group flex flex-col justify-between p-4 text-left transition hover:bg-[#F7F6FA]/90"
+          className="group flex flex-col justify-between p-4 text-left transition hover:bg-[#F7F6FA]"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#635C72]">
@@ -335,187 +321,147 @@ export default function DailyChangePulseBanner({
             <div>
               <div className="text-xl font-extrabold tabular-nums text-[#292035]">
                 {formatInt(lastDay?.mentions || 0)}{' '}
-                <span className="text-xs font-semibold text-[#635C72]">menc.</span>
+                <span className="text-xs font-semibold text-[#635C72]">menciones</span>
               </div>
-              <div className="mt-0.5 flex items-center gap-1 text-[11px] font-bold">
-                <span
-                  className={
-                    lastDayVsAvgPct > 10
-                      ? 'text-amber-700'
-                      : lastDayVsAvgPct < -10
-                      ? 'text-slate-600'
-                      : 'text-[#008991]'
-                  }
-                >
-                  {formatSigned(lastDayVsAvgPct, '%')} vs prom. 30d ({formatInt(avg30Mentions)}/día)
-                </span>
+              <div className="mt-0.5 text-[11px] font-semibold text-[#635C72]">
+                {lastDayVsAvgPct > 0 ? `+${lastDayVsAvgPct}%` : `${lastDayVsAvgPct}%`} frente a un día normal ({formatInt(avg30Mentions)})
               </div>
             </div>
             <MiniSparkline values={recent7Mentions} color="#682C7C" />
           </div>
           <div className="mt-1.5 text-[10px] text-[#635C72]">
-            Alcance día: <strong>{formatReach(lastDay?.reach || 0)}</strong> · MetroRiel directo:{' '}
-            <strong>{lastDay?.directMentions ?? 0}</strong>
+            Alcance del día: <strong>{formatReach(lastDay?.reach || 0)}</strong>
           </div>
         </button>
 
-        {/* Card 2: MetroRiel Share of Voice & Sentiment Alert */}
+        {/* Card 2: AM / TM / MR Share in Plain Spanish */}
         <div className="flex flex-col justify-between p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#635C72]">
-              <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
-              MetroRiel GT · SoV y Tono
+              <TrendingUp className="h-3.5 w-3.5 text-[#008991]" />
+              Reparto en Guatemala
             </span>
-            {metroSovDelta !== null && (
-              <span
-                className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                  metroSovDelta < 0
-                    ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
-                    : metroSovDelta > 0
-                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                    : 'bg-slate-100 text-slate-600'
-                }`}
-              >
-                {metroSovDelta < 0 ? (
-                  <TrendingDown className="h-3 w-3" />
-                ) : metroSovDelta > 0 ? (
-                  <TrendingUp className="h-3 w-3" />
-                ) : (
-                  <Minus className="h-3 w-3" />
-                )}
-                {formatSigned(metroSovDelta, ' pp')}
-              </span>
-            )}
+            <span className="text-[10px] font-bold text-[#635C72]">Clic para filtrar</span>
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-xl font-extrabold tabular-nums text-[#292035]">
-              {currMetroGt?.sovPct ?? '—'}% SoV
-            </span>
-            <span className="text-xs font-bold text-rose-700 tabular-nums">
-              Saldo {currMetroGt?.netSentimentPp ?? '—'} pp
-            </span>
-          </div>
-          <div className="mt-1 text-[11px] text-[#635C72]">
-            {prevMetroGt ? (
-              <>
-                Antes: <strong>{prevMetroGt.sovPct}%</strong> ({prevMetroGt.mentions} menc.) · Saldo{' '}
-                <strong>{prevMetroGt.netSentimentPp} pp</strong>{' '}
-                <span className={metroNetDelta < 0 ? 'font-bold text-rose-700' : 'font-bold text-emerald-700'}>
-                  ({formatSigned(metroNetDelta, ' pp')})
-                </span>
-              </>
-            ) : (
-              `${formatInt(w30.summary.directMentions)} menciones directas en 30d`
-            )}
+          <div className="mt-2 space-y-1.5">
+            {systemsCompare.map((s) => {
+              const up = s.prevPct !== null && s.pct > s.prevPct;
+              const down = s.prevPct !== null && s.pct < s.prevPct;
+              return (
+                <button
+                  key={s.code}
+                  type="button"
+                  onClick={() => onSelectSystem && onSelectSystem(s.code)}
+                  className="flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-0.5 text-xs transition hover:bg-[#F7F6FA]"
+                >
+                  <span className="flex items-center gap-1.5 font-extrabold text-[#292035]">
+                    <span
+                      className="inline-flex h-5 w-7 items-center justify-center rounded-md text-[10px] font-black text-white"
+                      style={{ backgroundColor: s.color }}
+                    >
+                      {s.code}
+                    </span>
+                    <span className="truncate">{s.name}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 font-extrabold tabular-nums">
+                    <span className="text-[#292035]">{s.pct}%</span>
+                    {s.prevPct !== null && (
+                      <span
+                        className={`text-[10px] ${
+                          up ? 'text-emerald-700' : down ? 'text-rose-700' : 'text-slate-500'
+                        }`}
+                      >
+                        {up ? '▲' : down ? '▼' : '·'} antes {s.prevPct}%
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Card 3: Emotional Shift Detector */}
+        {/* Card 3: Emotional Climate with Expressive Face */}
         <button
           type="button"
           onClick={() => onJumpSection && onJumpSection('sentiment')}
-          className="group flex flex-col justify-between p-4 text-left transition hover:bg-[#F7F6FA]/90"
+          className="group flex flex-col justify-between p-4 text-left transition hover:bg-[#F7F6FA]"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#635C72]">
               <HeartPulse className="h-3.5 w-3.5 text-[#008991]" />
-              Pulso Emocional
+              Emoción dominante
             </span>
-            {frictionDeltaPp !== null && (
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                  frictionDeltaPp > 0.3
-                    ? 'bg-rose-50 text-rose-700'
-                    : frictionDeltaPp < -0.3
-                    ? 'bg-emerald-50 text-emerald-700'
-                    : 'bg-slate-100 text-slate-600'
-                }`}
-              >
-                Fricción {formatSigned(frictionDeltaPp, ' pp')}
-              </span>
-            )}
+            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">
+              {w30.emotions?.positiveGroupPct}% positivas
+            </span>
           </div>
-          <div className="mt-2">
-            <div className="text-base font-extrabold text-[#292035]">
-              {topEmotionMover
-                ? `${topEmotionMover.label.split(' (')[0]} (${topEmotionMover.pct}%)`
-                : dominantEmotion
-                ? `${dominantEmotion.label.split(' (')[0]} (${dominantEmotion.pct}%)`
-                : '—'}
-            </div>
-            <div className="mt-0.5 text-[11px] text-[#635C72]">
-              {topEmotionMover ? (
-                <>
-                  Mayor variación entre cortes:{' '}
-                  <strong
-                    className={
-                      topEmotionMover.polarity === 'negative' && topEmotionMover.deltaPp > 0
-                        ? 'text-rose-700'
-                        : 'text-[#008991]'
-                    }
-                  >
-                    {topEmotionMover.prevPct}% → {topEmotionMover.pct}% (
-                    {formatSigned(topEmotionMover.deltaPp, ' pp')})
-                  </strong>
-                </>
-              ) : (
-                `Positivas ${w30.emotions?.positiveGroupPct}% vs Fricción ${w30.emotions?.negativeGroupPct}%`
-              )}
+          <div className="mt-2 flex items-center gap-2.5">
+            <span className="text-2xl leading-none" role="img" aria-label={dominantEmotion?.label}>
+              {dominantEmotion?.emoji || '😄'}
+            </span>
+            <div>
+              <div className="text-base font-extrabold text-[#292035]">
+                {dominantEmotion?.label || '—'} ({dominantEmotion?.pct}%)
+              </div>
+              <div className="text-[11px] text-[#635C72]">
+                {topEmotionMover
+                  ? `Mayor cambio: ${topEmotionMover.emoji} ${topEmotionMover.label} (${topEmotionMover.prevPct}% → ${topEmotionMover.pct}%)`
+                  : `Fricción general: ${w30.emotions?.negativeGroupPct}%`}
+              </div>
             </div>
           </div>
-          <div className="mt-1.5 text-[10px] font-semibold text-[#682C7C] group-hover:underline">
-            Ver radar comparativo de emociones →
+          <div className="mt-1.5 text-[10px] font-bold text-[#682C7C] group-hover:underline">
+            Filtra por AM, TM o MR en Pilar 2 para ver cómo cambia →
           </div>
         </button>
 
-        {/* Card 4: Biggest Narrative Pivot (Pilar 3) */}
+        {/* Card 4: Topic With Biggest Shift (Real Name, NO T6!) */}
         <div className="flex flex-col justify-between p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#635C72]">
               <Flame className="h-3.5 w-3.5 text-amber-600" />
-              Mayor Giro Narrativo
+              Tema que más se movió
             </span>
-            {topNarrativeMover && (
+            {topTopicMover && (
               <span
-                className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                  topNarrativeMover.momDelta >= 0
-                    ? 'bg-amber-100 text-amber-900'
-                    : 'bg-sky-50 text-sky-800'
+                className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                  topTopicMover.change >= 0 ? 'bg-amber-100 text-amber-900' : 'bg-sky-50 text-sky-800'
                 }`}
               >
-                {topNarrativeMover.momDelta >= 0 ? (
+                {topTopicMover.change >= 0 ? (
                   <ArrowUpRight className="h-3 w-3" />
                 ) : (
                   <ArrowDownRight className="h-3 w-3" />
                 )}
-                {formatSigned(topNarrativeMover.momDelta, ' pp')}
+                {topTopicMover.flippedUp ? 'Volvió a subir' : topTopicMover.change > 0 ? 'Aceleró' : 'Se enfrió'}
               </span>
             )}
           </div>
-          {topNarrativeMover ? (
+          {topTopicMover ? (
             <>
-              <div className="mt-2 truncate text-sm font-extrabold text-[#292035]" title={topNarrativeMover.name}>
-                {topNarrativeMover.id} · {topNarrativeMover.name}
+              <div className="mt-2 truncate text-sm font-extrabold text-[#292035]" title={topTopicMover.name}>
+                {topTopicMover.readableName}
               </div>
               <div className="mt-0.5 text-[11px] text-[#635C72]">
-                Aceleración:{' '}
+                Pasó de{' '}
                 <strong>
-                  {formatSigned(topNarrativeMover.prevDeltaPct, '%')} →{' '}
-                  {formatSigned(topNarrativeMover.deltaPct, '%')}
-                </strong>
-                {' · '}Saldo:{' '}
-                <strong className={topNarrativeMover.netDelta < 0 ? 'text-rose-700' : 'text-emerald-700'}>
-                  {formatSigned(topNarrativeMover.netDelta, ' pp')}
-                </strong>
+                  {topTopicMover.prevDeltaPct > 0 ? `+${topTopicMover.prevDeltaPct}%` : `${topTopicMover.prevDeltaPct}%`}
+                </strong>{' '}
+                a{' '}
+                <strong>
+                  {topTopicMover.deltaPct > 0 ? `+${topTopicMover.deltaPct}%` : `${topTopicMover.deltaPct}%`}
+                </strong>{' '}
+                en la última quincena ({formatInt(topTopicMover.total)} menciones).
               </div>
               <div className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold text-[#682C7C]">
                 <Sparkles className="h-3 w-3" />
-                Ver vector de movimiento en Pilar 3 ↓
+                Ver evolución completa en Pilar 3 ↓
               </div>
             </>
           ) : (
             <div className="mt-2 text-xs text-[#635C72]">
-              A partir del segundo corte diario verás aquí qué narrativa aceleró o cambió de signo.
+              Aquí verás el tema con mayor giro frente al corte anterior.
             </div>
           )}
         </div>

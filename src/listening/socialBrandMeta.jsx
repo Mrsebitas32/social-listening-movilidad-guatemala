@@ -1,0 +1,153 @@
+import React from 'react';
+import { Globe, Newspaper } from 'lucide-react';
+
+/** Canonical system codes & colors used uniformly across ALL 6 pillars. */
+export const SYSTEM_META = {
+  ALL: {
+    code: 'Todos',
+    name: 'Todos los sistemas',
+    short: 'Todos',
+    color: '#292035',
+    bgSoft: 'bg-slate-100 text-[#292035]',
+  },
+  AM: {
+    code: 'AM',
+    name: 'AeroMetro',
+    short: 'AM · AeroMetro',
+    color: '#008991',
+    bgSoft: 'bg-teal-50 text-[#008991]',
+  },
+  TM: {
+    code: 'TM',
+    name: 'Transmetro / TuBus',
+    short: 'TM · Transmetro',
+    color: '#682C7C',
+    bgSoft: 'bg-purple-50 text-[#682C7C]',
+  },
+  MR: {
+    code: 'MR',
+    name: 'MetroRiel / FEGUA',
+    short: 'MR · MetroRiel',
+    color: '#D97706',
+    bgSoft: 'bg-amber-50 text-amber-800',
+  },
+};
+
+export const SYSTEM_FILTER_OPTIONS = [
+  { id: 'ALL', code: 'Todos', name: 'Todos', color: '#292035' },
+  { id: 'AM', code: 'AM', name: 'AeroMetro', color: '#008991' },
+  { id: 'TM', code: 'TM', name: 'Transmetro', color: '#682C7C' },
+  { id: 'MR', code: 'MR', name: 'MetroRiel', color: '#D97706' },
+];
+
+/** Distinct brand colors per social network / channel (following visualization clarity principles). */
+export const CHANNEL_BRAND_COLORS = {
+  Facebook: '#1877F2',
+  'X (Twitter)': '#111827',
+  X: '#111827',
+  Instagram: '#E4405F',
+  TikTok: '#00B8A9',
+  'YouTube/Videos': '#DC2626',
+  Videos: '#DC2626',
+  Noticias: '#682C7C',
+  News: '#682C7C',
+  'Blogs/Web': '#D97706',
+  'Otras redes': '#64748B',
+};
+
+export function getChannelColor(name = '') {
+  return CHANNEL_BRAND_COLORS[name] || '#682C7C';
+}
+
+export const EMOTION_FACES = {
+  joy: { label: 'Alegría', emoji: '😄', polarity: 'positive' },
+  anticipation: { label: 'Expectativa', emoji: '🤩', polarity: 'positive' },
+  trust: { label: 'Confianza', emoji: '🤝', polarity: 'positive' },
+  surprise: { label: 'Sorpresa', emoji: '😮', polarity: 'positive' },
+  anger: { label: 'Enojo', emoji: '😠', polarity: 'negative' },
+  disgust: { label: 'Rechazo', emoji: '🤢', polarity: 'negative' },
+  distrust: { label: 'Desconfianza', emoji: '🤨', polarity: 'negative' },
+  fear: { label: 'Preocupación', emoji: '😨', polarity: 'negative' },
+  sadness: { label: 'Tristeza', emoji: '😢', polarity: 'negative' },
+  irony: { label: 'Ironía', emoji: '😏', polarity: 'negative' },
+};
+
+export function getEmotionFace(key = '', fallbackLabel = '') {
+  const meta = EMOTION_FACES[key];
+  if (meta) return meta;
+  return { label: fallbackLabel.split(' (')[0] || key, emoji: '🙂', polarity: 'negative' };
+}
+
+/** Crisp inline SVG icons for every social network & news channel. */
+export function SocialChannelIcon({ platform = '', className = 'h-3.5 w-3.5' }) {
+  const key = String(platform).toLowerCase();
+  if (key.includes('facebook')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="#1877F2" className={className} aria-hidden="true">
+        <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z" />
+      </svg>
+    );
+  }
+  if (key === 'x' || key.includes('twitter') || key.startsWith('x ')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="#111827" className={className} aria-hidden="true">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+      </svg>
+    );
+  }
+  if (key.includes('instagram')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="#E4405F" className={className} aria-hidden="true">
+        <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 2A3.75 3.75 0 0 0 4 7.75v8.5A3.75 3.75 0 0 0 7.75 20h8.5A3.75 3.75 0 0 0 20 16.25v-8.5A3.75 3.75 0 0 0 16.25 4h-8.5zm4.25 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.25-2.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z" />
+      </svg>
+    );
+  }
+  if (key.includes('tiktok')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="#00B8A9" className={className} aria-hidden="true">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+      </svg>
+    );
+  }
+  if (key.includes('youtube') || key.includes('video')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="#DC2626" className={className} aria-hidden="true">
+        <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.4-1.9.5-3.8.5-5.8s-.1-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+      </svg>
+    );
+  }
+  if (key.includes('news') || key.includes('notic')) {
+    return <Newspaper className={`${className} text-[#682C7C]`} />;
+  }
+  return <Globe className={`${className} text-amber-600`} />;
+}
+
+/** Reusable compact AM / TM / MR filter pills bar */
+export function SystemFilterPills({ value = 'ALL', onChange, compact = false }) {
+  return (
+    <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
+      {SYSTEM_FILTER_OPTIONS.map((opt) => {
+        const active = value === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => onChange && onChange(opt.id)}
+            className={`inline-flex items-center gap-1.5 rounded-full font-extrabold transition ${
+              compact ? 'px-2.5 py-1 text-[10.5px]' : 'px-3 py-1 text-xs'
+            } ${active ? 'text-white shadow-xs' : 'text-[#635C72] hover:bg-white hover:text-[#292035]'}`}
+            style={active ? { backgroundColor: opt.color } : undefined}
+          >
+            {opt.id !== 'ALL' && (
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: active ? '#FFFFFF' : opt.color }}
+              />
+            )}
+            <span>{opt.id === 'ALL' ? 'Todos' : `${opt.code} · ${opt.name}`}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
