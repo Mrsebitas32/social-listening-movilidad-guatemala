@@ -62,6 +62,12 @@ import {
   EmotionRadarChart,
 } from './ListeningAdvancedCharts';
 import {
+  InteractiveActorSentimentChart,
+  InteractiveChannelSpotlight,
+  InteractiveEmotionBars,
+  InteractivePlatformDonut,
+} from './InteractiveListeningVisuals';
+import {
   getChannelColor,
   getEmotionFace,
   SocialChannelIcon,
@@ -942,44 +948,18 @@ export default function SocialListeningApp({ onSwitchModule }) {
         {section === 'sentiment' && (
           <div className="space-y-5">
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              {/* Emotions Chart */}
+              {/* Emotions Interactive Bars + Expressive Radar */}
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-6">
                 <SectionHeader
                   icon={HeartPulse}
                   title={`Emociones predominantes · ${activeSysMeta.short} (30d)`}
-                  subtitle={`Emociones positivas: ${activeEmotions.positiveGroupPct}% vs. negativas: ${activeEmotions.negativeGroupPct}% (${formatInt(activeEmotions.totalTagged || 0)} etiquetas emocionales)`}
+                  subtitle={`Balance emocional interactivo (${formatInt(activeEmotions.totalTagged || 0)} etiquetas) — pasa o toca cada emoción`}
                   badge={activeSystem === 'ALL' ? (data.meta.windows?.w30?.label || '30 días') : activeSysMeta.short}
                 />
-                <div className="h-[300px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={activeEmotionsBars}
-                      layout="vertical"
-                      margin={{ top: 5, right: 24, left: 20, bottom: 5 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" horizontal={false} />
-                      <XAxis type="number" unit="%" tick={{ fontSize: 11, fill: '#635C72' }} />
-                      <YAxis
-                        type="category"
-                        dataKey="displayLabel"
-                        width={145}
-                        tick={{ fontSize: 11, fill: '#292035', fontWeight: 600 }}
-                      />
-                      <Tooltip formatter={(v) => [`${v}%`, 'Participación emocional']} />
-                      <Bar dataKey="pct" radius={[0, 6, 6, 0]}>
-                        {activeEmotionsBars.map((item) => (
-                          <Cell
-                            key={item.key}
-                            fill={item.polarity === 'positive' ? '#008991' : '#DC2626'}
-                          />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                <InteractiveEmotionBars emotions={activeEmotions} systemCode={activeSystem} />
                 {activeEmotions.analyticalNote && (
-                  <p className="mt-2 text-xs text-[#635C72]">
-                    <strong>Lectura analítica:</strong> {activeEmotions.analyticalNote}
+                  <p className="mt-3 rounded-xl bg-[#F7F6FA] px-3 py-2 text-xs text-[#635C72]">
+                    <strong className="text-[#292035]">Lectura analítica:</strong> {activeEmotions.analyticalNote}
                   </p>
                 )}
                 <div className="mt-4">
@@ -992,41 +972,21 @@ export default function SocialListeningApp({ onSwitchModule }) {
                 </div>
               </div>
 
-              {/* Negative Rate by Platform (ALL) or by Actor Tier (AM / TM / MR) */}
+              {/* Interactive Actor Polarity & Brand-Colored Channel Explorer */}
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-6">
                 {activeSysProfile && sysTotals ? (
                   <>
                     <SectionHeader
                       icon={ShieldAlert}
                       title={`Quién impulsa la crítica en ${activeSysMeta.short} (30d)`}
-                      subtitle={`Tasa de negatividad real por grupo de actores en la conversación sobre ${activeSysProfile.name}.`}
+                      subtitle={`Composición Positivo / Neutro / Negativo por grupo de actores en ${activeSysProfile.name}.`}
                       badge={activeSysMeta.short}
                     />
-                    <div className="h-[230px] w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                          data={activeSysProfile.actorTiers || []}
-                          margin={{ top: 10, right: 16, left: 0, bottom: 5 }}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
-                          <XAxis
-                            dataKey="label"
-                            tick={{ fontSize: 10, fill: '#292035' }}
-                            tickFormatter={(v) => (v.length > 18 ? `${v.slice(0, 17)}…` : v)}
-                          />
-                          <YAxis unit="%" domain={[0, 100]} tick={{ fontSize: 11, fill: '#635C72' }} />
-                          <Tooltip formatter={(v) => [`${v}%`, 'Tasa negativa']} />
-                          <Bar dataKey="negativeRatePct" name="Tasa negativa" radius={[6, 6, 0, 0]}>
-                            {(activeSysProfile.actorTiers || []).map((t) => (
-                              <Cell
-                                key={t.id}
-                                fill={t.negativeRatePct >= 40 ? '#DC2626' : activeSysMeta.color}
-                              />
-                            ))}
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
+                    <InteractiveActorSentimentChart
+                      systemCode={activeSystem}
+                      systemProfile={activeSysProfile}
+                      platforms={w30.platforms || []}
+                    />
 
                     {/* Sentiment Split Cards for Selected Project */}
                     <div className="mt-4 grid grid-cols-3 gap-2.5 text-center">
@@ -1047,55 +1007,26 @@ export default function SocialListeningApp({ onSwitchModule }) {
                       </div>
                     </div>
 
-                    {/* Top Channels of Selected Project */}
-                    <div className="mt-4 space-y-2">
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#635C72]">
-                        Principales canales de {activeSysMeta.short}
-                      </div>
-                      {(activeSysProfile.sources || []).slice(0, 4).map((s) => (
-                        <div key={s.platform} className="flex items-center justify-between rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] px-3 py-2 text-xs">
-                          <span className="flex items-center gap-2 font-bold text-[#292035]">
-                            <SocialChannelIcon platform={s.platform} className="h-3.5 w-3.5" />
-                            {s.platform}
-                          </span>
-                          <span className="font-extrabold tabular-nums" style={{ color: getChannelColor(s.platform) }}>
-                            {formatInt(s.mentions)} ({s.sharePct}%)
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                    {/* Interactive Brand-Colored Channel Spotlight (replaces flat list!) */}
+                    <InteractiveChannelSpotlight
+                      systemCode={activeSystem}
+                      systemProfile={activeSysProfile}
+                      allPlatforms={w30.platforms || []}
+                    />
                   </>
                 ) : (
                   <>
                     <SectionHeader
                       icon={ShieldAlert}
                       title="Tasa de negatividad por plataforma (30d)"
-                      subtitle={w30.summary.mostCriticalPlatform?.detail || 'Comparativa de tasa de menciones negativas por plataforma.'}
+                      subtitle={w30.summary.mostCriticalPlatform?.detail || 'Comparativa interactiva de polarización por red social.'}
                       badge="Polarización por canal"
                     />
-                    <div className="h-[230px] w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                          data={[...w30.platforms].sort((a, b) => b.negativeRatePct - a.negativeRatePct)}
-                          margin={{ top: 10, right: 16, left: 0, bottom: 5 }}
-                        >
-                          <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
-                          <XAxis dataKey="platform" tick={{ fontSize: 11, fill: '#292035' }} />
-                          <YAxis unit="%" tick={{ fontSize: 11, fill: '#635C72' }} />
-                          <Tooltip formatter={(v) => [`${v}%`, 'Tasa negativa']} />
-                          <Bar dataKey="negativeRatePct" name="Tasa negativa" radius={[6, 6, 0, 0]}>
-                            {[...w30.platforms]
-                              .sort((a, b) => b.negativeRatePct - a.negativeRatePct)
-                              .map((p) => (
-                                <Cell
-                                  key={p.platform}
-                                  fill={p.negativeRatePct > 15 ? '#DC2626' : '#682C7C'}
-                                />
-                              ))}
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
+                    <InteractiveActorSentimentChart
+                      systemCode="ALL"
+                      systemProfile={null}
+                      platforms={w30.platforms || []}
+                    />
 
                     {/* Scope Split */}
                     <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1578,46 +1509,10 @@ export default function SocialListeningApp({ onSwitchModule }) {
                   }
                   badge={activeSysProfile ? activeSysMeta.code : undefined}
                 />
-                <div className="h-[260px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={activePlatformsForSources}
-                        dataKey="mentions"
-                        nameKey="platform"
-                        innerRadius={56}
-                        outerRadius={92}
-                        paddingAngle={2}
-                      >
-                        {activePlatformsForSources.map((p) => (
-                          <Cell
-                            key={p.platform}
-                            fill={getChannelColor(p.platform) || LISTENING_PLATFORM_COLORS[p.platform] || '#682C7C'}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip formatter={(val, name) => [`${formatInt(val)} menciones`, name]} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className="mt-2 space-y-1.5">
-                  {activePlatformsForSources.map((p) => (
-                    <div key={p.platform} className="flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <SocialChannelIcon platform={p.platform} className="h-3.5 w-3.5 shrink-0" />
-                        <span className="font-bold text-[#292035]">{p.platform}</span>
-                      </div>
-                      <span className="tabular-nums text-[#635C72]">
-                        {formatInt(p.mentions)} ({p.sharePct}%)
-                        {!activeSysProfile && p.negativeRatePct !== null && (
-                          <>
-                            {' '}· <strong className="text-rose-700">{p.negativeRatePct}% neg</strong>
-                          </>
-                        )}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <InteractivePlatformDonut
+                  platforms={activePlatformsForSources}
+                  isFiltered={Boolean(activeSysProfile)}
+                />
               </div>
 
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-7">
