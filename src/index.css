@@ -21,7 +21,7 @@
   }
 
   html.dark body {
-    background-color: #120E19;
+    background-color: #100917;
     color: #F3F0F8;
   }
 
@@ -29,6 +29,160 @@
     font-family: var(--font-display);
     letter-spacing: -0.015em;
   }
+}
+
+/* ==================== BRUM NOCTURNO (MODO NOCHE ESTILO SIERO) ==================== */
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/75 {
+  background-color: rgba(23, 16, 36, 0.94) !important;
+}
+
+html.dark .bg-\[\#F7F6FA\],
+html.dark .bg-\[\#F7F6FA\]\/80,
+html.dark .bg-\[\#F7F6FA\]\/70,
+html.dark .bg-\[\#F7F6FA\]\/60,
+html.dark .bg-\[\#F7F6FA\]\/55,
+html.dark .bg-\[\#FAF8FC\],
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+  background-color: rgba(33, 24, 52, 0.86) !important;
+}
+
+html.dark .from-\[\#FAF8FC\] {
+  --tw-gradient-from: #1a1229 !important;
+  --tw-gradient-to: #140e20 !important;
+}
+
+html.dark .to-white {
+  --tw-gradient-to: #171024 !important;
+}
+
+html.dark .border-\[\#E5E0EB\],
+html.dark .border-\[\#E5E0EB\]\/70,
+html.dark .border-slate-200 {
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+html.dark .divide-\[\#E5E0EB\] > :not(:last-child),
+html.dark .divide-\[\#E5E0EB\]\/70 > :not(:last-child) {
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+html.dark .ring-\[\#E5E0EB\] {
+  --tw-ring-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+html.dark .text-\[\#292035\],
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  color: #F3F0F8 !important;
+}
+
+html.dark .text-\[\#635C72\],
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #B4A9C7 !important;
+}
+
+html.dark .text-\[\#682C7C\] {
+  color: #D8B4FE !important;
+}
+
+html.dark .text-\[\#008991\] {
+  color: #2DD4BF !important;
+}
+
+/* Soft semantic tinted surfaces in dark mode */
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/40 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+}
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+  color: #6EE7B7 !important;
+}
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/80 {
+  border-color: rgba(16, 185, 129, 0.3) !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/75,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/40,
+html.dark .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.15) !important;
+}
+html.dark .text-rose-700,
+html.dark .text-rose-800,
+html.dark .text-rose-900,
+html.dark .text-rose-950 {
+  color: #FDA4AF !important;
+}
+html.dark .border-rose-200,
+html.dark .border-rose-200\/80 {
+  border-color: rgba(244, 63, 94, 0.32) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+}
+html.dark .text-amber-800,
+html.dark .text-amber-900,
+html.dark .text-amber-950 {
+  color: #FCD34D !important;
+}
+html.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.3) !important;
+}
+
+html.dark .bg-teal-50,
+html.dark .bg-purple-50,
+html.dark .bg-sky-50 {
+  background-color: rgba(104, 44, 124, 0.22) !important;
+}
+
+html.dark .hover\:bg-\[\#F7F6FA\]:hover,
+html.dark .hover\:bg-\[\#FAF8FC\]:hover,
+html.dark .hover\:bg-white:hover {
+  background-color: rgba(45, 33, 71, 0.9) !important;
+}
+
+/* Recharts axes, polar labels & gridlines in dark mode */
+html.dark .recharts-cartesian-axis-tick-value,
+html.dark .recharts-polar-angle-axis-tick-value,
+html.dark .recharts-polar-radius-axis-tick-value {
+  fill: #CBD5E1 !important;
+}
+
+html.dark .recharts-cartesian-grid line,
+html.dark .recharts-polar-grid-concentric-polygon,
+html.dark .recharts-polar-grid-angle line {
+  stroke: rgba(148, 163, 184, 0.18) !important;
+}
+
+html.dark .recharts-default-tooltip {
+  background-color: #1C1229 !important;
+  border-color: rgba(168, 85, 247, 0.3) !important;
+  color: #F3F0F8 !important;
+  border-radius: 12px !important;
+}
+
+html.dark input,
+html.dark select {
+  color: #F3F0F8;
+}
+
+html.dark option {
+  background-color: #171024;
+  color: #F3F0F8;
 }
 
 .tabular-nums {

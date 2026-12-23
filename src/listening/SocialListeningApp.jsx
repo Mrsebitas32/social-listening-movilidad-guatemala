@@ -15,12 +15,14 @@ import {
   Info,
   Layers,
   MessageSquareQuote,
+  Moon,
   Plus,
   Radio,
   RotateCcw,
   Search,
   ShieldAlert,
   Sparkles,
+  Sun,
   Trash2,
   TrendingUp,
   Upload,
@@ -204,6 +206,30 @@ export default function SocialListeningApp({ onSwitchModule }) {
   const [mentionSentiment, setMentionSentiment] = useState('ALL');
   const [mentionScope, setMentionScope] = useState('ALL');
   const [mentionSearch, setMentionSearch] = useState('');
+  const [dark, setDark] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem('brumMovilidadThemeMode') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (dark) {
+      root.classList.add('dark');
+      try {
+        localStorage.setItem('brumMovilidadThemeMode', 'dark');
+      } catch {}
+    } else {
+      root.classList.remove('dark');
+      try {
+        localStorage.setItem('brumMovilidadThemeMode', 'light');
+      } catch {}
+    }
+  }, [dark]);
 
   // Custom / Imported 12 Boolean rules (+ mandatory / - exclusions) stored locally
   const [customRules, setCustomRules] = useState(() => {
@@ -519,7 +545,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
   const availableScopes = [...new Set(mentionSourceBase.map((m) => m.scope))];
 
   return (
-    <div className="min-h-screen bg-[#F7F6FA] pb-20 text-[#292035]">
+    <div className="min-h-screen bg-[#F7F6FA] pb-20 text-[#292035] transition-colors dark:bg-[#100917] dark:text-[#F3F0F8]">
       {/* Module Header */}
       <div
         className="border-b-2 border-[#008991] text-white shadow-md"
@@ -584,6 +610,17 @@ export default function SocialListeningApp({ onSwitchModule }) {
                 </button>
               )}
             </div>
+
+            {/* Dark Mode Toggle (identical to Siero) */}
+            <button
+              type="button"
+              onClick={() => setDark((d) => !d)}
+              aria-label={dark ? 'Cambiar a modo claro' : 'Cambiar a modo noche'}
+              title={dark ? 'Cambiar a modo claro' : 'Activar modo noche'}
+              className="no-print flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/20 transition hover:bg-white/20"
+            >
+              {dark ? <Sun className="h-4 w-4 text-[#F2BB39]" /> : <Moon className="h-4 w-4" />}
+            </button>
           </div>
         </div>
 
