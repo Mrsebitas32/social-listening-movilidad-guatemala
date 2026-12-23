@@ -79,6 +79,7 @@ const SYSTEM_REGEX = {
   AM: /aerometro|aero metro|cablev[ií]a|telef[eé]rico|pamplona|roosevelt|árboles|arboles|mixco/i,
   TM: /transmetro|tubus|tu bus|pmt|emetra|transporte municipal|carril exclusivo|bus|buses/i,
   MR: /metroriel|metro riel|fegua|decreto 24|24-2026|ferrov|derecho de v[ií]a|q800|980m|1\.000m|catastral/i,
+  TG: /tr[áa]nsito|tr[áa]fico|calle mart[ií]|recapeo|accidente|choque|colisi[oó]n|pac[ií]fico|interamericana|congestion|desv[ií]o|ruido vial/i,
 };
 
 function matchesSystemText(text, systemCode) {
@@ -91,6 +92,7 @@ const SYSTEM_CLUSTER_IDS = {
   AM: ['aerometro'],
   TM: ['transmetro'],
   MR: ['metroriel', 'congreso'],
+  TG: ['transito'],
 };
 
 const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -660,7 +662,15 @@ export default function SocialListeningApp({ onSwitchModule }) {
                   value={formatInt(sysTotals.total)}
                   delta={`${sysTotals.ecoSharePct}% del total`}
                   sub={`Promedio diario: ${formatInt(sysTotals.avgPerDay)} menc./día en los últimos 30 días.`}
-                  accent={activeSystem === 'AM' ? 'teal' : activeSystem === 'MR' ? 'amber' : 'purple'}
+                  accent={
+                    activeSystem === 'AM'
+                      ? 'teal'
+                      : activeSystem === 'MR'
+                      ? 'amber'
+                      : activeSystem === 'TG'
+                      ? 'rose'
+                      : 'purple'
+                  }
                 />
                 <KpiCard
                   label={`Alcance estimado · ${activeSysMeta.code}`}

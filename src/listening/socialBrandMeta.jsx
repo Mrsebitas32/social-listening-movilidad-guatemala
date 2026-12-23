@@ -1,16 +1,17 @@
 import React from 'react';
-import { Globe, Layers, Newspaper, RotateCcw } from 'lucide-react';
+import { Globe, Info, Layers, Newspaper, RotateCcw } from 'lucide-react';
 import aerometroAvatar from '../assets/aerometro-avatar.jpg';
 import transmetroAvatar from '../assets/transmetro-avatar.jpg';
 import metrorielAvatar from '../assets/metroriel-avatar.jpg';
+import transitogtAvatar from '../assets/transitogt-avatar.jpg';
 
 /** Canonical system codes, colors & visual avatars used uniformly across all tabs. */
 export const SYSTEM_META = {
   ALL: {
     code: 'Todos',
-    name: 'Todos los sistemas',
+    name: 'Todo el ecosistema',
     short: 'Todos',
-    typeLabel: '3 proyectos',
+    typeLabel: 'Universo total',
     color: '#682C7C',
     avatar: null,
     bgSoft: 'bg-purple-50 text-[#682C7C]',
@@ -42,13 +43,23 @@ export const SYSTEM_META = {
     avatar: metrorielAvatar,
     bgSoft: 'bg-amber-50 text-amber-800',
   },
+  TG: {
+    code: 'TG',
+    name: 'TránsitoGT / Vialidad',
+    short: 'TG · TránsitoGT',
+    typeLabel: 'Tráfico general',
+    color: '#E11D48',
+    avatar: transitogtAvatar,
+    bgSoft: 'bg-rose-50 text-rose-700',
+  },
 };
 
 export const SYSTEM_FILTER_OPTIONS = [
-  { id: 'ALL', code: 'Todos', name: 'Todos los sistemas', shortName: 'Todos', color: '#682C7C', avatar: null, typeLabel: '3 proyectos' },
+  { id: 'ALL', code: 'Todos', name: 'Todo el ecosistema', shortName: 'Todos', color: '#682C7C', avatar: null, typeLabel: 'Universo total' },
   { id: 'AM', code: 'AM', name: 'AeroMetro', shortName: 'AeroMetro', color: '#008991', avatar: aerometroAvatar, typeLabel: 'Teleférico' },
   { id: 'TM', code: 'TM', name: 'Transmetro / TuBus', shortName: 'Transmetro', color: '#682C7C', avatar: transmetroAvatar, typeLabel: 'Bus urbano' },
   { id: 'MR', code: 'MR', name: 'MetroRiel / FEGUA', shortName: 'MetroRiel', color: '#D97706', avatar: metrorielAvatar, typeLabel: 'Tren ligero' },
+  { id: 'TG', code: 'TG', name: 'TránsitoGT / Vialidad', shortName: 'TránsitoGT', color: '#E11D48', avatar: transitogtAvatar, typeLabel: 'Tráfico general' },
 ];
 
 /** Circular visual photo avatar for AM / TM / MR (or Layers icon for ALL). */
@@ -243,6 +254,12 @@ export function SystemFilterCards({
   });
 
   const isFiltered = value !== 'ALL';
+  const systemsSum =
+    (systemsByCode.AM?.mentions || 0) +
+    (systemsByCode.TM?.mentions || 0) +
+    (systemsByCode.MR?.mentions || 0);
+  const tgMentions = systemsByCode.TG?.mentions || 0;
+  const remainingMentions = Math.max(0, (totalUniverse || 0) - systemsSum - tgMentions);
 
   return (
     <div className="sticky top-0 z-30 border-b border-[#E5E0EB] bg-white/95 shadow-xs backdrop-blur-md">
@@ -250,13 +267,23 @@ export function SystemFilterCards({
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-extrabold uppercase tracking-wider text-[#682C7C]">
-              Filtrar por sistema de movilidad
+              Filtrar ecosistema de movilidad
             </span>
             {activeSectionLabel && (
               <span className="rounded-full bg-[#F7F6FA] px-2.5 py-0.5 font-semibold text-[#635C72] ring-1 ring-[#E5E0EB]">
-                Aplica a toda la pestaña: <strong className="text-[#292035]">{activeSectionLabel}</strong>
+                Pestaña: <strong className="text-[#292035]">{activeSectionLabel}</strong>
               </span>
             )}
+            <span
+              className="hidden items-center gap-1 rounded-full bg-slate-50 px-2.5 py-0.5 text-[10.5px] font-medium text-[#635C72] ring-1 ring-[#E5E0EB] xl:inline-flex"
+              title="Los filtros usan búsquedas Booleanas y una misma mención puede citar más de un tema; las menciones restantes corresponden a debate legislativo (Congreso/leyes) y otras rutas generales."
+            >
+              <Info className="h-3 w-3 text-[#008991]" />
+              <span>
+                3 sistemas ({fmtCount(systemsSum)}) + TránsitoGT ({fmtCount(tgMentions)}) + resto movilidad/Congreso (~{fmtCount(remainingMentions)}) ={' '}
+                <strong className="text-[#292035]">{fmtCount(totalUniverse)}</strong>
+              </span>
+            </span>
           </div>
           {isFiltered && (
             <button
@@ -265,12 +292,12 @@ export function SystemFilterCards({
               className="inline-flex items-center gap-1 rounded-full bg-[#F7F6FA] px-2.5 py-0.5 font-bold text-[#682C7C] ring-1 ring-[#682C7C]/25 transition hover:bg-[#682C7C] hover:text-white"
             >
               <RotateCcw className="h-3 w-3" />
-              Ver los 3 sistemas
+              Ver todo el ecosistema
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
           {cards.map((card) => {
             const active = value === card.id;
             const dimmed = isFiltered && !active && card.id !== 'ALL';
@@ -278,8 +305,13 @@ export function SystemFilterCards({
               <button
                 key={card.id}
                 type="button"
+                title={
+                  card.id === 'TG'
+                    ? 'TránsitoGT / Vialidad: conversación ciudadana sobre congestión diaria, choques, recapeos, Calle Martí y tráfico general (no menciona directamente AM, TM ni MR).'
+                    : card.name
+                }
                 onClick={() => onChange && onChange(active && card.id !== 'ALL' ? 'ALL' : card.id)}
-                className={`group flex items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all ${
+                className={`group flex items-center gap-2.5 rounded-2xl px-3 py-2 text-left transition-all ${
                   active
                     ? 'text-white shadow-md'
                     : dimmed
@@ -299,17 +331,17 @@ export function SystemFilterCards({
               >
                 <SystemAvatar code={card.id} size="md" active={active} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-extrabold leading-tight sm:text-sm">
+                  <span className="block truncate text-xs font-extrabold leading-tight sm:text-[13px]">
                     {card.name}
                   </span>
                   <span
-                    className={`mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold tabular-nums ${
+                    className={`mt-0.5 flex flex-wrap items-center gap-1 text-[10.5px] font-semibold tabular-nums ${
                       active ? 'text-white/90' : 'text-[#635C72]'
                     }`}
                   >
                     <span>{card.countText}</span>
                     <span
-                      className={`inline-flex rounded-md px-1.5 py-0.25 text-[9.5px] font-extrabold uppercase tracking-wide ${
+                      className={`inline-flex rounded-md px-1.5 py-0.25 text-[9px] font-extrabold uppercase tracking-wide ${
                         active ? 'bg-white/20 text-white' : 'bg-[#F7F6FA] text-[#292035]'
                       }`}
                       style={!active && card.id !== 'ALL' ? { color: card.color } : undefined}
@@ -322,6 +354,20 @@ export function SystemFilterCards({
             );
           })}
         </div>
+
+        {/* Clear explanation banner when TránsitoGT is selected */}
+        {value === 'TG' && (
+          <div className="mt-2 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50/75 px-3 py-2 text-[11px] text-rose-950">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+            <p className="leading-snug">
+              <strong>¿Qué es TránsitoGT / Vialidad ({fmtCount(tgMentions)} menciones)?</strong> Es la conversación ciudadana cotidiana sobre{' '}
+              <strong>congestionamiento, accidentes, recapeos, Calle Martí, rutas metropolitanas y reportes de tráfico</strong> que no menciona directamente a AeroMetro, Transmetro ni MetroRiel. Representa el dolor vial diario que explica la demanda de transporte masivo.{' '}
+              <span className="text-rose-800/85">
+                (El restante ~{fmtCount(remainingMentions)} del universo de {fmtCount(totalUniverse)} corresponde a debates legislativos y otras menciones generales de movilidad).
+              </span>
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

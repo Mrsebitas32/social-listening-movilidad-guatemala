@@ -96,6 +96,7 @@ export function InteractiveClusterConstellation({
     if (activeSystem === 'AM') setSelectedId('aerometro');
     else if (activeSystem === 'TM') setSelectedId('transmetro');
     else if (activeSystem === 'MR') setSelectedId('metroriel');
+    else if (activeSystem === 'TG') setSelectedId('transito');
   }, [activeSystem]);
 
   const nodes = useMemo(() => {
@@ -891,6 +892,9 @@ export function InteractiveHashtagPulseChart({
       const target = withSeries
         .filter((h) => h.id === 'metroriel' || h.id === 'congreso')
         .map((h) => h.id || h.tag);
+      if (target.length) setActiveIds(target);
+    } else if (activeSystem === 'TG') {
+      const target = withSeries.filter((h) => h.id === 'transito').map((h) => h.id || h.tag);
       if (target.length) setActiveIds(target);
     } else {
       setActiveIds(withSeries.filter((h) => h.id !== 'transito').map((h) => h.id || h.tag));

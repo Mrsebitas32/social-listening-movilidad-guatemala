@@ -6624,6 +6624,676 @@
           }
         ]
       }
+    },
+    "TG": {
+      "code": "TG",
+      "name": "TránsitoGT / Vialidad General",
+      "shortName": "TránsitoGT",
+      "color": "#E11D48",
+      "description": "Conversación ciudadana cotidiana sobre congestionamiento, accidentes, recapeos, Calle Martí, rutas metropolitanas y reportes de tráfico que convive con los 3 sistemas de transporte masivo.",
+      "mentions": 6012,
+      "reach": 67804598,
+      "positive": 392,
+      "negative": 702,
+      "dailySeries": [
+        {
+          "date": "2026-11-22",
+          "shortDate": "22 nov",
+          "mentions": 106,
+          "reach": 1370415,
+          "positive": 8,
+          "negative": 11
+        },
+        {
+          "date": "2026-11-23",
+          "shortDate": "23 nov",
+          "mentions": 160,
+          "reach": 1577554,
+          "positive": 13,
+          "negative": 27
+        },
+        {
+          "date": "2026-11-24",
+          "shortDate": "24 nov",
+          "mentions": 140,
+          "reach": 1272522,
+          "positive": 11,
+          "negative": 17
+        },
+        {
+          "date": "2026-11-25",
+          "shortDate": "25 nov",
+          "mentions": 130,
+          "reach": 1023953,
+          "positive": 16,
+          "negative": 16
+        },
+        {
+          "date": "2026-11-26",
+          "shortDate": "26 nov",
+          "mentions": 175,
+          "reach": 1938039,
+          "positive": 21,
+          "negative": 12
+        },
+        {
+          "date": "2026-11-27",
+          "shortDate": "27 nov",
+          "mentions": 152,
+          "reach": 1360912,
+          "positive": 10,
+          "negative": 10
+        },
+        {
+          "date": "2026-11-28",
+          "shortDate": "28 nov",
+          "mentions": 135,
+          "reach": 1740287,
+          "positive": 10,
+          "negative": 8
+        },
+        {
+          "date": "2026-11-29",
+          "shortDate": "29 nov",
+          "mentions": 129,
+          "reach": 10817150,
+          "positive": 7,
+          "negative": 10
+        },
+        {
+          "date": "2026-11-30",
+          "shortDate": "30 nov",
+          "mentions": 155,
+          "reach": 1601124,
+          "positive": 7,
+          "negative": 14
+        },
+        {
+          "date": "2026-12-01",
+          "shortDate": "01 dic",
+          "mentions": 193,
+          "reach": 1766544,
+          "positive": 1,
+          "negative": 22
+        },
+        {
+          "date": "2026-12-02",
+          "shortDate": "02 dic",
+          "mentions": 176,
+          "reach": 1977345,
+          "positive": 2,
+          "negative": 26
+        },
+        {
+          "date": "2026-12-03",
+          "shortDate": "03 dic",
+          "mentions": 207,
+          "reach": 1836005,
+          "positive": 18,
+          "negative": 18
+        },
+        {
+          "date": "2026-12-04",
+          "shortDate": "04 dic",
+          "mentions": 190,
+          "reach": 1806810,
+          "positive": 26,
+          "negative": 21
+        },
+        {
+          "date": "2026-12-05",
+          "shortDate": "05 dic",
+          "mentions": 162,
+          "reach": 1977676,
+          "positive": 16,
+          "negative": 15
+        },
+        {
+          "date": "2026-12-06",
+          "shortDate": "06 dic",
+          "mentions": 140,
+          "reach": 1211250,
+          "positive": 6,
+          "negative": 24
+        },
+        {
+          "date": "2026-12-07",
+          "shortDate": "07 dic",
+          "mentions": 202,
+          "reach": 2123442,
+          "positive": 10,
+          "negative": 25
+        },
+        {
+          "date": "2026-12-08",
+          "shortDate": "08 dic",
+          "mentions": 219,
+          "reach": 1974295,
+          "positive": 5,
+          "negative": 31
+        },
+        {
+          "date": "2026-12-09",
+          "shortDate": "09 dic",
+          "mentions": 326,
+          "reach": 2679508,
+          "positive": 19,
+          "negative": 62
+        },
+        {
+          "date": "2026-12-10",
+          "shortDate": "10 dic",
+          "mentions": 301,
+          "reach": 2239336,
+          "positive": 14,
+          "negative": 44
+        },
+        {
+          "date": "2026-12-11",
+          "shortDate": "11 dic",
+          "mentions": 339,
+          "reach": 2505219,
+          "positive": 22,
+          "negative": 52
+        },
+        {
+          "date": "2026-12-12",
+          "shortDate": "12 dic",
+          "mentions": 229,
+          "reach": 2993869,
+          "positive": 9,
+          "negative": 22
+        },
+        {
+          "date": "2026-12-13",
+          "shortDate": "13 dic",
+          "mentions": 170,
+          "reach": 1818664,
+          "positive": 16,
+          "negative": 19
+        },
+        {
+          "date": "2026-12-14",
+          "shortDate": "14 dic",
+          "mentions": 305,
+          "reach": 2815318,
+          "positive": 9,
+          "negative": 32
+        },
+        {
+          "date": "2026-12-15",
+          "shortDate": "15 dic",
+          "mentions": 174,
+          "reach": 1229707,
+          "positive": 19,
+          "negative": 23
+        },
+        {
+          "date": "2026-12-16",
+          "shortDate": "16 dic",
+          "mentions": 304,
+          "reach": 5322130,
+          "positive": 19,
+          "negative": 37
+        },
+        {
+          "date": "2026-12-17",
+          "shortDate": "17 dic",
+          "mentions": 282,
+          "reach": 2394247,
+          "positive": 18,
+          "negative": 25
+        },
+        {
+          "date": "2026-12-18",
+          "shortDate": "18 dic",
+          "mentions": 257,
+          "reach": 2461075,
+          "positive": 24,
+          "negative": 29
+        },
+        {
+          "date": "2026-12-19",
+          "shortDate": "19 dic",
+          "mentions": 159,
+          "reach": 1159418,
+          "positive": 11,
+          "negative": 17
+        },
+        {
+          "date": "2026-12-20",
+          "shortDate": "20 dic",
+          "mentions": 172,
+          "reach": 1157955,
+          "positive": 13,
+          "negative": 16
+        },
+        {
+          "date": "2026-12-21",
+          "shortDate": "21 dic",
+          "mentions": 223,
+          "reach": 1652829,
+          "positive": 12,
+          "negative": 17
+        }
+      ],
+      "sources": [
+        {
+          "platform": "Facebook",
+          "mentions": 1915,
+          "sharePct": 31.7
+        },
+        {
+          "platform": "Noticias",
+          "mentions": 1320,
+          "sharePct": 21.9
+        },
+        {
+          "platform": "X (Twitter)",
+          "mentions": 988,
+          "sharePct": 16.4
+        },
+        {
+          "platform": "YouTube/Videos",
+          "mentions": 759,
+          "sharePct": 12.6
+        },
+        {
+          "platform": "Instagram",
+          "mentions": 527,
+          "sharePct": 8.7
+        },
+        {
+          "platform": "TikTok",
+          "mentions": 390,
+          "sharePct": 6.5
+        },
+        {
+          "platform": "Blogs/Web",
+          "mentions": 128,
+          "sharePct": 2.1
+        }
+      ],
+      "emotions": {
+        "totalTagged": 1481,
+        "positiveGroupPct": 55.1,
+        "negativeGroupPct": 44.9,
+        "items": [
+          {
+            "key": "joy",
+            "label": "Alegría",
+            "emoji": "😄",
+            "polarity": "positive",
+            "count": 329,
+            "pct": 22.2
+          },
+          {
+            "key": "anger",
+            "label": "Enojo",
+            "emoji": "😠",
+            "polarity": "negative",
+            "count": 306,
+            "pct": 20.7
+          },
+          {
+            "key": "anticipation",
+            "label": "Expectativa",
+            "emoji": "🤩",
+            "polarity": "positive",
+            "count": 289,
+            "pct": 19.5
+          },
+          {
+            "key": "trust",
+            "label": "Confianza",
+            "emoji": "🤝",
+            "polarity": "positive",
+            "count": 198,
+            "pct": 13.4
+          },
+          {
+            "key": "fear",
+            "label": "Preocupación",
+            "emoji": "😨",
+            "polarity": "negative",
+            "count": 138,
+            "pct": 9.3
+          },
+          {
+            "key": "sadness",
+            "label": "Tristeza",
+            "emoji": "😢",
+            "polarity": "negative",
+            "count": 93,
+            "pct": 6.3
+          },
+          {
+            "key": "disgust",
+            "label": "Rechazo",
+            "emoji": "🤢",
+            "polarity": "negative",
+            "count": 90,
+            "pct": 6.1
+          },
+          {
+            "key": "distrust",
+            "label": "Desconfianza",
+            "emoji": "🤨",
+            "polarity": "negative",
+            "count": 38,
+            "pct": 2.6
+          }
+        ],
+        "analyticalNote": "El tráfico cotidiano combina fatiga vial —enojo (20,7%), preocupación (9,3%) y rechazo (6,1%) ante choques y atascos— con avisos preventivos de tráfico y movilidad decembrina que sostienen alegría (22,2%) y expectativa (19,5%)."
+      },
+      "narratives": [
+        {
+          "id": "TG-accidentes",
+          "shortName": "Accidentes y choques",
+          "name": "Accidentes viales, colisiones y tránsito pesado",
+          "q1": 896,
+          "q2": 1247,
+          "total": 2143,
+          "deltaPct": 39.2,
+          "posPct": 3.2,
+          "negPct": 9.7,
+          "reach": 30780518,
+          "story": "Mayor acelerador del tráfico general (+39,2% en 2ª quincena): incidentes en ruta al Pacífico, Interamericana y transporte pesado generan picos masivos de alcance (30,78 M)."
+        },
+        {
+          "id": "TG-marti",
+          "shortName": "Calle Martí y recapeos",
+          "name": "Desvíos en Calle Martí, recapeo y obras viales",
+          "q1": 250,
+          "q2": 261,
+          "total": 511,
+          "deltaPct": 4.4,
+          "posPct": 6.8,
+          "negPct": 6.8,
+          "reach": 5643475,
+          "story": "Conversación constante sobre cierres temporales, recapeos nocturnos y rutas alternas en ejes capitalinos clave."
+        },
+        {
+          "id": "TG-congestion",
+          "shortName": "Congestión y avisos PMT",
+          "name": "Congestión decembrina, horas pico y reportes ciudadanos",
+          "q1": 2350,
+          "q2": 3662,
+          "total": 6012,
+          "deltaPct": 55.8,
+          "posPct": 6.5,
+          "negPct": 11.7,
+          "reach": 67804598,
+          "story": "Refleja el dolor vial cotidiano de la ciudad (+32,1% en la segunda quincena por temporada navideña); es el principal contexto que explica la demanda ciudadana de transporte masivo."
+        }
+      ],
+      "actorTiers": [
+        {
+          "id": "media",
+          "label": "Medios y páginas de tráfico",
+          "desc": "Noticieros, portales viales y páginas comunitarias de reportes de tránsito",
+          "count": 8,
+          "sharePct": 40,
+          "positiveCount": 1,
+          "negativeCount": 2,
+          "neutralCount": 5,
+          "negativeRatePct": 25,
+          "positiveRatePct": 13,
+          "examples": [
+            "Primer Impacto",
+            "unotv",
+            "Noticias del Atlántico",
+            "Tráfico Sur GT"
+          ]
+        },
+        {
+          "id": "institutional",
+          "label": "Voceros municipales y PMT",
+          "desc": "Autoridades viales, alcaldes y cuentas oficiales de ordenamiento vehicular",
+          "count": 4,
+          "sharePct": 20,
+          "positiveCount": 1,
+          "negativeCount": 0,
+          "neutralCount": 3,
+          "negativeRatePct": 0,
+          "positiveRatePct": 25,
+          "examples": [
+            "PMT Ciudad de Guatemala",
+            "amilcarmontejo",
+            "Ricardo Quiñonez",
+            "netobran"
+          ]
+        },
+        {
+          "id": "creators",
+          "label": "Creadores y conductores activos",
+          "desc": "Perfiles ciudadanos con audiencia >1.000 seguidores que comentan tráfico diario",
+          "count": 7,
+          "sharePct": 35,
+          "positiveCount": 3,
+          "negativeCount": 3,
+          "neutralCount": 1,
+          "negativeRatePct": 43,
+          "positiveRatePct": 43,
+          "examples": [
+            "Como Zea",
+            "AlasdeTecolota1",
+            "Patigabs",
+            "cafecitociudadano2"
+          ]
+        },
+        {
+          "id": "micro",
+          "label": "Cuentas pequeñas (<1.000 seg.)",
+          "desc": "Reportes individuales de frustración directa desde el embotellamiento",
+          "count": 1,
+          "sharePct": 5,
+          "positiveCount": 0,
+          "negativeCount": 1,
+          "neutralCount": 0,
+          "negativeRatePct": 100,
+          "positiveRatePct": 0,
+          "examples": [
+            "g_____abriela"
+          ]
+        }
+      ],
+      "authors": [
+        {
+          "name": "Primer Impacto",
+          "source": "Facebook",
+          "followers": 12734838,
+          "sentiment": "neutral",
+          "date": "2026-12-16",
+          "url": "https://www.facebook.com/reel/1530466105846940"
+        },
+        {
+          "name": "unotv",
+          "source": "TikTok",
+          "followers": 4090897,
+          "sentiment": "neutral",
+          "date": "2026-11-29",
+          "url": "https://www.tiktok.com/@unotv/video/7713672170479586568"
+        },
+        {
+          "name": "netobran",
+          "source": "TikTok",
+          "followers": 2740392,
+          "sentiment": "neutral",
+          "date": "2026-12-08",
+          "url": "https://www.tiktok.com/@netobran/video/7717161419191602450"
+        },
+        {
+          "name": "A&E Latinoamérica",
+          "source": "YouTube/Videos",
+          "followers": 1650000,
+          "sentiment": "neutral",
+          "date": "2026-11-28",
+          "url": "http://www.youtube.com/watch?v=aFToc4ePeLM"
+        },
+        {
+          "name": "Noticias del Atlántico",
+          "source": "Facebook",
+          "followers": 356978,
+          "sentiment": "negative",
+          "date": "2026-12-13",
+          "url": "https://www.facebook.com/178967535041581/posts/1146481091623549"
+        },
+        {
+          "name": "Como Zea",
+          "source": "Facebook",
+          "followers": 315422,
+          "sentiment": "negative",
+          "date": "2026-12-16",
+          "url": "https://www.facebook.com/reel/1541941602330503"
+        },
+        {
+          "name": "Frecuencia Guate",
+          "source": "Facebook",
+          "followers": 313515,
+          "sentiment": "negative",
+          "date": "2026-12-16",
+          "url": "https://www.facebook.com/1539963526630456/posts/2214027549224047"
+        },
+        {
+          "name": "amilcarmontejo",
+          "source": "Instagram",
+          "followers": 267204,
+          "sentiment": "neutral",
+          "date": "2026-12-12",
+          "url": "https://www.instagram.com/p/Dg3koR6oO8M"
+        },
+        {
+          "name": "La Esquina 506 l Alex Murillo",
+          "source": "Facebook",
+          "followers": 255582,
+          "sentiment": "neutral",
+          "date": "2026-11-28",
+          "url": "https://www.facebook.com/1059765962816711/posts/1820848163375150"
+        },
+        {
+          "name": "PMT Ciudad de Guatemala",
+          "source": "Facebook",
+          "followers": 243342,
+          "sentiment": "neutral",
+          "date": "2026-12-17",
+          "url": "https://www.facebook.com/reel/1466235102164050"
+        },
+        {
+          "name": "Ricardo Quiñonez",
+          "source": "Facebook",
+          "followers": 137531,
+          "sentiment": "positive",
+          "date": "2026-11-26",
+          "url": "https://www.facebook.com/702549404571860/posts/1713596563467134"
+        },
+        {
+          "name": "AMO MI PAIS",
+          "source": "YouTube/Videos",
+          "followers": 103000,
+          "sentiment": "neutral",
+          "date": "2026-12-18",
+          "url": "http://www.youtube.com/watch?v=n3RTfO2FVm4&t=395s&cc_load_policy=1"
+        },
+        {
+          "name": "Tráfico Sur GT",
+          "source": "Facebook",
+          "followers": 89490,
+          "sentiment": "positive",
+          "date": "2026-12-19",
+          "url": "https://www.facebook.com/reel/1900415004645742"
+        },
+        {
+          "name": "Expediente Frontera",
+          "source": "YouTube/Videos",
+          "followers": 15000,
+          "sentiment": "neutral",
+          "date": "2026-12-14",
+          "url": "http://www.youtube.com/watch?v=G7XCSUdj-AE"
+        },
+        {
+          "name": "AlasdeTecolota1",
+          "source": "X (Twitter)",
+          "followers": 11168,
+          "sentiment": "positive",
+          "date": "2026-12-05",
+          "url": "http://x.com/AlasdeTecolota1/status/2129293046034366591"
+        },
+        {
+          "name": "Patigabs",
+          "source": "X (Twitter)",
+          "followers": 4187,
+          "sentiment": "positive",
+          "date": "2026-12-02",
+          "url": "http://x.com/Patigabs/status/2128295172253364444"
+        },
+        {
+          "name": "cafecitociudadano2",
+          "source": "TikTok",
+          "followers": 3572,
+          "sentiment": "positive",
+          "date": "2026-12-11",
+          "url": "https://www.tiktok.com/@cafecitociudadano2/video/7718146908291616018"
+        },
+        {
+          "name": "iguanabitchie",
+          "source": "X (Twitter)",
+          "followers": 2945,
+          "sentiment": "negative",
+          "date": "2026-12-06",
+          "url": "http://x.com/iguanabitchie/status/2129757953506812071"
+        },
+        {
+          "name": "VjavierHndz",
+          "source": "X (Twitter)",
+          "followers": 2669,
+          "sentiment": "negative",
+          "date": "2026-12-04",
+          "url": "http://x.com/VjavierHndz/status/2129060232265363656"
+        },
+        {
+          "name": "g_____abriela",
+          "source": "X (Twitter)",
+          "followers": 277,
+          "sentiment": "negative",
+          "date": "2026-12-07",
+          "url": "http://x.com/g_____abriela/status/2130044943196619010"
+        }
+      ],
+      "corridorFilter": null,
+      "actions": {
+        "amplify": [
+          {
+            "topic": "Conectar el dolor del tráfico diario con soluciones masivas (AM / TM / MR)",
+            "rationale": "Con 6.012 menciones y 67,80 M de alcance, el colapso vehicular es el mejor argumento ciudadano para justificar inversión en transporte masivo.",
+            "channel": "Facebook (31,7%) · Noticias (21,9%) · Reels"
+          },
+          {
+            "topic": "Avisos preventivos de desvíos y horas pico con mapas simples",
+            "rationale": "Las cuentas viales de servicio (PMT, Tráfico Sur GT) sostienen el bloque de confianza (13,4%) y expectativa (19,5%).",
+            "channel": "Facebook · X · Instagram Stories"
+          }
+        ],
+        "counter": [
+          {
+            "topic": "Separar el ruido vial general de los KPIs reputacionales de cada proyecto",
+            "rationale": "Accidentes virales (como ruta al Pacífico con >10 M de alcance) inflan el volumen y la negatividad general si no se filtran aparte.",
+            "channel": "Reportes ejecutivos · Filtros AM / TM / MR"
+          },
+          {
+            "topic": "Frustración acumulada por obras y recapeos sin señalización previa",
+            "rationale": "Enojo (20,7%) y rechazo (6,1%) suben en picos de obra cuando los conductores descubren cierres ya atrapados en el tráfico.",
+            "channel": "Vocería vial · Páginas comunitarias"
+          }
+        ],
+        "ignore": [
+          {
+            "topic": "Incidentes aislados de tránsito sin vínculo con transporte público",
+            "rationale": "Altercados entre vehículos particulares o cobertura extranjera de tráfico no requieren respuesta institucional del proyecto.",
+            "channel": "Solo contexto de monitoreo"
+          }
+        ]
+      }
     }
   }
 }
