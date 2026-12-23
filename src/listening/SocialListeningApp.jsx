@@ -66,7 +66,7 @@ import {
   getEmotionFace,
   SocialChannelIcon,
   SYSTEM_META,
-  SystemFilterPills,
+  SystemFilterCards,
 } from './socialBrandMeta';
 
 const SYSTEM_REGEX = {
@@ -608,6 +608,18 @@ export default function SocialListeningApp({ onSwitchModule }) {
         </div>
       </div>
 
+      {/* Siero-style Visual System Filter Bar (visible on ALL analytical tabs; hidden on Palabras Clave) */}
+      {section !== 'queries' && (
+        <SystemFilterCards
+          value={activeSystem}
+          onChange={setActiveSystem}
+          systemsByCode={data.systemsByCode || {}}
+          totalUniverse={w30.summary.totalMentions}
+          totalReachDisplay={formatReach(w30.summary.totalReach)}
+          activeSectionLabel={LISTENING_SECTIONS.find((s) => s.id === section)?.label || ''}
+        />
+      )}
+
       {/* Main Container */}
       <main className="mx-auto max-w-[1440px] space-y-5 px-4 pt-5 sm:px-6">
         {/* Always-Visible Daily Intelligence Pulse Banner right on entry */}
@@ -621,68 +633,6 @@ export default function SocialListeningApp({ onSwitchModule }) {
             setActiveSystem((prev) => (prev === code ? 'ALL' : code));
           }}
         />
-
-        {/* ==================== GLOBAL STICKY PROJECT FILTER BAR (VISIBLE ON ALL 7 TABS) ==================== */}
-        <div
-          className="sticky top-2 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white/95 px-4 py-3 shadow-sm backdrop-blur-md transition-colors"
-          style={{
-            borderColor: activeSystem === 'ALL' ? 'rgba(104, 44, 124, 0.22)' : activeSysMeta.color,
-          }}
-        >
-          <div className="flex items-center gap-2.5">
-            <div
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white shadow-xs"
-              style={{ backgroundColor: activeSystem === 'ALL' ? '#682C7C' : activeSysMeta.color }}
-            >
-              <Filter className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[#292035]">
-                  Filtrar pestaña por Proyecto
-                </span>
-                {activeSysProfile && sysTotals && (
-                  <span
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold text-white"
-                    style={{ backgroundColor: activeSysMeta.color }}
-                  >
-                    {activeSysMeta.short} · {formatInt(sysTotals.total)} menc. · {formatReach(sysTotals.reach)} alc.
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-[#635C72]">
-                {activeSysProfile && sysTotals ? (
-                  <>
-                    Mostrando toda esta pestaña filtrada para{' '}
-                    <strong style={{ color: activeSysMeta.color }}>{activeSysProfile.name}</strong>{' '}
-                    (+{sysTotals.posPct}% a favor · −{sysTotals.negPct}% en contra · {sysTotals.ecoSharePct}% del ecosistema).
-                  </>
-                ) : (
-                  <>
-                    Aplica a todas las pestañas:{' '}
-                    <strong style={{ color: SYSTEM_META.AM.color }}>AM AeroMetro</strong> ·{' '}
-                    <strong style={{ color: SYSTEM_META.TM.color }}>TM Transmetro</strong> ·{' '}
-                    <strong style={{ color: SYSTEM_META.MR.color }}>MR MetroRiel</strong>
-                  </>
-                )}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <SystemFilterPills value={activeSystem} onChange={setActiveSystem} />
-            {activeSystem !== 'ALL' && (
-              <button
-                type="button"
-                onClick={() => setActiveSystem('ALL')}
-                className="inline-flex items-center gap-1 rounded-full border border-[#E5E0EB] bg-[#F7F6FA] px-2.5 py-1 text-[11px] font-bold text-[#635C72] transition hover:bg-white hover:text-[#292035]"
-              >
-                <RotateCcw className="h-3 w-3" />
-                Ver todos
-              </button>
-            )}
-          </div>
-        </div>
 
         {/* ==================== 0: INFORME ESTRATÉGICO (6 PILARES) ==================== */}
         {section === 'intelligence' && (
@@ -1845,13 +1795,11 @@ export default function SocialListeningApp({ onSwitchModule }) {
                 <InteractiveHashtagPulseChart
                   hashtags={w30.hashtags}
                   windowLabel={data.meta.windows?.w30?.label || '30 días'}
-                  activeSystem={activeSystem}
                 />
                 <InteractiveClusterConstellation
                   hashtags={w30.hashtags}
                   totalUniverse={w30.summary.totalMentions}
                   prevCutLabel={prevCutShort}
-                  activeSystem={activeSystem}
                 />
               </>
             )}
@@ -1861,12 +1809,12 @@ export default function SocialListeningApp({ onSwitchModule }) {
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-5">
                 <SectionHeader
                   icon={Hash}
-                  title={`Hashtags y términos · ${activeSysMeta.short} (30 días)`}
+                  title="Hashtags y términos detectados (30 días)"
                   subtitle="Principales ejes por volumen y balance positivo/negativo en el periodo."
-                  badge={activeSysProfile ? activeSysMeta.short : 'Indicadores temáticos'}
+                  badge="Indicadores temáticos"
                 />
                 <div className="space-y-2 text-xs">
-                  {filteredHashtags.map((h) => (
+                  {w30.hashtags.map((h) => (
                     <div
                       key={h.tag}
                       className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 px-3 py-2"
@@ -1903,7 +1851,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
                   icon={Filter}
                   title={`Configuración de las ${data.searchQueriesConfig.configuredCount} búsquedas Booleanas (+ / -)`}
                   subtitle={data.meta.planDocumented}
-                  badge={activeSysProfile ? `Filtro: ${activeSysMeta.code}` : 'Reglas Booleanas'}
+                  badge="Reglas Booleanas"
                 />
 
                 <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
@@ -1912,13 +1860,13 @@ export default function SocialListeningApp({ onSwitchModule }) {
                 </div>
 
                 {/* Live Measured Clusters */}
-                {filteredLiveClusters.length > 0 && (
+                {w30.liveKeywordClusters && (
                   <div className="mb-5">
                     <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[#008991]">
                       Agrupaciones de palabras medidas directamente sobre la base (30d)
                     </h3>
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      {filteredLiveClusters.map((kc) => (
+                      {w30.liveKeywordClusters.map((kc) => (
                         <div key={kc.group} className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-3 text-xs">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-[#292035]">{kc.group}</span>
@@ -1936,10 +1884,10 @@ export default function SocialListeningApp({ onSwitchModule }) {
 
                 {/* Thematic Groups documented */}
                 <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[#635C72]">
-                  Agrupaciones temáticas documentadas ({activeSysMeta.short})
+                  Agrupaciones temáticas documentadas para {data.meta.subject}
                 </h3>
                 <div className="mb-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {(filteredThematicGroups.length > 0 ? filteredThematicGroups : data.searchQueriesConfig.thematicGroups).map((g) => (
+                  {data.searchQueriesConfig.thematicGroups.map((g) => (
                     <div key={g.id} className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA] p-3 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-[#292035]">{g.name}</span>

@@ -1,44 +1,98 @@
 import React from 'react';
-import { Globe, Newspaper } from 'lucide-react';
+import { Globe, Layers, Newspaper, RotateCcw } from 'lucide-react';
+import aerometroAvatar from '../assets/aerometro-avatar.jpg';
+import transmetroAvatar from '../assets/transmetro-avatar.jpg';
+import metrorielAvatar from '../assets/metroriel-avatar.jpg';
 
-/** Canonical system codes & colors used uniformly across ALL 6 pillars. */
+/** Canonical system codes, colors & visual avatars used uniformly across all tabs. */
 export const SYSTEM_META = {
   ALL: {
     code: 'Todos',
     name: 'Todos los sistemas',
     short: 'Todos',
-    color: '#292035',
-    bgSoft: 'bg-slate-100 text-[#292035]',
+    typeLabel: '3 proyectos',
+    color: '#682C7C',
+    avatar: null,
+    bgSoft: 'bg-purple-50 text-[#682C7C]',
   },
   AM: {
     code: 'AM',
     name: 'AeroMetro',
     short: 'AM · AeroMetro',
+    typeLabel: 'Teleférico',
     color: '#008991',
+    avatar: aerometroAvatar,
     bgSoft: 'bg-teal-50 text-[#008991]',
   },
   TM: {
     code: 'TM',
     name: 'Transmetro / TuBus',
     short: 'TM · Transmetro',
+    typeLabel: 'Bus urbano',
     color: '#682C7C',
+    avatar: transmetroAvatar,
     bgSoft: 'bg-purple-50 text-[#682C7C]',
   },
   MR: {
     code: 'MR',
     name: 'MetroRiel / FEGUA',
     short: 'MR · MetroRiel',
+    typeLabel: 'Tren ligero',
     color: '#D97706',
+    avatar: metrorielAvatar,
     bgSoft: 'bg-amber-50 text-amber-800',
   },
 };
 
 export const SYSTEM_FILTER_OPTIONS = [
-  { id: 'ALL', code: 'Todos', name: 'Todos', color: '#292035' },
-  { id: 'AM', code: 'AM', name: 'AeroMetro', color: '#008991' },
-  { id: 'TM', code: 'TM', name: 'Transmetro', color: '#682C7C' },
-  { id: 'MR', code: 'MR', name: 'MetroRiel', color: '#D97706' },
+  { id: 'ALL', code: 'Todos', name: 'Todos los sistemas', shortName: 'Todos', color: '#682C7C', avatar: null, typeLabel: '3 proyectos' },
+  { id: 'AM', code: 'AM', name: 'AeroMetro', shortName: 'AeroMetro', color: '#008991', avatar: aerometroAvatar, typeLabel: 'Teleférico' },
+  { id: 'TM', code: 'TM', name: 'Transmetro / TuBus', shortName: 'Transmetro', color: '#682C7C', avatar: transmetroAvatar, typeLabel: 'Bus urbano' },
+  { id: 'MR', code: 'MR', name: 'MetroRiel / FEGUA', shortName: 'MetroRiel', color: '#D97706', avatar: metrorielAvatar, typeLabel: 'Tren ligero' },
 ];
+
+/** Circular visual photo avatar for AM / TM / MR (or Layers icon for ALL). */
+export function SystemAvatar({ code = 'ALL', size = 'md', active = false }) {
+  const meta = SYSTEM_META[code] || SYSTEM_META.ALL;
+  const sizeClass =
+    size === 'xs'
+      ? 'h-5 w-5'
+      : size === 'sm'
+      ? 'h-7 w-7'
+      : size === 'lg'
+      ? 'h-11 w-11'
+      : 'h-9 w-9';
+
+  if (!meta.avatar) {
+    return (
+      <span
+        className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-full ring-2 transition ${
+          active
+            ? 'bg-white/20 text-white ring-white/50'
+            : 'bg-[#682C7C]/10 text-[#682C7C] ring-[#682C7C]/25'
+        }`}
+      >
+        <Layers className={size === 'xs' ? 'h-3 w-3' : 'h-4 w-4'} />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`relative flex ${sizeClass} shrink-0 overflow-hidden rounded-full ring-2 shadow-xs transition`}
+      style={{
+        '--tw-ring-color': active ? 'rgba(255,255,255,0.85)' : meta.color,
+      }}
+    >
+      <img
+        src={meta.avatar}
+        alt={meta.name}
+        className="h-full w-full object-cover"
+        loading="lazy"
+      />
+    </span>
+  );
+}
 
 /** Distinct brand colors per social network / channel (following visualization clarity principles). */
 export const CHANNEL_BRAND_COLORS = {
@@ -122,7 +176,7 @@ export function SocialChannelIcon({ platform = '', className = 'h-3.5 w-3.5' }) 
   return <Globe className={`${className} text-amber-600`} />;
 }
 
-/** Reusable compact AM / TM / MR filter pills bar */
+/** Reusable compact AM / TM / MR filter pills bar with crisp circular avatars */
 export function SystemFilterPills({ value = 'ALL', onChange, compact = false }) {
   return (
     <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
@@ -138,16 +192,137 @@ export function SystemFilterPills({ value = 'ALL', onChange, compact = false }) 
             } ${active ? 'text-white shadow-xs' : 'text-[#635C72] hover:bg-white hover:text-[#292035]'}`}
             style={active ? { backgroundColor: opt.color } : undefined}
           >
-            {opt.id !== 'ALL' && (
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: active ? '#FFFFFF' : opt.color }}
+            {opt.avatar ? (
+              <img
+                src={opt.avatar}
+                alt={opt.shortName}
+                className="h-4 w-4 rounded-full object-cover ring-1 ring-white/70"
               />
+            ) : (
+              <Layers className="h-3.5 w-3.5" />
             )}
-            <span>{opt.id === 'ALL' ? 'Todos' : `${opt.code} · ${opt.name}`}</span>
+            <span>{opt.id === 'ALL' ? 'Todos' : `${opt.code} · ${opt.shortName}`}</span>
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * Siero-style visual card filter strip with circular photo avatars for AeroMetro, Transmetro & MetroRiel.
+ */
+export function SystemFilterCards({
+  value = 'ALL',
+  onChange,
+  systemsByCode = {},
+  totalUniverse = 0,
+  totalReachDisplay = '',
+  activeSectionLabel = '',
+}) {
+  const fmtCount = (n) => new Intl.NumberFormat('es-GT').format(Math.round(n || 0));
+
+  const cards = SYSTEM_FILTER_OPTIONS.map((opt) => {
+    if (opt.id === 'ALL') {
+      return {
+        ...opt,
+        countText: `${fmtCount(totalUniverse)} menc.`,
+        subBadge: totalReachDisplay ? `${totalReachDisplay} alc.` : opt.typeLabel,
+      };
+    }
+    const prof = systemsByCode[opt.id];
+    const mentions = prof?.mentions ?? 0;
+    const posPct = mentions > 0 ? Math.round(((prof?.positive || 0) / mentions) * 100) : 0;
+    const negPct = mentions > 0 ? Math.round(((prof?.negative || 0) / mentions) * 100) : 0;
+    return {
+      ...opt,
+      countText: `${fmtCount(mentions)} menc.`,
+      subBadge: `${opt.code} · ${opt.typeLabel}`,
+      toneHint: `+${posPct}% / −${negPct}%`,
+    };
+  });
+
+  const isFiltered = value !== 'ALL';
+
+  return (
+    <div className="sticky top-0 z-30 border-b border-[#E5E0EB] bg-white/95 shadow-xs backdrop-blur-md">
+      <div className="mx-auto max-w-[1440px] px-4 py-2.5 sm:px-6">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-extrabold uppercase tracking-wider text-[#682C7C]">
+              Filtrar por sistema de movilidad
+            </span>
+            {activeSectionLabel && (
+              <span className="rounded-full bg-[#F7F6FA] px-2.5 py-0.5 font-semibold text-[#635C72] ring-1 ring-[#E5E0EB]">
+                Aplica a toda la pestaña: <strong className="text-[#292035]">{activeSectionLabel}</strong>
+              </span>
+            )}
+          </div>
+          {isFiltered && (
+            <button
+              type="button"
+              onClick={() => onChange && onChange('ALL')}
+              className="inline-flex items-center gap-1 rounded-full bg-[#F7F6FA] px-2.5 py-0.5 font-bold text-[#682C7C] ring-1 ring-[#682C7C]/25 transition hover:bg-[#682C7C] hover:text-white"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Ver los 3 sistemas
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {cards.map((card) => {
+            const active = value === card.id;
+            const dimmed = isFiltered && !active && card.id !== 'ALL';
+            return (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() => onChange && onChange(active && card.id !== 'ALL' ? 'ALL' : card.id)}
+                className={`group flex items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all ${
+                  active
+                    ? 'text-white shadow-md'
+                    : dimmed
+                    ? 'bg-[#F7F6FA]/80 text-[#635C72] opacity-65 ring-1 ring-[#E5E0EB] hover:bg-white hover:opacity-100'
+                    : 'bg-white text-[#292035] ring-1 ring-[#E5E0EB] hover:-translate-y-0.5 hover:shadow-sm'
+                }`}
+                style={
+                  active
+                    ? {
+                        background:
+                          card.id === 'ALL'
+                            ? 'linear-gradient(135deg, #682C7C 0%, #43195a 100%)'
+                            : card.color,
+                      }
+                    : undefined
+                }
+              >
+                <SystemAvatar code={card.id} size="md" active={active} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-xs font-extrabold leading-tight sm:text-sm">
+                    {card.name}
+                  </span>
+                  <span
+                    className={`mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold tabular-nums ${
+                      active ? 'text-white/90' : 'text-[#635C72]'
+                    }`}
+                  >
+                    <span>{card.countText}</span>
+                    <span
+                      className={`inline-flex rounded-md px-1.5 py-0.25 text-[9.5px] font-extrabold uppercase tracking-wide ${
+                        active ? 'bg-white/20 text-white' : 'bg-[#F7F6FA] text-[#292035]'
+                      }`}
+                      style={!active && card.id !== 'ALL' ? { color: card.color } : undefined}
+                    >
+                      {card.subBadge}
+                    </span>
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

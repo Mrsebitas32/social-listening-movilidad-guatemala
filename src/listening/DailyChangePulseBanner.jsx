@@ -10,7 +10,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { formatInt, formatReach } from './listeningUtils';
-import { getEmotionFace, SYSTEM_META } from './socialBrandMeta';
+import { getEmotionFace, SYSTEM_META, SystemAvatar } from './socialBrandMeta';
 
 const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -382,6 +382,7 @@ export default function DailyChangePulseBanner({
                   style={isSelected ? { '--tw-ring-color': s.color } : undefined}
                 >
                   <span className="flex items-center gap-1.5 font-extrabold text-[#292035]">
+                    <SystemAvatar code={s.code} size="xs" active={isSelected} />
                     <span
                       className="inline-flex h-5 w-7 items-center justify-center rounded-md text-[10px] font-black text-white"
                       style={{ backgroundColor: s.color }}
