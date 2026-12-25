@@ -1,5 +1,17 @@
-import React from 'react';
-import { Globe, Info, Layers, Newspaper, RotateCcw } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Calendar,
+  CalendarRange,
+  ChevronDown,
+  ChevronUp,
+  Globe,
+  Info,
+  Layers,
+  Newspaper,
+  RotateCcw,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { LISTENING_PERIOD_PRESETS } from './listeningUtils';
 import aerometroAvatar from '../assets/aerometro-avatar.jpg';
 import transmetroAvatar from '../assets/transmetro-avatar.jpg';
 import metrorielAvatar from '../assets/metroriel-avatar.jpg';
@@ -221,7 +233,9 @@ export function SystemFilterPills({ value = 'ALL', onChange, compact = false }) 
 }
 
 /**
- * Siero-style visual card filter strip with circular photo avatars for AeroMetro, Transmetro & MetroRiel.
+ * Siero-style unified FilterBar:
+ * Row 1: 7d | 30d | 90d | 180d | 1 año | Fechas (custom range) + Range badge + Ocultar sistemas + Restablecer
+ * Row 2: Visual photo-avatar cards for Todo el ecosistema | AM | TM | MR | TG with live counts for the selected period!
  */
 export function SystemFilterCards({
   value = 'ALL',
@@ -230,18 +244,34 @@ export function SystemFilterCards({
   totalUniverse = 0,
   totalReachDisplay = '',
   activeSectionLabel = '',
+  // Siero-style time filter props
+  periodDays = 30,
+  setPeriodDays,
+  customStart = '',
+  setCustomStart,
+  customEnd = '',
+  setCustomEnd,
+  windowSlice = null,
+  onResetAll,
+  hideSystemCards = false,
 }) {
+  const [showCustomDates, setShowCustomDates] = useState(false);
+  const [systemsOpen, setSystemsOpen] = useState(true);
+
   const fmtCount = (n) => new Intl.NumberFormat('es-GT').format(Math.round(n || 0));
+
+  const liveUniverse = windowSlice?.universe?.mentions ?? totalUniverse;
+  const liveSystems = windowSlice?.systems || systemsByCode;
 
   const cards = SYSTEM_FILTER_OPTIONS.map((opt) => {
     if (opt.id === 'ALL') {
       return {
         ...opt,
-        countText: `${fmtCount(totalUniverse)} menc.`,
+        countText: `${fmtCount(liveUniverse)} menc.`,
         subBadge: totalReachDisplay ? `${totalReachDisplay} alc.` : opt.typeLabel,
       };
     }
-    const prof = systemsByCode[opt.id];
+    const prof = liveSystems[opt.id] || systemsByCode[opt.id];
     const mentions = prof?.mentions ?? 0;
     const posPct = mentions > 0 ? Math.round(((prof?.positive || 0) / mentions) * 100) : 0;
     const negPct = mentions > 0 ? Math.round(((prof?.negative || 0) / mentions) * 100) : 0;
@@ -254,116 +284,291 @@ export function SystemFilterCards({
   });
 
   const isFiltered = value !== 'ALL';
+  const hasAnyFilter = isFiltered || periodDays !== 30;
   const systemsSum =
-    (systemsByCode.AM?.mentions || 0) +
-    (systemsByCode.TM?.mentions || 0) +
-    (systemsByCode.MR?.mentions || 0);
-  const tgMentions = systemsByCode.TG?.mentions || 0;
-  const remainingMentions = Math.max(0, (totalUniverse || 0) - systemsSum - tgMentions);
+    (liveSystems.AM?.mentions || 0) +
+    (liveSystems.TM?.mentions || 0) +
+    (liveSystems.MR?.mentions || 0);
+  const tgMentions = liveSystems.TG?.mentions || 0;
+  const remainingMentions = Math.max(0, (liveUniverse || 0) - systemsSum - tgMentions);
+
+  const minDate = windowSlice?.minDate || '2025-12-25';
+  const maxDate = windowSlice?.maxDate || '2026-12-24';
+  const startDate = windowSlice?.startDate || minDate;
+  const endDate = windowSlice?.endDate || maxDate;
+  const dayCount = windowSlice?.dayCount || 30;
 
   return (
     <div className="sticky top-0 z-30 border-b border-[#E5E0EB] bg-white/95 shadow-xs backdrop-blur-md">
-      <div className="mx-auto max-w-[1440px] px-4 py-2.5 sm:px-6">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-2.5 sm:px-6">
+        {/* ROW 1: Siero-identical Period Selector + Range Badge + Ocultar sistemas + Restablecer */}
+        {setPeriodDays && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Period Presets Pill (7d | 30d | 90d | 180d | 1 año | Fechas) */}
+              <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white p-1 shadow-xs ring-1 ring-[#E5E0EB]">
+                <Calendar className="ml-1.5 mr-0.5 h-4 w-4 text-[#635C72]" />
+                {LISTENING_PERIOD_PRESETS.map((p) => {
+                  const active = periodDays === p.days;
+                  return (
+                    <button
+                      key={p.days}
+                      type="button"
+                      onClick={() => {
+                        setPeriodDays(p.days);
+                        setShowCustomDates(false);
+                      }}
+                      className={`rounded-xl px-2.5 py-1.5 font-display text-xs font-bold transition sm:px-3 sm:text-[13px] ${
+                        active
+                          ? 'bg-[#682C7C] text-white shadow-xs'
+                          : 'text-[#635C72] hover:bg-[#F7F6FA] hover:text-[#292035]'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!customStart && setCustomStart) setCustomStart(startDate);
+                    if (!customEnd && setCustomEnd) setCustomEnd(endDate);
+                    setShowCustomDates((v) => !v);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-display text-xs font-bold transition sm:px-3 sm:text-[13px] ${
+                    periodDays === 'custom' || showCustomDates
+                      ? 'bg-[#008991] text-white shadow-xs'
+                      : 'text-[#635C72] hover:bg-[#F7F6FA] hover:text-[#292035]'
+                  }`}
+                >
+                  <CalendarRange className="h-3.5 w-3.5" />
+                  <span>Fechas</span>
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform ${showCustomDates ? 'rotate-180' : ''}`}
+                  />
+                </button>
+              </div>
+
+              {/* Active Range & Day Count Pill (clickable to open Fechas) */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (!customStart && setCustomStart) setCustomStart(startDate);
+                  if (!customEnd && setCustomEnd) setCustomEnd(endDate);
+                  setShowCustomDates((v) => !v);
+                }}
+                title={
+                  windowSlice?.hasComparableHistory
+                    ? `Comparado contra ${windowSlice.prevRangeLabel}`
+                    : 'Histórico completo disponible (365 días reales)'
+                }
+                className="inline-flex items-center gap-2 rounded-2xl bg-white px-3 py-1.5 text-xs font-semibold text-[#292035] shadow-xs ring-1 ring-[#E5E0EB] transition hover:ring-[#008991]/50"
+              >
+                <CalendarRange className="h-3.5 w-3.5 text-[#008991]" />
+                <span className="tabular-nums font-bold">
+                  {windowSlice?.rangeLabel || '25 nov – 24 dic'}
+                </span>
+                <span className="rounded-lg bg-[#F7F6FA] px-2 py-0.5 text-[11px] font-bold text-[#635C72] tabular-nums">
+                  {dayCount} días
+                </span>
+              </button>
+            </div>
+
+            {/* Right controls: Ocultar sistemas + Restablecer */}
+            <div className="flex flex-wrap items-center gap-2">
+              {!hideSystemCards && (
+                <button
+                  type="button"
+                  onClick={() => setSystemsOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-3 py-1.5 text-xs font-semibold text-[#292035] shadow-xs ring-1 ring-[#E5E0EB] transition hover:bg-[#F7F6FA]"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-[#682C7C]" />
+                  <span>{systemsOpen ? 'Ocultar sistemas' : 'Mostrar sistemas'}</span>
+                  {systemsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                </button>
+              )}
+
+              {hasAnyFilter && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (onResetAll) {
+                      onResetAll();
+                    } else {
+                      if (onChange) onChange('ALL');
+                      if (setPeriodDays) setPeriodDays(30);
+                    }
+                    setShowCustomDates(false);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#682C7C] transition hover:bg-purple-50"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Restablecer
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Expandable Custom Date Range Panel (identical to Siero) */}
+        {showCustomDates && setPeriodDays && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#008991]/30 bg-[#FAF8FC] p-3 shadow-xs">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <label htmlFor="gt-date-from" className="text-[11px] font-bold uppercase tracking-wider text-[#635C72]">
+                  Desde
+                </label>
+                <input
+                  id="gt-date-from"
+                  type="date"
+                  min={minDate}
+                  max={customEnd || maxDate}
+                  value={customStart || startDate}
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    if (setCustomStart) setCustomStart(e.target.value);
+                    if (!customEnd && setCustomEnd) setCustomEnd(endDate || maxDate);
+                    setPeriodDays('custom');
+                  }}
+                  className="rounded-xl border border-[#E5E0EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#292035] outline-none focus:border-[#008991]"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <label htmlFor="gt-date-to" className="text-[11px] font-bold uppercase tracking-wider text-[#635C72]">
+                  Hasta
+                </label>
+                <input
+                  id="gt-date-to"
+                  type="date"
+                  min={customStart || minDate}
+                  max={maxDate}
+                  value={customEnd || endDate}
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    if (setCustomEnd) setCustomEnd(e.target.value);
+                    if (!customStart && setCustomStart) setCustomStart(startDate || minDate);
+                    setPeriodDays('custom');
+                  }}
+                  className="rounded-xl border border-[#E5E0EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#292035] outline-none focus:border-[#008991]"
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-2 text-[11px] text-[#635C72]">
+              <span>Histórico Brand24 verificado: <strong>25 dic 2025 – 24 dic 2026</strong> (365 días)</span>
+              <button
+                type="button"
+                onClick={() => setShowCustomDates(false)}
+                className="rounded-lg bg-[#008991] px-2.5 py-1 font-bold text-white transition hover:opacity-90"
+              >
+                Listo
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Comparison & Universe Reconciliation Line */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-extrabold uppercase tracking-wider text-[#682C7C]">
-              Filtrar ecosistema de movilidad
+            <span className="font-semibold text-[#635C72]">
+              {windowSlice?.hasComparableHistory ? (
+                <>
+                  Comparado vs. <strong className="text-[#292035]">{windowSlice.prevRangeLabel}</strong>
+                </>
+              ) : (
+                <span>Histórico anual completo · 365 días reales (sin periodo previo comparable)</span>
+              )}
             </span>
             {activeSectionLabel && (
               <span className="rounded-full bg-[#F7F6FA] px-2.5 py-0.5 font-semibold text-[#635C72] ring-1 ring-[#E5E0EB]">
                 Pestaña: <strong className="text-[#292035]">{activeSectionLabel}</strong>
               </span>
             )}
+          </div>
+          {!hideSystemCards && (
             <span
               className="hidden items-center gap-1 rounded-full bg-slate-50 px-2.5 py-0.5 text-[10.5px] font-medium text-[#635C72] ring-1 ring-[#E5E0EB] xl:inline-flex"
               title="Los filtros usan búsquedas Booleanas y una misma mención puede citar más de un tema; las menciones restantes corresponden a debate legislativo (Congreso/leyes) y otras rutas generales."
             >
               <Info className="h-3 w-3 text-[#008991]" />
               <span>
-                3 sistemas ({fmtCount(systemsSum)}) + TránsitoGT ({fmtCount(tgMentions)}) + resto movilidad/Congreso (~{fmtCount(remainingMentions)}) ={' '}
-                <strong className="text-[#292035]">{fmtCount(totalUniverse)}</strong>
+                3 sistemas ({fmtCount(systemsSum)}) + TránsitoGT ({fmtCount(tgMentions)}) + resto movilidad (~{fmtCount(remainingMentions)}) ={' '}
+                <strong className="text-[#292035]">{fmtCount(liveUniverse)}</strong>
               </span>
             </span>
-          </div>
-          {isFiltered && (
-            <button
-              type="button"
-              onClick={() => onChange && onChange('ALL')}
-              className="inline-flex items-center gap-1 rounded-full bg-[#F7F6FA] px-2.5 py-0.5 font-bold text-[#682C7C] ring-1 ring-[#682C7C]/25 transition hover:bg-[#682C7C] hover:text-white"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Ver todo el ecosistema
-            </button>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
-          {cards.map((card) => {
-            const active = value === card.id;
-            const dimmed = isFiltered && !active && card.id !== 'ALL';
-            return (
-              <button
-                key={card.id}
-                type="button"
-                title={
-                  card.id === 'TG'
-                    ? 'TránsitoGT / Vialidad: conversación ciudadana sobre congestión diaria, choques, recapeos, Calle Martí y tráfico general (no menciona directamente AM, TM ni MR).'
-                    : card.name
-                }
-                onClick={() => onChange && onChange(active && card.id !== 'ALL' ? 'ALL' : card.id)}
-                className={`group flex items-center gap-2.5 rounded-2xl px-3 py-2 text-left transition-all ${
-                  active
-                    ? 'text-white shadow-md'
-                    : dimmed
-                    ? 'bg-[#F7F6FA]/80 text-[#635C72] opacity-65 ring-1 ring-[#E5E0EB] hover:bg-white hover:opacity-100'
-                    : 'bg-white text-[#292035] ring-1 ring-[#E5E0EB] hover:-translate-y-0.5 hover:shadow-sm'
-                }`}
-                style={
-                  active
-                    ? {
-                        background:
-                          card.id === 'ALL'
-                            ? 'linear-gradient(135deg, #682C7C 0%, #43195a 100%)'
-                            : card.color,
-                      }
-                    : undefined
-                }
-              >
-                <SystemAvatar code={card.id} size="md" active={active} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-extrabold leading-tight sm:text-[13px]">
-                    {card.name}
-                  </span>
-                  <span
-                    className={`mt-0.5 flex flex-wrap items-center gap-1 text-[10.5px] font-semibold tabular-nums ${
-                      active ? 'text-white/90' : 'text-[#635C72]'
-                    }`}
-                  >
-                    <span>{card.countText}</span>
+        {/* ROW 2: 5 Photo-Avatar Visual System Cards (collapsible like Siero's Brand Cards) */}
+        {!hideSystemCards && systemsOpen && (
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
+            {cards.map((card) => {
+              const active = value === card.id;
+              const dimmed = isFiltered && !active && card.id !== 'ALL';
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  title={
+                    card.id === 'TG'
+                      ? 'TránsitoGT / Vialidad: conversación ciudadana sobre congestión diaria, choques, recapeos, Calle Martí y tráfico general (no menciona directamente AM, TM ni MR).'
+                      : card.name
+                  }
+                  onClick={() => onChange && onChange(active && card.id !== 'ALL' ? 'ALL' : card.id)}
+                  className={`group flex items-center gap-2.5 rounded-2xl px-3 py-2 text-left transition-all ${
+                    active
+                      ? 'text-white shadow-md'
+                      : dimmed
+                      ? 'bg-[#F7F6FA]/80 text-[#635C72] opacity-65 ring-1 ring-[#E5E0EB] hover:bg-white hover:opacity-100'
+                      : 'bg-white text-[#292035] ring-1 ring-[#E5E0EB] hover:-translate-y-0.5 hover:shadow-sm'
+                  }`}
+                  style={
+                    active
+                      ? {
+                          background:
+                            card.id === 'ALL'
+                              ? 'linear-gradient(135deg, #682C7C 0%, #43195a 100%)'
+                              : card.color,
+                        }
+                      : undefined
+                  }
+                >
+                  <SystemAvatar code={card.id} size="md" active={active} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-extrabold leading-tight sm:text-[13px]">
+                      {card.name}
+                    </span>
                     <span
-                      className={`inline-flex rounded-md px-1.5 py-0.25 text-[9px] font-extrabold uppercase tracking-wide ${
-                        active ? 'bg-white/20 text-white' : 'bg-[#F7F6FA] text-[#292035]'
+                      className={`mt-0.5 flex flex-wrap items-center gap-1 text-[10.5px] font-semibold tabular-nums ${
+                        active ? 'text-white/90' : 'text-[#635C72]'
                       }`}
-                      style={!active && card.id !== 'ALL' ? { color: card.color } : undefined}
                     >
-                      {card.subBadge}
+                      <span>{card.countText}</span>
+                      <span
+                        className={`inline-flex rounded-md px-1.5 py-0.25 text-[9px] font-extrabold uppercase tracking-wide ${
+                          active ? 'bg-white/20 text-white' : 'bg-[#F7F6FA] text-[#292035]'
+                        }`}
+                        style={!active && card.id !== 'ALL' ? { color: card.color } : undefined}
+                      >
+                        {card.subBadge}
+                      </span>
                     </span>
                   </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Clear explanation banner when TránsitoGT is selected */}
-        {value === 'TG' && (
-          <div className="mt-2 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50/75 px-3 py-2 text-[11px] text-rose-950">
+        {!hideSystemCards && value === 'TG' && (
+          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50/75 px-3 py-2 text-[11px] text-rose-950">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
             <p className="leading-snug">
-              <strong>¿Qué es TránsitoGT / Vialidad ({fmtCount(tgMentions)} menciones)?</strong> Es la conversación ciudadana cotidiana sobre{' '}
+              <strong>¿Qué es TránsitoGT / Vialidad ({fmtCount(tgMentions)} menciones en {windowSlice?.rangeLabel || 'este corte'})?</strong> Es la conversación ciudadana cotidiana sobre{' '}
               <strong>congestionamiento, accidentes, recapeos, Calle Martí, rutas metropolitanas y reportes de tráfico</strong> que no menciona directamente a AeroMetro, Transmetro ni MetroRiel. Representa el dolor vial diario que explica la demanda de transporte masivo.{' '}
               <span className="text-rose-800/85">
-                (El restante ~{fmtCount(remainingMentions)} del universo de {fmtCount(totalUniverse)} corresponde a debates legislativos y otras menciones generales de movilidad).
+                (El restante ~{fmtCount(remainingMentions)} del universo de {fmtCount(liveUniverse)} corresponde a debates legislativos y otras menciones generales de movilidad).
               </span>
             </p>
           </div>

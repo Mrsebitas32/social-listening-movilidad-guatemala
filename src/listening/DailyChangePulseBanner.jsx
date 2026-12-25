@@ -61,13 +61,18 @@ export default function DailyChangePulseBanner({
   onJumpSection,
   onSelectSystem,
   activeSystem = 'ALL',
+  windowSlice = null,
 }) {
   const history = data?.snapshotsHistory || [];
   const w30 = data?.window30d;
   const sysProfile = activeSystem !== 'ALL' ? data?.systemsByCode?.[activeSystem] || null : null;
   const sysMeta = SYSTEM_META[activeSystem] || SYSTEM_META.ALL;
   const dailySeries =
-    sysProfile?.dailySeries?.length > 0 ? sysProfile.dailySeries : w30?.dailySeries || [];
+    windowSlice?.active?.dailySeries?.length > 0
+      ? windowSlice.active.dailySeries
+      : sysProfile?.dailySeries?.length > 0
+      ? sysProfile.dailySeries
+      : w30?.dailySeries || [];
   const p3Full = data?.strategicReport?.pillar3_narrativeTrajectories || [];
 
   const analysis = useMemo(() => {
@@ -97,7 +102,7 @@ export default function DailyChangePulseBanner({
         ? { label: 'Día tranquilo', tone: 'slate' }
         : { label: 'Ritmo habitual', tone: 'teal' };
 
-    // 2. AM / TM / MR participation comparison (plain language!)
+    // 2. AM / TM / MR participation comparison (uses dynamic windowSlice whenever available!)
     const currGt = latestCut?.gtSystems || [];
     const prevGt = prevCut?.gtSystems || [];
     const findSys = (list, rx) => list.find((s) => rx.test(s.system)) || null;
@@ -109,38 +114,49 @@ export default function DailyChangePulseBanner({
     const mrCurr = findSys(currGt, /metroriel/i);
     const mrPrev = findSys(prevGt, /metroriel/i);
 
-    const systemsCompare = [
-      {
-        code: 'AM',
-        name: 'AeroMetro',
-        color: SYSTEM_META.AM.color,
-        pct: amCurr?.sovPct ?? 0,
-        prevPct: amPrev?.sovPct ?? null,
-        mentions: amCurr?.mentions ?? 0,
-        posPct: amCurr?.posPct ?? 0,
-        negPct: amCurr?.negPct ?? 0,
-      },
-      {
-        code: 'TM',
-        name: 'Transmetro',
-        color: SYSTEM_META.TM.color,
-        pct: tmCurr?.sovPct ?? 0,
-        prevPct: tmPrev?.sovPct ?? null,
-        mentions: tmCurr?.mentions ?? 0,
-        posPct: tmCurr?.posPct ?? 0,
-        negPct: tmCurr?.negPct ?? 0,
-      },
-      {
-        code: 'MR',
-        name: 'MetroRiel',
-        color: SYSTEM_META.MR.color,
-        pct: mrCurr?.sovPct ?? 0,
-        prevPct: mrPrev?.sovPct ?? null,
-        mentions: mrCurr?.mentions ?? 0,
-        posPct: mrCurr?.posPct ?? 0,
-        negPct: mrCurr?.negPct ?? 0,
-      },
-    ];
+    const systemsCompare = windowSlice?.sovSystems?.length
+      ? windowSlice.sovSystems.map((s) => ({
+          code: s.code,
+          name: s.code === 'AM' ? 'AeroMetro' : s.code === 'TM' ? 'Transmetro' : 'MetroRiel',
+          color: SYSTEM_META[s.code]?.color || s.color,
+          pct: s.sovPct,
+          prevPct: s.prevSovPct,
+          mentions: s.mentions,
+          posPct: s.posPct,
+          negPct: s.negPct,
+        }))
+      : [
+          {
+            code: 'AM',
+            name: 'AeroMetro',
+            color: SYSTEM_META.AM.color,
+            pct: amCurr?.sovPct ?? 0,
+            prevPct: amPrev?.sovPct ?? null,
+            mentions: amCurr?.mentions ?? 0,
+            posPct: amCurr?.posPct ?? 0,
+            negPct: amCurr?.negPct ?? 0,
+          },
+          {
+            code: 'TM',
+            name: 'Transmetro',
+            color: SYSTEM_META.TM.color,
+            pct: tmCurr?.sovPct ?? 0,
+            prevPct: tmPrev?.sovPct ?? null,
+            mentions: tmCurr?.mentions ?? 0,
+            posPct: tmCurr?.posPct ?? 0,
+            negPct: tmCurr?.negPct ?? 0,
+          },
+          {
+            code: 'MR',
+            name: 'MetroRiel',
+            color: SYSTEM_META.MR.color,
+            pct: mrCurr?.sovPct ?? 0,
+            prevPct: mrPrev?.sovPct ?? null,
+            mentions: mrCurr?.mentions ?? 0,
+            posPct: mrCurr?.posPct ?? 0,
+            negPct: mrCurr?.negPct ?? 0,
+          },
+        ];
 
     // 3. Dominant emotion & biggest emotional change (with face!)
     const activeEmotionsObj = sysProfile?.emotions || w30.emotions;
@@ -208,24 +224,47 @@ export default function DailyChangePulseBanner({
       }
     }
 
-    // Executive plain-Spanish brief (value-first, zero acronyms)
-    const parts = [];
-    if (amCurr && amPrev && mrCurr && mrPrev) {
-      parts.push(
-        `AeroMetro (AM) amplió su liderazgo al ${amCurr.sovPct}% de la conversación en Guatemala (antes ${amPrev.sovPct}%), mientras MetroRiel (MR) bajó de ${mrPrev.sovPct}% a ${mrCurr.sovPct}% con mayor peso de críticas (${mrCurr.negPct}% en contra frente a ${mrCurr.posPct}% a favor)`
-      );
+    // Executive plain-Spanish brief (adapts dynamically to 7d / 30d / 90d / 180d / 1 año / custom!)
+    let headlineText = '';
+    if (windowSlice) {
+      const act = windowSlice.active;
+      const leaderSys = [...systemsCompare].sort((a, b) => b.mentions - a.mentions)[0];
+      const deltaTxt =
+        act.mentionsDeltaPct !== null
+          ? ` (${act.mentionsDeltaPct > 0 ? `+${act.mentionsDeltaPct}%` : `${act.mentionsDeltaPct}%`} frente a ${windowSlice.prevRangeLabel})`
+          : '';
+      const peakTxt = act.peakDay
+        ? `Su pico más alto fue el ${act.peakDay.shortDate} con ${formatInt(act.peakDay.mentions)} menciones.`
+        : '';
+      if (activeSystem !== 'ALL') {
+        headlineText = `${sysMeta.short} sumó ${formatInt(act.mentions)} menciones y ${formatReach(act.reach)} de alcance en ${windowSlice.rangeLabel}${deltaTxt}, con ${act.posPct}% a favor y ${act.negPct}% en contra. ${peakTxt}`;
+      } else if (windowSlice.dayCount >= 300) {
+        const tmObj = systemsCompare.find((s) => s.code === 'TM');
+        const amObj = systemsCompare.find((s) => s.code === 'AM');
+        const mrPeak = windowSlice.systems?.MR?.peakDay;
+        headlineText = `En el año completo (${windowSlice.rangeLabel}) se registraron ${formatInt(act.mentions)} menciones y ${formatReach(act.reach)} de alcance. Entre los 3 sistemas, Transmetro lideró con ${tmObj?.pct}% y tono positivo (+${tmObj?.posPct}% vs −${tmObj?.negPct}%), AeroMetro concentró fuerte fricción (−${amObj?.negPct}% en contra) y MetroRiel tuvo su mayor ola el ${mrPeak?.shortDate || '29 oct'} (${formatInt(mrPeak?.mentions || 0)} menc. en un día).`;
+      } else {
+        headlineText = `En ${windowSlice.rangeLabel} (${windowSlice.dayCount} días) el ecosistema acumuló ${formatInt(act.mentions)} menciones${deltaTxt}. Entre los 3 sistemas lideró ${leaderSys?.name} (${leaderSys?.pct}% · ${formatInt(leaderSys?.mentions)} menc.). ${peakTxt}`;
+      }
+    } else {
+      const parts = [];
+      if (amCurr && amPrev && mrCurr && mrPrev) {
+        parts.push(
+          `AeroMetro (AM) amplió su liderazgo al ${amCurr.sovPct}% de la conversación en Guatemala (antes ${amPrev.sovPct}%), mientras MetroRiel (MR) bajó de ${mrPrev.sovPct}% a ${mrCurr.sovPct}% con mayor peso de críticas (${mrCurr.negPct}% en contra frente a ${mrCurr.posPct}% a favor)`
+        );
+      }
+      if (topTopicMover) {
+        parts.push(
+          topTopicMover.flippedUp
+            ? `el tema "${topTopicMover.readableName}" dejó de caer y volvió a crecer (+${topTopicMover.deltaPct}% en la última quincena)`
+            : `el tema con mayor cambio fue "${topTopicMover.readableName}"`
+        );
+      }
+      headlineText =
+        parts.length > 0
+          ? `Qué pasó desde el corte del ${fmtCutShort(prevCut?.cutDate)}: ${parts.join('; ')}.`
+          : `Último día cerrado (${lastDay?.shortDate}): ${formatInt(lastDay?.mentions || 0)} menciones totales en movilidad.`;
     }
-    if (topTopicMover) {
-      parts.push(
-        topTopicMover.flippedUp
-          ? `el tema "${topTopicMover.readableName}" dejó de caer y volvió a crecer (+${topTopicMover.deltaPct}% en la última quincena)`
-          : `el tema con mayor cambio fue "${topTopicMover.readableName}"`
-      );
-    }
-    const headlineText =
-      parts.length > 0
-        ? `Qué pasó desde el corte del ${fmtCutShort(prevCut?.cutDate)}: ${parts.join('; ')}.`
-        : `Último día cerrado (${lastDay?.shortDate}): ${formatInt(lastDay?.mentions || 0)} menciones totales en movilidad.`;
 
     return {
       latestCut,
@@ -243,7 +282,7 @@ export default function DailyChangePulseBanner({
       topTopicMover,
       headlineText,
     };
-  }, [w30, history, selectedPrevCutDate, dailySeries, p3Full, sysProfile, activeSystem]);
+  }, [w30, history, selectedPrevCutDate, dailySeries, p3Full, sysProfile, activeSystem, windowSlice, sysMeta.short]);
 
   if (!analysis) return null;
 
@@ -279,12 +318,18 @@ export default function DailyChangePulseBanner({
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200">
-                Resumen de Cambios · ¿Qué pasó desde el último corte?
+                Pulso Ejecutivo · {windowSlice ? `Ventana ${windowSlice.periodLabel}` : '¿Qué pasó desde el último corte?'}
               </span>
-              {prevCut && latestCut && (
+              {windowSlice ? (
                 <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white">
-                  {fmtCutShort(prevCut.cutDate)} → {fmtCutShort(latestCut.cutDate)}
+                  {windowSlice.rangeLabel} · {windowSlice.dayCount} días
                 </span>
+              ) : (
+                prevCut && latestCut && (
+                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                    {fmtCutShort(prevCut.cutDate)} → {fmtCutShort(latestCut.cutDate)}
+                  </span>
+                )
               )}
             </div>
             <p className="mt-1 max-w-4xl text-xs leading-relaxed text-purple-100 sm:text-[13px]">

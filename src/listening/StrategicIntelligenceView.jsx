@@ -110,12 +110,13 @@ export default function StrategicIntelligenceView({
   prevCut = null,
   activeSystem = 'ALL',
   onChangeSystem,
+  windowSlice = null,
 }) {
   const report = data?.strategicReport;
   const w30 = data?.window30d;
   const systemsByCode = data?.systemsByCode || {};
 
-  const [sovScope, setSovScope] = useState('gt'); // 'gt' | 'global'
+  const [sovScope, setSovScope] = useState('window'); // 'window' | 'gt'
   const [sovMetric, setSovMetric] = useState('mentions'); // 'mentions' | 'reach'
   const [activeSovIdx, setActiveSovIdx] = useState(0);
   const [narrativeView, setNarrativeView] = useState('quadrant'); // 'quadrant' | 'bars'
@@ -149,9 +150,18 @@ export default function StrategicIntelligenceView({
     pillar6_strategicActions: p6All,
   } = report;
 
-  // ---------- PILAR 1 DATA ----------
-  const rawSovList = sovScope === 'gt' ? p1.gtSystems : p1.globalSystems;
-  const sovTotal = sovScope === 'gt' ? p1.gtTotalMentions : p1.globalTotalMentions;
+  // ---------- PILAR 1 DATA (Dynamic 7d..365d from windowSlice, or 30d Solo GT reference) ----------
+  const useDynamicWindow = sovScope === 'window' && windowSlice?.sovSystems?.length > 0;
+  const rawSovList = useDynamicWindow
+    ? windowSlice.sovSystems
+    : sovScope === 'gt'
+    ? p1.gtSystems
+    : p1.globalSystems;
+  const sovTotal = useDynamicWindow
+    ? windowSlice.triTotalMentions
+    : sovScope === 'gt'
+    ? p1.gtTotalMentions
+    : p1.globalTotalMentions;
   const sovTotalReach = rawSovList.reduce((s, item) => s + (item.reach || 0), 0) || 1;
   const sovChartData = rawSovList.map((item) => {
     const code = item.code || (/aerometro/i.test(item.system) ? 'AM' : /transmetro/i.test(item.system) ? 'TM' : 'MR');
@@ -166,27 +176,42 @@ export default function StrategicIntelligenceView({
   const prevSystemsList = sovScope === 'gt' ? prevCut?.gtSystems || [] : prevCut?.globalSystems || [];
   const prevSystemMap = new Map(prevSystemsList.map((s) => [s.system, s]));
 
-  // ---------- PILAR 2 DATA (Sensitive to Todos / AM / TM / MR) ----------
-  const activeDailySentiment =
-    activeSystem !== 'ALL' && activeSysProfile?.dailySeries?.length
-      ? activeSysProfile.dailySeries.map((d) => ({
-          shortDate: d.shortDate,
-          date: d.date,
-          mentions: d.mentions,
-          positive: d.positive || 0,
-          negative: -(d.negative || 0),
-          negativeAbs: d.negative || 0,
-          net: (d.positive || 0) - (d.negative || 0),
-        }))
-      : (w30.dailySeries || []).map((d) => ({
-          shortDate: d.shortDate,
-          date: d.date,
-          mentions: d.gtMentions,
-          positive: d.gtPositive || 0,
-          negative: -(d.gtNegative || 0),
-          negativeAbs: d.gtNegative || 0,
-          net: d.gtNet || 0,
-        }));
+  // ---------- PILAR 2 DATA (Dynamic 7d..365d + Sensitive to Todos / AM / TM / MR / TG) ----------
+  const activeDailySentiment = windowSlice?.active?.chartSeries?.length
+    ? windowSlice.active.chartSeries.map((d) => ({
+        shortDate: d.shortDate,
+        date: d.date,
+        mentions: d.mentions,
+        positive: d.positive || 0,
+        negative: -(d.negative || 0),
+        negativeAbs: d.negative || 0,
+        net: (d.positive || 0) - (d.negative || 0),
+      }))
+    : activeSystem !== 'ALL' && activeSysProfile?.dailySeries?.length
+    ? activeSysProfile.dailySeries.map((d) => ({
+        shortDate: d.shortDate,
+        date: d.date,
+        mentions: d.mentions,
+        positive: d.positive || 0,
+        negative: -(d.negative || 0),
+        negativeAbs: d.negative || 0,
+        net: (d.positive || 0) - (d.negative || 0),
+      }))
+    : (w30.dailySeries || []).map((d) => ({
+        shortDate: d.shortDate,
+        date: d.date,
+        mentions: d.gtMentions,
+        positive: d.gtPositive || 0,
+        negative: -(d.gtNegative || 0),
+        negativeAbs: d.gtNegative || 0,
+        net: d.gtNet || 0,
+      }));
+  const granularityLabel =
+    windowSlice?.granularity === 'month'
+      ? 'mensual'
+      : windowSlice?.granularity === 'week'
+      ? 'semanal'
+      : 'diario';
 
   const activeEmotions =
     activeSystem !== 'ALL' && activeSysProfile?.emotions
@@ -269,21 +294,21 @@ export default function StrategicIntelligenceView({
             <div className="inline-flex rounded-full bg-[#F7F6FA] p-1 ring-1 ring-[#E5E0EB]">
               <button
                 type="button"
+                onClick={() => setSovScope('window')}
+                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                  sovScope === 'window' ? 'bg-[#682C7C] text-white' : 'text-[#635C72] hover:text-[#292035]'
+                }`}
+              >
+                Ventana {windowSlice?.periodLabel || '30d'} ({formatInt(windowSlice?.triTotalMentions || p1.globalTotalMentions)})
+              </button>
+              <button
+                type="button"
                 onClick={() => setSovScope('gt')}
                 className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                   sovScope === 'gt' ? 'bg-[#682C7C] text-white' : 'text-[#635C72] hover:text-[#292035]'
                 }`}
               >
-                Solo Guatemala ({formatInt(p1.gtTotalMentions)})
-              </button>
-              <button
-                type="button"
-                onClick={() => setSovScope('global')}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                  sovScope === 'global' ? 'bg-[#682C7C] text-white' : 'text-[#635C72] hover:text-[#292035]'
-                }`}
-              >
-                Universo total ({formatInt(p1.globalTotalMentions)})
+                Solo Guatemala ref. 30d ({formatInt(p1.gtTotalMentions)})
               </button>
             </div>
           }
@@ -419,6 +444,7 @@ export default function StrategicIntelligenceView({
           <div className="min-w-0 space-y-3 lg:col-span-7">
             {sovChartData.map((item, idx) => {
               const prevSys = prevSystemMap.get(item.system);
+              const prevPctDisplay = useDynamicWindow ? item.prevSovPct : prevSys?.sovPct ?? null;
               const isSelected = activeSovIdx === idx || activeSystem === item.code;
               const isFiltered = activeSystem === item.code;
               const activeBarPct = sovMetric === 'reach' ? item.reachSharePct : item.sovPct;
@@ -457,9 +483,9 @@ export default function StrategicIntelligenceView({
                       <span className="rounded-full bg-[#F7F6FA] px-2.5 py-0.5 text-[11px] font-extrabold text-[#292035] ring-1 ring-[#E5E0EB]">
                         {activeBarPct}% del debate
                       </span>
-                      {prevSys && (
+                      {prevPctDisplay !== null && (
                         <span className="text-[10px] font-bold text-[#635C72]">
-                          (antes {prevSys.sovPct}%)
+                          (antes {prevPctDisplay}%)
                         </span>
                       )}
                     </div>
@@ -498,6 +524,71 @@ export default function StrategicIntelligenceView({
           </div>
         </div>
 
+        {/* 90d / 180d / 1-Year Multi-Month Structural Shift Visual (appears automatically on >= 90d!) */}
+        {windowSlice?.structuralInsight && (
+          <div className="mt-5 rounded-2xl border border-[#008991]/25 bg-gradient-to-br from-[#FAF8FC] via-white to-teal-50/40 p-4">
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#008991]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#008991]">
+                  Hallazgo histórico · {windowSlice.rangeLabel} ({windowSlice.dayCount} días)
+                </span>
+                <h3 className="mt-1 text-sm font-extrabold text-[#292035] sm:text-base">
+                  Evolución mes a mes: cómo cambió el peso de AM, TM, MR y TránsitoGT
+                </h3>
+                <p className="text-xs text-[#635C72]">
+                  Entre <strong>{windowSlice.structuralInsight.firstRangeLabel}</strong> ({formatInt(windowSlice.structuralInsight.firstAvg)} menc./día) y{' '}
+                  <strong>{windowSlice.structuralInsight.secondRangeLabel}</strong> ({formatInt(windowSlice.structuralInsight.secondAvg)} menc./día), el volumen total varió{' '}
+                  <strong className={windowSlice.structuralInsight.growthPct >= 0 ? 'text-emerald-700' : 'text-rose-700'}>
+                    {windowSlice.structuralInsight.growthPct >= 0
+                      ? `+${windowSlice.structuralInsight.growthPct}%`
+                      : `${windowSlice.structuralInsight.growthPct}%`}
+                  </strong>.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-[10.5px] font-bold">
+                <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[#008991] ring-1 ring-[#008991]/25">
+                  Pico AM: {windowSlice.structuralInsight.amPeak?.shortDate} ({formatInt(windowSlice.structuralInsight.amPeak?.mentions)})
+                </span>
+                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800 ring-1 ring-amber-300/60">
+                  Pico MR: {windowSlice.structuralInsight.mrPeak?.shortDate} ({formatInt(windowSlice.structuralInsight.mrPeak?.mentions)})
+                </span>
+              </div>
+            </div>
+
+            <div className="h-[245px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={windowSlice.structuralInsight.monthlyComparison} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
+                  <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#635C72', fontWeight: 700 }} />
+                  <YAxis tick={{ fontSize: 11, fill: '#635C72' }} />
+                  <Tooltip
+                    formatter={(val, name) => [formatInt(val), name]}
+                    contentStyle={{
+                      backgroundColor: '#1C1229',
+                      border: '1px solid rgba(255,255,255,0.15)',
+                      borderRadius: '12px',
+                      color: '#fff',
+                      fontSize: '12px',
+                    }}
+                  />
+                  {(activeSystem === 'ALL' || activeSystem === 'AM') && (
+                    <Bar dataKey="AM" name="AM · AeroMetro" stackId="sys" fill="#008991" radius={[0, 0, 0, 0]} />
+                  )}
+                  {(activeSystem === 'ALL' || activeSystem === 'TM') && (
+                    <Bar dataKey="TM" name="TM · Transmetro" stackId="sys" fill="#682C7C" />
+                  )}
+                  {(activeSystem === 'ALL' || activeSystem === 'MR') && (
+                    <Bar dataKey="MR" name="MR · MetroRiel" stackId="sys" fill="#D97706" />
+                  )}
+                  {(activeSystem === 'ALL' || activeSystem === 'TG') && (
+                    <Bar dataKey="TG" name="TG · TránsitoGT" stackId="sys" fill="#E11D48" radius={[4, 4, 0, 0]} />
+                  )}
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        )}
+
         {/* Social Networks Comparison per Project (AM / TM / MR) with Icons & Distinct Colors */}
         <div className="mt-5 border-t border-[#E5E0EB] pt-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -525,8 +616,8 @@ export default function StrategicIntelligenceView({
           number="2"
           tag="Pulso Emocional y Coyuntura"
           icon={TrendingUp}
-          title={`Sentimiento Diario y Emociones · ${activeSysMeta.short}`}
-          subtitle="Menciones a favor (verde hacia arriba), en contra (rojo hacia abajo) y huella emocional real con expresiones según el proyecto seleccionado."
+          title={`Sentimiento ${granularityLabel} y Emociones · ${activeSysMeta.short}`}
+          subtitle={`Menciones a favor (verde hacia arriba) y en contra (rojo hacia abajo) en ${windowSlice?.rangeLabel || 'los últimos 30 días'}. La huella emocional muestra el corte de referencia 30d.`}
           rightControl={<SystemFilterPills value={activeSystem} onChange={setSystem} compact />}
         />
 
@@ -536,11 +627,19 @@ export default function StrategicIntelligenceView({
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={activeDailySentiment} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
-                  <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: '#635C72' }} interval={2} />
+                  <XAxis
+                    dataKey="shortDate"
+                    tick={{ fontSize: 10, fill: '#635C72' }}
+                    interval={activeDailySentiment.length > 20 ? 2 : 0}
+                  />
                   <YAxis tick={{ fontSize: 11, fill: '#635C72' }} />
                   <ReferenceLine y={0} stroke="#292035" strokeOpacity={0.35} />
-                  <ReferenceLine x="09 dic" stroke="#DC2626" strokeDasharray="3 3" strokeOpacity={0.5} />
-                  <ReferenceLine x="16 dic" stroke="#F59E0B" strokeDasharray="3 3" strokeOpacity={0.5} />
+                  {(!windowSlice || windowSlice.isDefault30d) && (
+                    <>
+                      <ReferenceLine x="9 dic" stroke="#DC2626" strokeDasharray="3 3" strokeOpacity={0.5} />
+                      <ReferenceLine x="16 dic" stroke="#F59E0B" strokeDasharray="3 3" strokeOpacity={0.5} />
+                    </>
+                  )}
                   <Tooltip
                     content={({ active, payload }) => {
                       if (!active || !payload?.length) return null;

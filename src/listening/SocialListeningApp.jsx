@@ -46,6 +46,7 @@ import {
   LISTENING_PALETTE,
   LISTENING_PLATFORM_COLORS,
   aggregateCsvMentions,
+  computeListeningWindow,
   formatInt,
   formatReach,
   matchesBooleanQuery,
@@ -198,9 +199,12 @@ export default function SocialListeningApp({ onSwitchModule }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [section, setSection] = useState('intelligence');
-  const [windowMode, setWindowMode] = useState('30d'); // '30d' | '180d'
+  const [periodDays, setPeriodDays] = useState(30); // 7 | 30 | 90 | 180 | 365 | 'custom'
+  const [customStart, setCustomStart] = useState('');
+  const [customEnd, setCustomEnd] = useState('');
+  const [chartGranularity, setChartGranularity] = useState('auto'); // 'auto' | 'day' | 'week' | 'month'
   const [selectedPrevCutDate, setSelectedPrevCutDate] = useState('');
-  const [activeSystem, setActiveSystem] = useState('ALL'); // 'ALL' | 'AM' | 'TM' | 'MR'
+  const [activeSystem, setActiveSystem] = useState('ALL'); // 'ALL' | 'AM' | 'TM' | 'MR' | 'TG'
   const [narrativeFilter, setNarrativeFilter] = useState('ALL');
   const [mentionPlatform, setMentionPlatform] = useState('ALL');
   const [mentionSentiment, setMentionSentiment] = useState('ALL');
@@ -292,6 +296,26 @@ export default function SocialListeningApp({ onSwitchModule }) {
     () => (csvMentions ? aggregateCsvMentions(csvMentions, activeRule) : null),
     [csvMentions, activeRule]
   );
+
+  const windowSlice = useMemo(
+    () =>
+      computeListeningWindow(data, {
+        periodDays,
+        customStart,
+        customEnd,
+        activeSystem,
+        granularityOverride: chartGranularity,
+      }),
+    [data, periodDays, customStart, customEnd, activeSystem, chartGranularity]
+  );
+
+  const handleResetFilters = () => {
+    setPeriodDays(30);
+    setCustomStart('');
+    setCustomEnd('');
+    setChartGranularity('auto');
+    setActiveSystem('ALL');
+  };
 
   const handleCsvUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -416,29 +440,31 @@ export default function SocialListeningApp({ onSwitchModule }) {
   const activeSysProfile = activeSystem !== 'ALL' ? data.systemsByCode?.[activeSystem] || null : null;
   const activeSysMeta = SYSTEM_META[activeSystem] || SYSTEM_META.ALL;
 
-  // Derived project-level KPIs, peaks, platforms, emotions, narratives, episodes, clusters & alerts
+  // Derived project-level KPIs, peaks, platforms, emotions, narratives, episodes, clusters & alerts (100% reactive to 7d..365d!)
   const sysTotals = activeSysProfile
     ? (() => {
-        const total = activeSysProfile.mentions || 0;
-        const pos = activeSysProfile.positive || 0;
-        const neg = activeSysProfile.negative || 0;
-        const neu = Math.max(0, total - pos - neg);
-        const posPct = total > 0 ? Number(((pos / total) * 100).toFixed(1)) : 0;
-        const negPct = total > 0 ? Number(((neg / total) * 100).toFixed(1)) : 0;
-        const neuPct = Number(Math.max(0, 100 - posPct - negPct).toFixed(1));
-        const daily = activeSysProfile.dailySeries || [];
+        const dyn = windowSlice?.systems?.[activeSystem] || null;
+        const total = dyn?.mentions ?? (activeSysProfile.mentions || 0);
+        const pos = dyn?.positive ?? (activeSysProfile.positive || 0);
+        const neg = dyn?.negative ?? (activeSysProfile.negative || 0);
+        const neu = dyn?.neutral ?? Math.max(0, total - pos - neg);
+        const posPct = dyn?.posPct ?? (total > 0 ? Number(((pos / total) * 100).toFixed(1)) : 0);
+        const negPct = dyn?.negPct ?? (total > 0 ? Number(((neg / total) * 100).toFixed(1)) : 0);
+        const neuPct = dyn?.neuPct ?? Number(Math.max(0, 100 - posPct - negPct).toFixed(1));
+        const daily = dyn?.dailySeries || activeSysProfile.dailySeries || [];
         const sortedPeaks = [...daily].sort((a, b) => (b.mentions || 0) - (a.mentions || 0));
-        const peakDay = sortedPeaks[0] || null;
-        const top3Peaks = sortedPeaks.slice(0, 3);
+        const peakDay = dyn?.peakDay || sortedPeaks[0] || null;
+        const top3Peaks = dyn?.top3Peaks || sortedPeaks.slice(0, 3);
         const topSource = activeSysProfile.sources?.[0] || null;
         const ecoSharePct =
-          w30.summary.totalMentions > 0
+          dyn?.ecoSharePct ??
+          (w30.summary.totalMentions > 0
             ? Number(((total / w30.summary.totalMentions) * 100).toFixed(1))
-            : 0;
-        const avgPerDay = daily.length > 0 ? Math.round(total / daily.length) : 0;
+            : 0);
+        const avgPerDay = dyn?.avgDaily ?? (daily.length > 0 ? Math.round(total / daily.length) : 0);
         return {
           total,
-          reach: activeSysProfile.reach || 0,
+          reach: dyn?.reach ?? (activeSysProfile.reach || 0),
           pos,
           neg,
           neu,
@@ -450,6 +476,8 @@ export default function SocialListeningApp({ onSwitchModule }) {
           topSource,
           ecoSharePct,
           avgPerDay,
+          mentionsDeltaPct: dyn?.mentionsDeltaPct ?? null,
+          reachDeltaPct: dyn?.reachDeltaPct ?? null,
         };
       })()
     : null;
@@ -483,29 +511,50 @@ export default function SocialListeningApp({ onSwitchModule }) {
       })
     : w30.platforms || [];
 
-  const filteredEpisodes = activeSysProfile
-    ? (() => {
-        const matched = (w30.episodes || []).filter((ep) =>
-          matchesSystemText(`${ep.title} ${ep.summary}`, activeSystem)
-        );
-        if (matched.length >= 2) return matched;
-        const peakEps = (sysTotals?.top3Peaks || []).map((d, idx) => ({
-          id: `${activeSystem}-P${idx + 1}`,
-          dates: d.shortDate,
-          pattern: 'Pico diario real',
-          title: `Pico #${idx + 1} de conversación sobre ${activeSysProfile.name}`,
-          summary: `${formatInt(d.mentions)} menciones y ${formatReach(d.reach)} de alcance en un solo día (${d.positive || 0} positivas, ${d.negative || 0} negativas).`,
-          volume: `${formatInt(d.mentions)} menc.`,
-          tone:
-            (d.positive || 0) > (d.negative || 0)
-              ? 'Predomina positivo'
-              : (d.negative || 0) > (d.positive || 0)
-              ? 'Predomina crítica'
-              : 'Equilibrado / informativo',
-        }));
-        return [...matched, ...peakEps];
-      })()
-    : w30.episodes || [];
+  const filteredEpisodes = (() => {
+    const activeDyn = windowSlice?.active;
+    if (windowSlice && !windowSlice.isDefault30d && activeDyn?.top3Peaks?.length) {
+      const top5Peaks = [...(activeDyn.dailySeries || [])]
+        .sort((a, b) => (b.mentions || 0) - (a.mentions || 0))
+        .slice(0, 5);
+      return top5Peaks.map((d, idx) => ({
+        id: `${activeSystem === 'ALL' ? 'ECO' : activeSystem}-P${idx + 1}`,
+        dates: `${d.shortDate} ${d.date.slice(0, 4)}`,
+        pattern: `Pico real #${idx + 1} (${windowSlice.periodLabel})`,
+        title: `Pico de volumen en ${activeSysMeta.name}`,
+        summary: `${formatInt(d.mentions)} menciones y ${formatReach(d.reach)} de alcance en un solo día (${formatInt(d.positive || 0)} a favor, ${formatInt(d.negative || 0)} en contra).`,
+        volume: `${formatInt(d.mentions)} menc.`,
+        tone:
+          (d.positive || 0) > (d.negative || 0)
+            ? 'Predomina apoyo'
+            : (d.negative || 0) > (d.positive || 0)
+            ? 'Predomina crítica'
+            : 'Equilibrado / informativo',
+      }));
+    }
+    if (activeSysProfile) {
+      const matched = (w30.episodes || []).filter((ep) =>
+        matchesSystemText(`${ep.title} ${ep.summary}`, activeSystem)
+      );
+      if (matched.length >= 2) return matched;
+      const peakEps = (sysTotals?.top3Peaks || []).map((d, idx) => ({
+        id: `${activeSystem}-P${idx + 1}`,
+        dates: d.shortDate,
+        pattern: 'Pico diario real',
+        title: `Pico #${idx + 1} de conversación sobre ${activeSysProfile.name}`,
+        summary: `${formatInt(d.mentions)} menciones y ${formatReach(d.reach)} de alcance en un solo día (${d.positive || 0} positivas, ${d.negative || 0} negativas).`,
+        volume: `${formatInt(d.mentions)} menc.`,
+        tone:
+          (d.positive || 0) > (d.negative || 0)
+            ? 'Predomina positivo'
+            : (d.negative || 0) > (d.positive || 0)
+            ? 'Predomina crítica'
+            : 'Equilibrado / informativo',
+      }));
+      return [...matched, ...peakEps];
+    }
+    return w30.episodes || [];
+  })();
 
   const filteredHashtags = activeSysProfile
     ? (w30.hashtags || []).filter((h) => (SYSTEM_CLUSTER_IDS[activeSystem] || []).includes(h.id))
@@ -583,33 +632,19 @@ export default function SocialListeningApp({ onSwitchModule }) {
                 Última actualización: {formatGeneratedDate(data.meta.windows.w30.generatedDate)}
               </span>
             )}
-            {/* Period Switcher */}
-            <div className="inline-flex rounded-full bg-black/25 p-1 ring-1 ring-white/15">
-              <button
-                type="button"
-                onClick={() => setWindowMode('30d')}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                  windowMode === '30d'
-                    ? 'bg-[#008991] text-white shadow-sm'
-                    : 'text-purple-100 hover:text-white'
-                }`}
-              >
-                30 días ({data.meta.windows?.w30?.label || '30d'})
-              </button>
-              {w180 && (
-                <button
-                  type="button"
-                  onClick={() => setWindowMode('180d')}
-                  className={`rounded-full px-3 py-1 text-xs font-bold transition ${
-                    windowMode === '180d'
-                      ? 'bg-[#008991] text-white shadow-sm'
-                      : 'text-purple-100 hover:text-white'
-                  }`}
-                >
-                  6 meses ({data.meta.windows?.w180?.label || '6m'})
-                </button>
-              )}
-            </div>
+            {/* Clean Siero-style Cut Date Pill + 365d badge */}
+            <span
+              title={data.meta.liveSyncStatus || 'Histórico verificado de 365 días en Brand24'}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/20"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              Corte: {data.meta.windows?.w30?.cutDate ? formatGeneratedDate(data.meta.windows.w30.cutDate).replace(/\s20\d\d/, '') : '24 dic'}
+              {data.history365d?.days ? (
+                <span className="ml-1 rounded-full bg-[#008991] px-2 py-0.5 text-[10px] font-extrabold text-white">
+                  {data.history365d.days}d reales
+                </span>
+              ) : null}
+            </span>
 
             {/* Dark Mode Toggle (identical to Siero) */}
             <button
@@ -653,17 +688,24 @@ export default function SocialListeningApp({ onSwitchModule }) {
         </div>
       </div>
 
-      {/* Siero-style Visual System Filter Bar (visible on ALL analytical tabs; hidden on Palabras Clave) */}
-      {section !== 'queries' && (
-        <SystemFilterCards
-          value={activeSystem}
-          onChange={setActiveSystem}
-          systemsByCode={data.systemsByCode || {}}
-          totalUniverse={w30.summary.totalMentions}
-          totalReachDisplay={formatReach(w30.summary.totalReach)}
-          activeSectionLabel={LISTENING_SECTIONS.find((s) => s.id === section)?.label || ''}
-        />
-      )}
+      {/* Siero-style Unified FilterBar (7d | 30d | 90d | 180d | 1 año | Fechas + 5 Visual System Cards) */}
+      <SystemFilterCards
+        value={activeSystem}
+        onChange={setActiveSystem}
+        systemsByCode={data.systemsByCode || {}}
+        totalUniverse={windowSlice?.universe?.mentions ?? w30.summary.totalMentions}
+        totalReachDisplay={formatReach(windowSlice?.universe?.reach ?? w30.summary.totalReach)}
+        activeSectionLabel={LISTENING_SECTIONS.find((s) => s.id === section)?.label || ''}
+        periodDays={periodDays}
+        setPeriodDays={setPeriodDays}
+        customStart={customStart}
+        setCustomStart={setCustomStart}
+        customEnd={customEnd}
+        setCustomEnd={setCustomEnd}
+        windowSlice={windowSlice}
+        onResetAll={handleResetFilters}
+        hideSystemCards={section === 'queries'}
+      />
 
       {/* Main Container */}
       <main className="mx-auto max-w-[1440px] space-y-5 px-4 pt-5 sm:px-6">
@@ -674,6 +716,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
           onSelectPrevCutDate={setSelectedPrevCutDate}
           onJumpSection={setSection}
           activeSystem={activeSystem}
+          windowSlice={windowSlice}
           onSelectSystem={(code) => {
             setActiveSystem((prev) => (prev === code ? 'ALL' : code));
           }}
@@ -686,6 +729,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
             prevCut={prevCut}
             activeSystem={activeSystem}
             onChangeSystem={setActiveSystem}
+            windowSlice={windowSlice}
           />
         )}
 
@@ -695,10 +739,14 @@ export default function SocialListeningApp({ onSwitchModule }) {
             {activeSysProfile && sysTotals ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <KpiCard
-                  label={`Menciones · ${activeSysMeta.short} (30d)`}
+                  label={`Menciones · ${activeSysMeta.short} (${windowSlice?.periodLabel || '30d'})`}
                   value={formatInt(sysTotals.total)}
-                  delta={`${sysTotals.ecoSharePct}% del total`}
-                  sub={`Promedio diario: ${formatInt(sysTotals.avgPerDay)} menc./día en los últimos 30 días.`}
+                  delta={
+                    sysTotals.mentionsDeltaPct !== null
+                      ? `${sysTotals.mentionsDeltaPct > 0 ? '+' : ''}${sysTotals.mentionsDeltaPct}%`
+                      : `${sysTotals.ecoSharePct}% del total`
+                  }
+                  sub={`Promedio: ${formatInt(sysTotals.avgPerDay)} menc./día · ${sysTotals.ecoSharePct}% del ecosistema en ${windowSlice?.rangeLabel || '30d'}.`}
                   accent={
                     activeSystem === 'AM'
                       ? 'teal'
@@ -712,10 +760,15 @@ export default function SocialListeningApp({ onSwitchModule }) {
                 <KpiCard
                   label={`Alcance estimado · ${activeSysMeta.code}`}
                   value={formatReach(sysTotals.reach)}
+                  delta={
+                    sysTotals.reachDeltaPct !== null
+                      ? `${sysTotals.reachDeltaPct > 0 ? '+' : ''}${sysTotals.reachDeltaPct}%`
+                      : undefined
+                  }
                   sub={
                     sysTotals.peakDay
                       ? `Día pico: ${sysTotals.peakDay.shortDate} (${formatInt(sysTotals.peakDay.mentions)} menc. · ${formatReach(sysTotals.peakDay.reach)} alc.).`
-                      : `Alcance acumulado en 30 días para ${activeSysProfile.name}.`
+                      : `Alcance acumulado en ${windowSlice?.rangeLabel || '30d'} para ${activeSysProfile.name}.`
                   }
                   accent="teal"
                 />
@@ -728,54 +781,55 @@ export default function SocialListeningApp({ onSwitchModule }) {
                 <KpiCard
                   label={`Red principal · ${activeSysMeta.code}`}
                   value={sysTotals.topSource ? `${sysTotals.topSource.platform}` : '—'}
-                  delta={sysTotals.topSource ? `${sysTotals.topSource.sharePct}%` : undefined}
+                  delta={sysTotals.topSource ? `${sysTotals.topSource.sharePct}% (ref. 30d)` : undefined}
                   sub={
                     sysTotals.topSource
-                      ? `${formatInt(sysTotals.topSource.mentions)} menciones en ${sysTotals.topSource.platform}. Segunda fuente: ${activeSysProfile.sources?.[1]?.platform || '—'} (${activeSysProfile.sources?.[1]?.sharePct ?? 0}%).`
+                      ? `${formatInt(sysTotals.topSource.mentions)} menciones en ${sysTotals.topSource.platform} (corte 30d). Segunda fuente: ${activeSysProfile.sources?.[1]?.platform || '—'} (${activeSysProfile.sources?.[1]?.sharePct ?? 0}%).`
                       : `Distribución multicanal para ${activeSysProfile.name}.`
                   }
                   accent="purple"
                 />
               </div>
-            ) : windowMode === '30d' || !w180 ? (
+            ) : (
               <>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <KpiCard
-                    label="Menciones totales (30d)"
-                    value={formatInt(w30.summary.totalMentions)}
+                    label={`Menciones totales (${windowSlice?.periodLabel || '30d'})`}
+                    value={formatInt(windowSlice?.universe?.mentions ?? w30.summary.totalMentions)}
                     delta={
-                      w30.summary.mentionsDeltaPct !== undefined
-                        ? `${w30.summary.mentionsDeltaPct}%`
+                      windowSlice?.universe?.mentionsDeltaPct !== null && windowSlice?.universe?.mentionsDeltaPct !== undefined
+                        ? `${windowSlice.universe.mentionsDeltaPct > 0 ? '+' : ''}${windowSlice.universe.mentionsDeltaPct}%`
                         : undefined
                     }
-                    sub={
-                      w30.summary.directMentions !== undefined
-                        ? `Mención directa ${w30.summary.directLabel || data.meta.subject}: ${formatInt(w30.summary.directMentions)} (${formatReach(w30.summary.directReach)} alc.) · ${formatInt(w30.summary.gtMentions)} en GT.`
-                        : `Periodo previo: ${formatInt(w30.summary.prevMentions)}.`
-                    }
+                    sub={`Promedio: ${formatInt(windowSlice?.universe?.avgDaily ?? Math.round(w30.summary.totalMentions / 30))} menc./día · MetroRiel directo: ${formatInt(windowSlice?.systems?.MR?.mentions ?? w30.summary.directMentions)} menc.`}
                     accent="purple"
                   />
                   <KpiCard
-                    label="Alcance estimado (30d)"
-                    value={formatReach(w30.summary.totalReach)}
+                    label={`Alcance estimado (${windowSlice?.periodLabel || '30d'})`}
+                    value={formatReach(windowSlice?.universe?.reach ?? w30.summary.totalReach)}
                     delta={
-                      w30.summary.reachDeltaPct !== undefined
-                        ? `+${w30.summary.reachDeltaPct}%`
+                      windowSlice?.universe?.reachDeltaPct !== null && windowSlice?.universe?.reachDeltaPct !== undefined
+                        ? `${windowSlice.universe.reachDeltaPct > 0 ? '+' : ''}${windowSlice.universe.reachDeltaPct}%`
                         : undefined
                     }
-                    sub={`Pico diario de volumen: ${w30.summary.peakDay.label} (${formatInt(w30.summary.peakDay.mentions)} menc. · ${w30.summary.peakDay.reachDisplay}).`}
+                    sub={
+                      windowSlice?.universe?.peakDay
+                        ? `Día pico: ${windowSlice.universe.peakDay.shortDate} (${formatInt(windowSlice.universe.peakDay.mentions)} menc. · ${formatReach(windowSlice.universe.peakDay.reach)}).`
+                        : `Pico diario: ${w30.summary.peakDay.label} (${formatInt(w30.summary.peakDay.mentions)} menc.).`
+                    }
                     accent="teal"
                   />
                   <KpiCard
                     label="Sentimiento positivo / negativo"
-                    value={`${w30.summary.positivePct}% / ${w30.summary.negativePct}%`}
-                    sub={`${formatInt(w30.summary.positiveMentions)} positivas · ${formatInt(w30.summary.negativeMentions)} negativas · ${formatInt(w30.summary.neutralMentions)} neutras (${w30.summary.neutralPct}%).`}
+                    value={`${windowSlice?.universe?.posPct ?? w30.summary.positivePct}% / ${windowSlice?.universe?.negPct ?? w30.summary.negativePct}%`}
+                    sub={`${formatInt(windowSlice?.universe?.positive ?? w30.summary.positiveMentions)} positivas · ${formatInt(windowSlice?.universe?.negative ?? w30.summary.negativeMentions)} negativas · ${formatInt(windowSlice?.universe?.neutral ?? w30.summary.neutralMentions)} neutras (${windowSlice?.universe?.neuPct ?? w30.summary.neutralPct}%).`}
                     accent="emerald"
                   />
                   <KpiCard
-                    label="Geolocalización y clusters (30d)"
-                    value={`${formatInt(w30.summary.gtMentions)} en GT`}
-                    sub={`${formatInt(w30.summary.earnedMentions)} menciones ganadas · ${formatInt(w30.summary.ownedMentions)} propias · AeroMetro: ${formatInt(w30.summary.aerometroMentions ?? 0)}.`}
+                    label={`Peso de los 3 sistemas (${windowSlice?.periodLabel || '30d'})`}
+                    value={formatInt(windowSlice?.triTotalMentions ?? 0)}
+                    delta={`${windowSlice?.universe?.mentions ? Number(((windowSlice.triTotalMentions / windowSlice.universe.mentions) * 100).toFixed(1)) : 0}% del total`}
+                    sub={`AM: ${formatInt(windowSlice?.systems?.AM?.mentions ?? 0)} · TM: ${formatInt(windowSlice?.systems?.TM?.mentions ?? 0)} · MR: ${formatInt(windowSlice?.systems?.MR?.mentions ?? 0)} · TG: ${formatInt(windowSlice?.systems?.TG?.mentions ?? 0)}.`}
                     accent="rose"
                   />
                 </div>
@@ -785,74 +839,60 @@ export default function SocialListeningApp({ onSwitchModule }) {
                   <div className="flex items-start gap-2.5">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                     <div>
-                      <span className="font-bold">Control metodológico de ruido (ventana 30 días):</span>{' '}
+                      <span className="font-bold">Control metodológico ({windowSlice?.rangeLabel || '30 días'}):</span>{' '}
                       {data.meta.noiseCaveat}
                     </div>
                   </div>
                 </div>
               </>
-            ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <KpiCard
-                  label="Universo global (6 meses)"
-                  value={formatInt(w180.summary.globalMentions)}
-                  sub={`Todas las plataformas (17 jun – 17 dic · 184 días). Alcance global: ${formatReach(w180.summary.globalReach)}.`}
-                  accent="purple"
-                />
-                <KpiCard
-                  label="Medios periodísticos (News/Blogs/Web)"
-                  value={formatInt(w180.summary.pressMentions)}
-                  sub={`Alcance estimado en prensa: ${formatReach(w180.summary.pressReach)}. Mes pico prensa: Sep (384 menciones, 2,96 M alcance).`}
-                  accent="teal"
-                />
-                <KpiCard
-                  label="Negatividad: Global vs Prensa"
-                  value={`${w180.summary.globalNegativePct}% vs ${w180.summary.pressNegativePct}%`}
-                  sub={`${formatInt(w180.summary.globalNegative)} neg. globales vs ${formatInt(w180.summary.pressNegative)} neg. en prensa (93,4% neutra en medios).`}
-                  accent="rose"
-                />
-                <KpiCard
-                  label="Pico semestral de negatividad"
-                  value={w180.summary.peakHeadline || '30 jul: 225 (148 neg)'}
-                  sub={w180.summary.peakNote || 'Mayor pico de menciones negativas en el semestre.'}
-                  accent="amber"
-                />
-              </div>
             )}
 
-            {/* Chart + Chronological Episodes / CSV Daily */}
+            {/* Chart + Chronological Episodes / Peaks */}
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-7">
-                <SectionHeader
-                  icon={TrendingUp}
-                  title={
-                    csvAggregates && csvAggregates.dailySeries.length > 0
-                      ? 'Evolución diaria desde CSV cargado'
-                      : activeSysProfile
-                      ? `Pulso diario real de ${activeSysMeta.short} (${data.meta.windows?.w30?.label || '30d'})`
-                      : windowMode === '30d' || !w180
-                      ? `Pulso diario real de menciones y negatividad (${data.meta.windows?.w30?.label || '30d'})`
-                      : `Evolución mensual de menciones totales, prensa y negatividad (${data.meta.windows?.w180?.label || '6m'})`
-                  }
-                  subtitle={
-                    csvAggregates && csvAggregates.dailySeries.length > 0
-                      ? `${formatInt(csvAggregates.totalMentions)} menciones filtradas del CSV cargado en sesión`
-                      : activeSysProfile && sysTotals
-                      ? `${formatInt(sysTotals.total)} menciones de ${activeSysProfile.name} · +${formatInt(sysTotals.pos)} positivas y −${formatInt(sysTotals.neg)} negativas día a día.`
-                      : windowMode === '30d' || !w180
-                      ? `${formatInt(w30.summary.totalMentions)} menciones totales vs. ${w30.summary.directLabel || 'directas'} (${formatInt(w30.summary.directMentions ?? 0)}) y negativas (${formatInt(w30.summary.negativeMentions)}).`
-                      : `Comparación mensual de universo global (${formatInt(w180.summary.globalMentions)}) y menciones en prensa (${formatInt(w180.summary.pressMentions)}).`
-                  }
-                  badge={
-                    csvAggregates
-                      ? 'CSV en sesión'
-                      : activeSysProfile
-                      ? `${activeSysMeta.code} · Serie real 30d`
-                      : windowMode === '30d' || !w180
-                      ? 'Serie diaria real 30d'
-                      : 'Serie real 6m'
-                  }
-                />
+                <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                  <SectionHeader
+                    icon={TrendingUp}
+                    title={
+                      csvAggregates && csvAggregates.dailySeries.length > 0
+                        ? 'Evolución diaria desde CSV cargado'
+                        : activeSysProfile
+                        ? `Evolución de ${activeSysMeta.short} (${windowSlice?.rangeLabel || '30d'})`
+                        : `Evolución del ecosistema y negatividad (${windowSlice?.rangeLabel || '30d'})`
+                    }
+                    subtitle={
+                      csvAggregates && csvAggregates.dailySeries.length > 0
+                        ? `${formatInt(csvAggregates.totalMentions)} menciones filtradas del CSV cargado en sesión`
+                        : activeSysProfile && sysTotals
+                        ? `${formatInt(sysTotals.total)} menciones de ${activeSysProfile.name} · +${formatInt(sysTotals.pos)} positivas y −${formatInt(sysTotals.neg)} negativas.`
+                        : `${formatInt(windowSlice?.universe?.mentions ?? w30.summary.totalMentions)} menciones totales vs. MetroRiel directo (${formatInt(windowSlice?.systems?.MR?.mentions ?? 0)}) y negativas (${formatInt(windowSlice?.universe?.negative ?? w30.summary.negativeMentions)}).`
+                    }
+                  />
+                  {/* Granularity switcher (Auto | Día | Sem | Mes) */}
+                  {!csvAggregates && (
+                    <div className="inline-flex shrink-0 rounded-full bg-[#F7F6FA] p-0.5 text-[11px] font-bold ring-1 ring-[#E5E0EB]">
+                      {[
+                        { id: 'auto', label: 'Auto' },
+                        { id: 'day', label: 'Día' },
+                        { id: 'week', label: 'Sem' },
+                        { id: 'month', label: 'Mes' },
+                      ].map((g) => (
+                        <button
+                          key={g.id}
+                          type="button"
+                          onClick={() => setChartGranularity(g.id)}
+                          className={`rounded-full px-2.5 py-1 transition ${
+                            chartGranularity === g.id
+                              ? 'bg-[#682C7C] text-white shadow-xs'
+                              : 'text-[#635C72] hover:text-[#292035]'
+                          }`}
+                        >
+                          {g.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <div className="h-[290px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     {csvAggregates && csvAggregates.dailySeries.length > 0 ? (
@@ -864,51 +904,36 @@ export default function SocialListeningApp({ onSwitchModule }) {
                         <Bar dataKey="mentions" name="Menciones" fill="#682C7C" radius={[6, 6, 0, 0]} />
                         <Line type="monotone" dataKey="negative" name="Negativas" stroke="#DC2626" strokeWidth={2.5} dot={{ r: 3 }} />
                       </ComposedChart>
-                    ) : activeSysProfile?.dailySeries?.length > 0 ? (
-                      <ComposedChart data={activeSysProfile.dailySeries} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
+                    ) : activeSysProfile && windowSlice?.active?.chartSeries?.length > 0 ? (
+                      <ComposedChart data={windowSlice.active.chartSeries} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
-                        <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: '#635C72' }} interval={3} />
+                        <XAxis
+                          dataKey="shortDate"
+                          tick={{ fontSize: 10, fill: '#635C72' }}
+                          interval={windowSlice.active.chartSeries.length > 24 ? 3 : 0}
+                        />
                         <YAxis tick={{ fontSize: 11, fill: '#635C72' }} />
                         <Tooltip formatter={(val, name) => [formatInt(val), name]} />
                         <Bar dataKey="mentions" name={`Menciones ${activeSysMeta.code}`} fill={activeSysMeta.color} radius={[4, 4, 0, 0]} />
                         <Bar dataKey="positive" name="Positivas" fill="#10B981" radius={[4, 4, 0, 0]} />
                         <Line type="monotone" dataKey="negative" name="Negativas" stroke="#DC2626" strokeWidth={2.5} dot={{ r: 2.5 }} />
                       </ComposedChart>
-                    ) : (windowMode === '30d' || !w180) && w30.dailySeries ? (
-                      <ComposedChart data={w30.dailySeries} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
+                    ) : (
+                      <ComposedChart
+                        data={windowSlice?.universe?.chartSeries || w30.dailySeries || []}
+                        margin={{ top: 10, right: 16, left: 0, bottom: 5 }}
+                      >
                         <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
-                        <XAxis dataKey="shortDate" tick={{ fontSize: 10, fill: '#635C72' }} interval={3} />
+                        <XAxis
+                          dataKey="shortDate"
+                          tick={{ fontSize: 10, fill: '#635C72' }}
+                          interval={(windowSlice?.universe?.chartSeries?.length || 30) > 24 ? 3 : 0}
+                        />
                         <YAxis tick={{ fontSize: 11, fill: '#635C72' }} />
                         <Tooltip formatter={(val, name) => [formatInt(val), name]} />
                         <Bar dataKey="mentions" name="Menciones totales" fill="#682C7C" radius={[4, 4, 0, 0]} />
-                        <Bar
-                          dataKey={w30.summary.directMentions !== undefined ? 'directMentions' : 'gtMentions'}
-                          name={w30.summary.directLabel || 'Menciones directas'}
-                          fill="#008991"
-                          radius={[4, 4, 0, 0]}
-                        />
+                        <Bar dataKey="directMentions" name="MetroRiel directo" fill="#D97706" radius={[4, 4, 0, 0]} />
                         <Line type="monotone" dataKey="negative" name="Negativas" stroke="#DC2626" strokeWidth={2.5} dot={{ r: 2.5 }} />
-                      </ComposedChart>
-                    ) : (
-                      <ComposedChart data={w180.monthlyGlobalSeries || w180.monthlySeries} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" />
-                        <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#635C72' }} />
-                        <YAxis yAxisId="left" tick={{ fontSize: 11, fill: '#635C72' }} />
-                        <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#DC2626' }} />
-                        <Tooltip
-                          formatter={(val, name) => [formatInt(val), name]}
-                          labelFormatter={(l) => `Mes: ${l}`}
-                        />
-                        <Bar yAxisId="left" dataKey="mentions" name="Menciones globales" fill="#682C7C" radius={[6, 6, 0, 0]} />
-                        <Line
-                          yAxisId="right"
-                          type="monotone"
-                          dataKey="negative"
-                          name="Negativas globales"
-                          stroke="#DC2626"
-                          strokeWidth={2.5}
-                          dot={{ r: 4 }}
-                        />
                       </ComposedChart>
                     )}
                   </ResponsiveContainer>
@@ -930,21 +955,25 @@ export default function SocialListeningApp({ onSwitchModule }) {
                 )}
               </div>
 
-              {/* Chronological Episode Feed */}
+              {/* Chronological Episode Feed / Peak Milestones for Active Window */}
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-5">
                 <SectionHeader
                   icon={Activity}
                   title={
-                    activeSysProfile
+                    windowSlice && !windowSlice.isDefault30d
+                      ? `Principales picos en ${windowSlice.rangeLabel} · ${activeSysMeta.short}`
+                      : activeSysProfile
                       ? `Episodios y picos de ${activeSysMeta.short} (30 días)`
                       : 'Línea cronológica de episodios (30 días)'
                   }
                   subtitle={
-                    activeSysProfile
+                    windowSlice && !windowSlice.isDefault30d
+                      ? `Los ${filteredEpisodes.length} días con mayor volumen real detectados en la ventana seleccionada.`
+                      : activeSysProfile
                       ? `${filteredEpisodes.length} hitos y picos vinculados directamente a ${activeSysProfile.name}.`
                       : `${w30.episodes.length} episodios trazados en ${data.meta.windows?.w30?.label || 'el periodo'} con origen y trayectoria.`
                   }
-                  badge={`${filteredEpisodes.length} episodios`}
+                  badge={`${filteredEpisodes.length} hitos`}
                 />
                 <div className="max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
                   {filteredEpisodes.map((ep) => (
@@ -973,17 +1002,17 @@ export default function SocialListeningApp({ onSwitchModule }) {
               </div>
             </div>
 
-            {windowMode === '30d' && w30.hashtags?.length > 0 && (
+            {(windowSlice?.windowHashtags?.length > 0 || w30.hashtags?.length > 0) && (
               <div className="space-y-5">
                 <InteractiveClusterConstellation
-                  hashtags={w30.hashtags}
-                  totalUniverse={w30.summary.totalMentions}
-                  prevCutLabel={prevCutShort}
+                  hashtags={windowSlice?.windowHashtags || w30.hashtags}
+                  totalUniverse={windowSlice?.universe?.mentions ?? w30.summary.totalMentions}
+                  prevCutLabel={windowSlice?.prevRangeLabel || prevCutShort}
                   activeSystem={activeSystem}
                 />
                 <InteractiveHashtagPulseChart
-                  hashtags={w30.hashtags}
-                  windowLabel={data.meta.windows?.w30?.label || '30 días'}
+                  hashtags={windowSlice?.windowHashtags || w30.hashtags}
+                  windowLabel={windowSlice?.rangeLabel || data.meta.windows?.w30?.label || '30 días'}
                   activeSystem={activeSystem}
                 />
               </div>
@@ -1353,16 +1382,16 @@ export default function SocialListeningApp({ onSwitchModule }) {
             ) : (
               <>
                 {/* Live AI Topics */}
-                {(windowMode === '30d' || !w180 ? w30.aiTopics : w180.aiTopics) && (
+                {w30.aiTopics && (
                   <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
                     <SectionHeader
                       icon={Sparkles}
-                      title={`Tópicos detectados automáticamente (${data.meta.windows?.w30?.label || '30 días'})`}
+                      title={`Tópicos detectados automáticamente (ref. ${data.meta.windows?.w30?.label || '30 días'})`}
                       subtitle="Participación de voz, alcance y polaridad por gran eje temático."
                       badge="Agrupación temática real"
                     />
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                      {(windowMode === '30d' || !w180 ? w30.aiTopics : w180.aiTopics).map((tp) => (
+                      {w30.aiTopics.map((tp) => (
                         <div key={tp.id} className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-3.5 text-xs">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-extrabold text-[#292035]">
