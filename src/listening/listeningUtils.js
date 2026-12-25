@@ -450,10 +450,143 @@ const SYSTEM_CLUSTER_META = {
   },
 };
 
+const EMOTION_META = {
+  joy: { label: 'Alegría', polarity: 'positive' },
+  anticipation: { label: 'Anticipación', polarity: 'positive' },
+  trust: { label: 'Confianza', polarity: 'positive' },
+  surprise: { label: 'Sorpresa', polarity: 'positive' },
+  anger: { label: 'Enojo', polarity: 'negative' },
+  disgust: { label: 'Disgusto', polarity: 'negative' },
+  fear: { label: 'Miedo', polarity: 'negative' },
+  distrust: { label: 'Desconfianza', polarity: 'negative' },
+  sadness: { label: 'Tristeza', polarity: 'negative' },
+  irony: { label: 'Ironía', polarity: 'negative' },
+};
+
+const CORRIDOR_MATCHERS = [
+  { key: 'mixco', match: /mixco/i },
+  { key: 'villanueva', match: /villa nueva/i },
+  { key: 'ejecentral', match: /eje central/i },
+  { key: 'scp', match: /santa catarina/i },
+];
+
+function sumTupleSlice(tuples = [], startIdx, endIdx) {
+  let mentions = 0;
+  let reach = 0;
+  let positive = 0;
+  let negative = 0;
+  for (let i = startIdx; i <= endIdx; i += 1) {
+    const t = tuples[i];
+    if (!t) continue;
+    mentions += t[0] || 0;
+    reach += t[1] || 0;
+    positive += t[2] || 0;
+    negative += t[3] || 0;
+  }
+  return { mentions, reach, positive, negative };
+}
+
+function buildEmotionsSummary(emotionsHist, startIdx, endIdx, rangeLabel = '') {
+  if (!emotionsHist) return null;
+  const rawItems = [];
+  let totalTagged = 0;
+  for (const [key, meta] of Object.entries(EMOTION_META)) {
+    const arr = emotionsHist[key];
+    if (!Array.isArray(arr)) continue;
+    let count = 0;
+    for (let i = startIdx; i <= endIdx; i += 1) {
+      count += arr[i] || 0;
+    }
+    totalTagged += count;
+    rawItems.push({ key, label: meta.label, count, polarity: meta.polarity });
+  }
+  if (totalTagged === 0) return null;
+
+  let posCount = 0;
+  let negCount = 0;
+  const items = rawItems
+    .map((it) => {
+      if (it.polarity === 'positive') posCount += it.count;
+      else negCount += it.count;
+      return {
+        ...it,
+        pct: Number(((it.count / totalTagged) * 100).toFixed(1)),
+      };
+    })
+    .sort((a, b) => b.count - a.count);
+
+  const positiveGroupPct = Number(((posCount / totalTagged) * 100).toFixed(1));
+  const negativeGroupPct = Number(Math.max(0, 100 - positiveGroupPct).toFixed(1));
+  const top1 = items[0];
+  const top2 = items[1];
+  const analyticalNote = top1
+    ? `En ${rangeLabel}, predominó ${top1.label} (${top1.pct}%)${top2 ? ` seguida de ${top2.label} (${top2.pct}%)` : ''}. El bloque favorable suma ${positiveGroupPct}% frente a ${negativeGroupPct}% de fricción.`
+    : '';
+
+  return {
+    totalTagged,
+    positiveGroupPct,
+    negativeGroupPct,
+    items,
+    analyticalNote,
+  };
+}
+
+function buildNarrativesSlice(hist, startIdx, endIdx, baseNarratives = []) {
+  if (!hist?.narratives || !baseNarratives.length) return null;
+  const len = endIdx - startIdx + 1;
+  const midOffset = Math.max(1, Math.floor(len / 2));
+  const h1End = Math.min(endIdx, startIdx + midOffset - 1);
+  const h2Start = Math.min(endIdx, startIdx + midOffset);
+
+  const toTuples = (dailyArr = []) =>
+    dailyArr.map((d) => [d.mentions || 0, d.reach || 0, d.positive || 0, d.negative || 0]);
+
+  const amTuples = toTuples(hist.systems?.AM || []);
+  const mrTuples = toTuples(hist.systems?.MR || []);
+
+  return baseNarratives.map((base) => {
+    const src =
+      base.id === 'T1'
+        ? amTuples
+        : base.id === 'T6'
+        ? mrTuples
+        : hist.narratives[base.id] || [];
+    const totalStats = sumTupleSlice(src, startIdx, endIdx);
+    const q1Stats = sumTupleSlice(src, startIdx, h1End);
+    const q2Stats = sumTupleSlice(src, h2Start, endIdx);
+    const q1 = q1Stats.mentions;
+    const q2 = q2Stats.mentions;
+    const deltaPct =
+      q1 > 0
+        ? Number((((q2 - q1) / q1) * 100).toFixed(1))
+        : q2 > 0
+        ? 100
+        : 0;
+    const total = totalStats.mentions;
+    const posPct = total > 0 ? Number(((totalStats.positive / total) * 100).toFixed(1)) : 0;
+    const negPct = total > 0 ? Number(((totalStats.negative / total) * 100).toFixed(1)) : 0;
+    const netPp = Number((posPct - negPct).toFixed(1));
+    return {
+      ...base,
+      q1,
+      q2,
+      total,
+      reach: totalStats.reach,
+      positive: totalStats.positive,
+      negative: totalStats.negative,
+      posPct,
+      negPct,
+      netPp,
+      deltaPct,
+    };
+  });
+}
+
 /**
  * Slices the 365-day real Brand24 history into the selected time window (7d / 30d / 90d / 180d / 365d / custom),
  * computes comparable previous-window deltas, dynamic AM/TM/MR share, auto-bucketed chart series,
- * dynamic clusters, and structural multi-month insights.
+ * dynamic clusters, platforms, emotions, narratives, territorial corridors, peaks, and multi-month insights.
  */
 export function computeListeningWindow(
   data,
@@ -462,8 +595,11 @@ export function computeListeningWindow(
   const hist = data?.history365d;
   if (!hist?.universe?.length) return null;
 
-  const minDate = hist.from || hist.universe[0].date;
-  const maxDate = hist.to || hist.universe[hist.universe.length - 1].date;
+  const dates = hist.dates?.length === hist.universe.length
+    ? hist.dates
+    : hist.universe.map((d) => d.date);
+  const minDate = hist.from || dates[0];
+  const maxDate = hist.to || dates[dates.length - 1];
 
   let startDate = minDate;
   let endDate = maxDate;
@@ -482,6 +618,25 @@ export function computeListeningWindow(
   const prevEndDate = addDaysIso(startDate, -1);
   const prevStartDate = addDaysIso(prevEndDate, -(dayCount - 1));
   const hasComparableHistory = prevStartDate >= minDate && prevEndDate >= minDate;
+
+  const startIdx = Math.max(0, dates.findIndex((d) => d >= startDate));
+  let endIdx = dates.length - 1;
+  for (let i = dates.length - 1; i >= 0; i -= 1) {
+    if (dates[i] <= endDate) {
+      endIdx = i;
+      break;
+    }
+  }
+  const prevStartIdx = hasComparableHistory ? Math.max(0, dates.findIndex((d) => d >= prevStartDate)) : -1;
+  let prevEndIdx = -1;
+  if (hasComparableHistory) {
+    for (let i = dates.length - 1; i >= 0; i -= 1) {
+      if (dates[i] <= prevEndDate) {
+        prevEndIdx = i;
+        break;
+      }
+    }
+  }
 
   const sliceRange = (arr, fromIso, toIso) =>
     arr.filter((d) => d.date >= fromIso && d.date <= toIso);
@@ -553,6 +708,95 @@ export function computeListeningWindow(
     };
   });
 
+  // Dynamic platforms (all 7 Brand24 channels synced to ANY time window!)
+  let platforms = null;
+  if (hist.platforms) {
+    const basePlatMap = new Map(
+      (data?.window30d?.platforms || []).map((p) => [p.platform, p])
+    );
+    const rawPlats = Object.entries(hist.platforms).map(([platName, tuples]) => {
+      const st = sumTupleSlice(tuples, startIdx, endIdx);
+      const base = basePlatMap.get(platName) || {};
+      return {
+        platform: platName,
+        mentions: st.mentions,
+        reach: st.reach,
+        positive: st.positive,
+        negative: st.negative,
+        positiveRatePct: st.mentions > 0 ? Number(((st.positive / st.mentions) * 100).toFixed(1)) : 0,
+        negativeRatePct: st.mentions > 0 ? Number(((st.negative / st.mentions) * 100).toFixed(1)) : 0,
+        dominantOrigin: base.dominantOrigin || 'Conversación abierta de movilidad',
+        ecosystemRole: base.ecosystemRole || `Canal activo en el monitoreo de movilidad.`,
+      };
+    });
+    const platTotal = rawPlats.reduce((s, p) => s + p.mentions, 0) || 1;
+    platforms = rawPlats
+      .map((p) => ({
+        ...p,
+        sharePct: Number(((p.mentions / platTotal) * 100).toFixed(1)),
+      }))
+      .sort((a, b) => b.mentions - a.mentions);
+  }
+
+  const rangeLabel = formatRangeLabelEs(startDate, endDate);
+  const prevRangeLabel = hasComparableHistory ? formatRangeLabelEs(prevStartDate, prevEndDate) : '';
+
+  // Dynamic 10-emotion footprint + previous comparable window for EmotionRadarChart & Pulse Banner!
+  const emotions = buildEmotionsSummary(hist.emotions, startIdx, endIdx, rangeLabel);
+  const prevEmotions =
+    hasComparableHistory && prevStartIdx >= 0 && prevEndIdx >= prevStartIdx
+      ? buildEmotionsSummary(hist.emotions, prevStartIdx, prevEndIdx, prevRangeLabel)
+      : null;
+
+  // Dynamic 6 Pilar 3 narratives (1st half vs 2nd half of active window + previous window comparison!)
+  const midOffset = Math.max(1, Math.floor((endIdx - startIdx + 1) / 2));
+  const half1EndDate = dates[Math.min(endIdx, startIdx + midOffset - 1)] || endDate;
+  const half2StartDate = dates[Math.min(endIdx, startIdx + midOffset)] || startDate;
+  const half1Label = formatRangeLabelEs(startDate, half1EndDate);
+  const half2Label = formatRangeLabelEs(half2StartDate, endDate);
+
+  const baseNarratives = data?.strategicReport?.pillar3_narrativeTrajectories || [];
+  const narratives = buildNarrativesSlice(hist, startIdx, endIdx, baseNarratives);
+  const prevNarratives =
+    hasComparableHistory && prevStartIdx >= 0 && prevEndIdx >= prevStartIdx
+      ? buildNarrativesSlice(hist, prevStartIdx, prevEndIdx, baseNarratives)
+      : [];
+
+  // Dynamic 4 Pilar 5 territorial corridors
+  let corridors = null;
+  if (hist.corridors && data?.strategicReport?.pillar5_territorialBreakdown?.length) {
+    corridors = data.strategicReport.pillar5_territorialBreakdown.map((base) => {
+      const matcher = CORRIDOR_MATCHERS.find((m) => m.match.test(base.corridor));
+      const tuples = matcher ? hist.corridors[matcher.key] : null;
+      if (!tuples) return base;
+      const st = sumTupleSlice(tuples, startIdx, endIdx);
+      const posPct = st.mentions > 0 ? Number(((st.positive / st.mentions) * 100).toFixed(1)) : 0;
+      const negPct = st.mentions > 0 ? Number(((st.negative / st.mentions) * 100).toFixed(1)) : 0;
+      const ratio = st.positive > 0 ? st.negative / st.positive : st.negative > 0 ? 3 : 1;
+      const sentimentTag =
+        st.mentions === 0
+          ? 'Sin actividad en ventana'
+          : ratio >= 1.6
+          ? `Fricción alta (${(ratio).toFixed(1)}:1 neg/pos)`
+          : posPct - negPct >= 2
+          ? 'Balance favorable / apoyo'
+          : negPct - posPct >= 1.5
+          ? 'Tensión por obras y tráfico'
+          : 'Equilibrado / Técnico';
+      return {
+        ...base,
+        mentions: st.mentions,
+        reach: st.reach,
+        positive: st.positive,
+        negative: st.negative,
+        neutral: Math.max(0, st.mentions - st.positive - st.negative),
+        posPct,
+        negPct,
+        sentimentTag,
+      };
+    });
+  }
+
   // Dynamic clusters/hashtags for InteractiveClusterConstellation & InteractiveHashtagPulseChart
   const windowHashtags = ['TG', 'TM', 'AM', 'MR'].map((code) => {
     const meta = SYSTEM_CLUSTER_META[code];
@@ -564,6 +808,7 @@ export function computeListeningWindow(
       query: meta.query,
       color: meta.color,
       role: meta.role,
+      narrative: meta.role,
       total: s.mentions,
       reach: s.reach,
       positive: s.positive,
@@ -634,7 +879,6 @@ export function computeListeningWindow(
   }
 
   const activeSummary = activeSystem !== 'ALL' && systems[activeSystem] ? systems[activeSystem] : universeSummary;
-
   const isDefault30d = periodDays === 30 && endDate === maxDate;
   const periodLabel =
     periodDays === 365
@@ -643,28 +887,73 @@ export function computeListeningWindow(
       ? `${dayCount} días`
       : `${dayCount}d`;
 
+  // Dynamic Top 5 Peak Coyunturas inside [startDate..endDate], enriched with curated editorial notes when a date matches!
+  const crossYear = startDate.slice(0, 4) !== endDate.slice(0, 4);
+  const curatedByDate = new Map(
+    (data?.strategicReport?.pillar2_sentimentEvents || []).map((ev) => [ev.date, ev])
+  );
+  const p2Events = [...(activeSummary.dailySeries || [])]
+    .sort((a, b) => (b.mentions || 0) - (a.mentions || 0))
+    .slice(0, 5)
+    .map((d, idx) => {
+      const mrOnDay = mrByDate.get(d.date)?.mentions || 0;
+      const pos = d.positive || 0;
+      const neg = d.negative || 0;
+      const net = pos - neg;
+      const curated = activeSystem === 'ALL' ? curatedByDate.get(d.date) : null;
+      return {
+        date: d.date,
+        shortDate: formatDateShortEs(d.date, crossYear),
+        mentions: d.mentions || 0,
+        directMentions: activeSystem === 'ALL' ? mrOnDay : d.mentions || 0,
+        reach: d.reach || 0,
+        positive: pos,
+        negative: neg,
+        title: curated?.title || `Pico #${idx + 1} · ${formatInt(d.mentions || 0)} menciones`,
+        driver:
+          curated?.driver ||
+          `Alcance del día: ${formatReach(d.reach || 0)}. Balance real: +${formatInt(pos)} a favor y −${formatInt(neg)} en contra${activeSystem === 'ALL' ? ` (${mrOnDay} menc. directas MetroRiel)` : ''}.`,
+        tone:
+          curated?.tone ||
+          (net > 0
+            ? `Predomina apoyo (+${net})`
+            : net < 0
+            ? `Predomina crítica (${net})`
+            : 'Equilibrado / informativo'),
+      };
+    });
+
   return {
     minDate,
     maxDate,
     startDate,
     endDate,
     dayCount,
-    rangeLabel: formatRangeLabelEs(startDate, endDate),
+    rangeLabel,
     prevStartDate,
     prevEndDate,
-    prevRangeLabel: hasComparableHistory ? formatRangeLabelEs(prevStartDate, prevEndDate) : '',
+    prevRangeLabel,
     hasComparableHistory,
     periodDays,
     periodLabel,
     isDefault30d,
     granularity,
     autoGranularity,
+    half1Label,
+    half2Label,
     universe: universeSummary,
     systems,
     active: activeSummary,
     sovSystems,
     triTotalMentions,
     triTotalReach,
+    platforms,
+    emotions,
+    prevEmotions,
+    narratives,
+    prevNarratives,
+    corridors,
+    p2Events,
     windowHashtags,
     structuralInsight,
   };

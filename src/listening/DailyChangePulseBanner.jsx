@@ -158,8 +158,15 @@ export default function DailyChangePulseBanner({
           },
         ];
 
-    // 3. Dominant emotion & biggest emotional change (with face!)
-    const activeEmotionsObj = sysProfile?.emotions || w30.emotions;
+    // 3. Dominant emotion & biggest emotional change (100% synced to active time window when ALL!)
+    const activeEmotionsObj =
+      activeSystem === 'ALL'
+        ? windowSlice?.emotions || w30.emotions
+        : sysProfile?.emotions || w30.emotions;
+    const prevEmotionsObj =
+      activeSystem === 'ALL'
+        ? windowSlice?.prevEmotions || (windowSlice?.isDefault30d ? prevCut?.emotions : null)
+        : null;
     const dominantEmotionRaw = activeEmotionsObj?.items?.[0] || null;
     const dominantEmotion = dominantEmotionRaw
       ? {
@@ -169,9 +176,9 @@ export default function DailyChangePulseBanner({
       : null;
 
     let topEmotionMover = null;
-    if (activeSystem === 'ALL' && latestCut?.emotions?.items && prevCut?.emotions?.items) {
-      const prevMap = new Map(prevCut.emotions.items.map((e) => [e.key, e]));
-      for (const em of latestCut.emotions.items) {
+    if (activeSystem === 'ALL' && activeEmotionsObj?.items && prevEmotionsObj?.items) {
+      const prevMap = new Map(prevEmotionsObj.items.map((e) => [e.key, e]));
+      for (const em of activeEmotionsObj.items) {
         const pEm = prevMap.get(em.key);
         if (!pEm) continue;
         const diff = Number((em.pct - pEm.pct).toFixed(1));
@@ -186,7 +193,7 @@ export default function DailyChangePulseBanner({
       }
     }
 
-    // 4. Biggest topic shift (using real readable topic names — ZERO T1..T6!)
+    // 4. Biggest topic shift (100% synced to active time window when ALL — ZERO T1..T6!)
     const fullNameMap = new Map(p3Full.map((n) => [n.id, n.shortName || n.name]));
     let topTopicMover = null;
     if (sysProfile?.narratives?.length) {
@@ -202,6 +209,24 @@ export default function DailyChangePulseBanner({
           change: top.deltaPct || 0,
           flippedUp: (top.deltaPct || 0) > 0,
         };
+      }
+    } else if (windowSlice?.narratives?.length) {
+      const prevNMap = new Map((windowSlice.prevNarratives || []).map((n) => [n.id, n]));
+      for (const n of windowSlice.narratives) {
+        const pn = prevNMap.get(n.id);
+        const change = pn ? Number((n.deltaPct - pn.deltaPct).toFixed(1)) : n.deltaPct;
+        const flippedUp = pn ? pn.deltaPct <= 0 && n.deltaPct > 0 : n.deltaPct > 10;
+        const score = Math.abs(change) + (flippedUp ? 10 : 0);
+        if (!topTopicMover || score > topTopicMover.score) {
+          topTopicMover = {
+            ...n,
+            readableName: n.shortName || fullNameMap.get(n.id) || n.name,
+            prevDeltaPct: pn ? pn.deltaPct : null,
+            change,
+            flippedUp,
+            score,
+          };
+        }
       }
     } else if (latestCut?.narratives && prevCut?.narratives) {
       const prevNMap = new Map(prevCut.narratives.map((n) => [n.id, n]));
@@ -338,7 +363,7 @@ export default function DailyChangePulseBanner({
           </div>
         </div>
 
-        {availablePrevCuts.length > 0 && (
+        {!windowSlice && availablePrevCuts.length > 0 && (
           <div className="flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 text-[11px] font-bold ring-1 ring-white/15">
             <Radio className="h-3.5 w-3.5 text-cyan-300" />
             <span className="text-purple-200">Comparar con:</span>
@@ -519,7 +544,7 @@ export default function DailyChangePulseBanner({
               <div className="mt-0.5 text-[11px] text-[#635C72]">
                 {topTopicMover.prevDeltaPct !== null ? (
                   <>
-                    Pasó de{' '}
+                    Ritmo pasó de{' '}
                     <strong>
                       {topTopicMover.prevDeltaPct > 0 ? `+${topTopicMover.prevDeltaPct}%` : `${topTopicMover.prevDeltaPct}%`}
                     </strong>{' '}
@@ -527,15 +552,16 @@ export default function DailyChangePulseBanner({
                     <strong>
                       {topTopicMover.deltaPct > 0 ? `+${topTopicMover.deltaPct}%` : `${topTopicMover.deltaPct}%`}
                     </strong>{' '}
-                    en la última quincena ({formatInt(topTopicMover.total)} menciones).
+                    en la 2ª mitad ({formatInt(topTopicMover.total)} menc.).
                   </>
                 ) : (
                   <>
-                    {sysMeta.short}: varió{' '}
+                    {activeSystem === 'ALL' && windowSlice ? `${windowSlice.periodLabel}: ` : `${sysMeta.short}: `}
+                    varió{' '}
                     <strong>
                       {topTopicMover.deltaPct > 0 ? `+${topTopicMover.deltaPct}%` : `${topTopicMover.deltaPct}%`}
                     </strong>{' '}
-                    en la 2ª quincena ({formatInt(topTopicMover.total)} menciones).
+                    en la 2ª mitad ({formatInt(topTopicMover.total)} menc.).
                   </>
                 )}
               </div>

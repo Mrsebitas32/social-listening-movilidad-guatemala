@@ -482,7 +482,11 @@ export default function SocialListeningApp({ onSwitchModule }) {
       })()
     : null;
 
-  const activeEmotions = activeSysProfile?.emotions || w30.emotions;
+  const activeAllPlatforms = windowSlice?.platforms || w30.platforms || [];
+  const activeEmotions =
+    activeSystem !== 'ALL' && activeSysProfile?.emotions
+      ? activeSysProfile.emotions
+      : windowSlice?.emotions || w30.emotions;
   const activeEmotionsBars = (activeEmotions?.items || []).map((item) => {
     const face = getEmotionFace(item.key, item.label);
     return {
@@ -493,7 +497,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
 
   const activePlatformsForSources = activeSysProfile?.sources?.length
     ? activeSysProfile.sources.map((s) => {
-        const baseMatch = (w30.platforms || []).find(
+        const baseMatch = activeAllPlatforms.find(
           (p) =>
             p.platform === s.platform ||
             (p.platform === 'News' && s.platform === 'Noticias')
@@ -509,7 +513,11 @@ export default function SocialListeningApp({ onSwitchModule }) {
             `Concentra el ${s.sharePct}% de las menciones de ${activeSysProfile.shortName}.`,
         };
       })
-    : w30.platforms || [];
+    : activeAllPlatforms;
+
+  const mostCriticalPlatInWindow = [...activeAllPlatforms].sort(
+    (a, b) => (b.negativeRatePct || 0) - (a.negativeRatePct || 0)
+  )[0];
 
   const filteredEpisodes = (() => {
     const activeDyn = windowSlice?.active;
@@ -1028,9 +1036,9 @@ export default function SocialListeningApp({ onSwitchModule }) {
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-6">
                 <SectionHeader
                   icon={HeartPulse}
-                  title={`Emociones predominantes · ${activeSysMeta.short} (30d)`}
+                  title={`Emociones predominantes · ${activeSysMeta.short} (${activeSystem === 'ALL' ? (windowSlice?.periodLabel || '30d') : 'ref. 30d'})`}
                   subtitle={`Balance emocional interactivo (${formatInt(activeEmotions.totalTagged || 0)} etiquetas) — pasa o toca cada emoción`}
-                  badge={activeSystem === 'ALL' ? (data.meta.windows?.w30?.label || '30 días') : activeSysMeta.short}
+                  badge={activeSystem === 'ALL' ? (windowSlice?.rangeLabel || data.meta.windows?.w30?.label || '30 días') : activeSysMeta.short}
                 />
                 <InteractiveEmotionBars emotions={activeEmotions} systemCode={activeSystem} />
                 {activeEmotions.analyticalNote && (
@@ -1041,8 +1049,12 @@ export default function SocialListeningApp({ onSwitchModule }) {
                 <div className="mt-4">
                   <EmotionRadarChart
                     emotions={activeEmotions}
-                    prevEmotions={activeSystem === 'ALL' ? (prevCut?.emotions || null) : null}
-                    prevCutLabel={prevCutShort}
+                    prevEmotions={
+                      activeSystem === 'ALL'
+                        ? windowSlice?.prevEmotions || (windowSlice?.isDefault30d ? prevCut?.emotions : null)
+                        : null
+                    }
+                    prevCutLabel={windowSlice?.prevRangeLabel || prevCutShort}
                     systemCode={activeSystem}
                   />
                 </div>
@@ -1087,21 +1099,25 @@ export default function SocialListeningApp({ onSwitchModule }) {
                     <InteractiveChannelSpotlight
                       systemCode={activeSystem}
                       systemProfile={activeSysProfile}
-                      allPlatforms={w30.platforms || []}
+                      allPlatforms={activeAllPlatforms}
                     />
                   </>
                 ) : (
                   <>
                     <SectionHeader
                       icon={ShieldAlert}
-                      title="Tasa de negatividad por plataforma (30d)"
-                      subtitle={w30.summary.mostCriticalPlatform?.detail || 'Comparativa interactiva de polarización por red social.'}
-                      badge="Polarización por canal"
+                      title={`Tasa de negatividad por plataforma (${windowSlice?.periodLabel || '30d'})`}
+                      subtitle={
+                        mostCriticalPlatInWindow
+                          ? `${mostCriticalPlatInWindow.platform === 'News' ? 'Noticias' : mostCriticalPlatInWindow.platform} concentra la mayor tasa crítica (${mostCriticalPlatInWindow.negativeRatePct}% neg. en ${windowSlice?.rangeLabel || '30d'}).`
+                          : w30.summary.mostCriticalPlatform?.detail || 'Comparativa interactiva de polarización por red social.'
+                      }
+                      badge={windowSlice?.rangeLabel || 'Polarización por canal'}
                     />
                     <InteractiveActorSentimentChart
                       systemCode="ALL"
                       systemProfile={null}
-                      platforms={w30.platforms || []}
+                      platforms={activeAllPlatforms}
                     />
 
                     {/* Scope Split */}
@@ -1381,6 +1397,77 @@ export default function SocialListeningApp({ onSwitchModule }) {
               </>
             ) : (
               <>
+                {/* Dynamic 6 Narrative Axes synced to 7d / 30d / 90d / 180d / 1 año / Fechas */}
+                {windowSlice?.narratives?.length > 0 && (
+                  <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
+                    <SectionHeader
+                      icon={TrendingUp}
+                      title={`Evolución de los 6 ejes narrativos (${windowSlice.rangeLabel})`}
+                      subtitle={`Volumen real y cambio entre 1ª mitad (${windowSlice.half1Label}) y 2ª mitad (${windowSlice.half2Label}) en la ventana seleccionada.`}
+                      badge={`${windowSlice.periodLabel} · Brand24 real`}
+                    />
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                      <div className="min-w-0 lg:col-span-5">
+                        <div className="h-[310px] w-full">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <BarChart
+                              data={windowSlice.narratives.map((n) => ({
+                                ...n,
+                                label: n.shortName || n.name,
+                              }))}
+                              layout="vertical"
+                              margin={{ top: 8, right: 20, left: 10, bottom: 8 }}
+                            >
+                              <CartesianGrid strokeDasharray="3 3" stroke="#E5E0EB" horizontal={false} />
+                              <XAxis type="number" tick={{ fontSize: 11, fill: '#635C72' }} />
+                              <YAxis
+                                type="category"
+                                dataKey="label"
+                                width={125}
+                                tick={{ fontSize: 11, fontWeight: 700, fill: '#292035' }}
+                              />
+                              <Tooltip formatter={(val, name) => [`${formatInt(val)} menciones`, name]} />
+                              <Bar dataKey="q1" name={`1ª mitad (${windowSlice.half1Label})`} fill="#CBD5E1" radius={[0, 4, 4, 0]} />
+                              <Bar dataKey="q2" name={`2ª mitad (${windowSlice.half2Label})`} fill="#682C7C" radius={[0, 4, 4, 0]} />
+                            </BarChart>
+                          </ResponsiveContainer>
+                        </div>
+                      </div>
+                      <div className="min-w-0 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-7">
+                        {windowSlice.narratives.map((n) => (
+                          <div
+                            key={n.id}
+                            className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-3 text-xs"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="font-extrabold text-[#292035]">{n.shortName || n.name}</span>
+                              <span
+                                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                                  n.deltaPct >= 0
+                                    ? 'bg-amber-100 text-amber-900'
+                                    : 'bg-slate-100 text-slate-700'
+                                }`}
+                              >
+                                {n.deltaPct >= 0 ? `+${n.deltaPct}%` : `${n.deltaPct}%`}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[11px] leading-snug text-[#635C72]">{n.name}</p>
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold">
+                              <span className="text-[#292035]">
+                                {formatInt(n.total)} menc. ({formatInt(n.q1)} → {formatInt(n.q2)})
+                              </span>
+                              <span>
+                                <strong className="text-emerald-700">+{n.posPct}%</strong> ·{' '}
+                                <strong className="text-rose-700">−{n.negPct}%</strong>
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Live AI Topics */}
                 {w30.aiTopics && (
                   <div className="rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs">
@@ -1577,13 +1664,13 @@ export default function SocialListeningApp({ onSwitchModule }) {
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-5">
                 <SectionHeader
                   icon={Globe2}
-                  title={`Distribución por plataforma · ${activeSysMeta.short} (30d)`}
+                  title={`Distribución por plataforma · ${activeSysMeta.short} (${activeSystem === 'ALL' ? (windowSlice?.periodLabel || '30d') : 'ref. 30d'})`}
                   subtitle={
                     activeSysProfile
-                      ? `Menciones reales de ${activeSysProfile.name} por red social (${activePlatformsForSources.length} canales).`
-                      : `Comparativa completa de ${w30.platforms.length} canales en conversación abierta (${data.meta.windows?.w30?.label || 'corte actual'}).`
+                      ? `Menciones reales de ${activeSysProfile.name} por red social (${activePlatformsForSources.length} canales · corte ref. 30d).`
+                      : `Comparativa completa de ${activeAllPlatforms.length} canales en conversación abierta (${windowSlice?.rangeLabel || data.meta.windows?.w30?.label || 'corte actual'}).`
                   }
-                  badge={activeSysProfile ? activeSysMeta.code : undefined}
+                  badge={activeSysProfile ? activeSysMeta.code : windowSlice?.periodLabel || '30d'}
                 />
                 <InteractivePlatformDonut
                   platforms={activePlatformsForSources}
@@ -1631,9 +1718,9 @@ export default function SocialListeningApp({ onSwitchModule }) {
               </div>
             </div>
 
-            {/* Channel Matrix sensitive to Todos / AM / TM / MR */}
+            {/* Channel Matrix sensitive to Todos / AM / TM / MR + 7d..365d */}
             <ChannelPolarityMatrixChart
-              platforms={w30.platforms || []}
+              platforms={activeAllPlatforms}
               systemCode={activeSystem}
               systemProfile={activeSysProfile}
             />
@@ -1761,16 +1848,16 @@ export default function SocialListeningApp({ onSwitchModule }) {
         {/* ==================== 6: PALABRAS CLAVE Y LAS 12 BÚSQUEDAS ==================== */}
         {section === 'queries' && (
           <div className="space-y-5">
-            {w30.hashtags?.length > 0 && (
+            {(windowSlice?.windowHashtags?.length > 0 || w30.hashtags?.length > 0) && (
               <>
                 <InteractiveHashtagPulseChart
-                  hashtags={w30.hashtags}
-                  windowLabel={data.meta.windows?.w30?.label || '30 días'}
+                  hashtags={windowSlice?.windowHashtags || w30.hashtags}
+                  windowLabel={windowSlice?.rangeLabel || data.meta.windows?.w30?.label || '30 días'}
                 />
                 <InteractiveClusterConstellation
-                  hashtags={w30.hashtags}
-                  totalUniverse={w30.summary.totalMentions}
-                  prevCutLabel={prevCutShort}
+                  hashtags={windowSlice?.windowHashtags || w30.hashtags}
+                  totalUniverse={windowSlice?.universe?.mentions ?? w30.summary.totalMentions}
+                  prevCutLabel={windowSlice?.prevRangeLabel || prevCutShort}
                 />
               </>
             )}
@@ -1780,34 +1867,34 @@ export default function SocialListeningApp({ onSwitchModule }) {
               <div className="min-w-0 rounded-2xl border border-[#E5E0EB] bg-white p-5 shadow-xs lg:col-span-5">
                 <SectionHeader
                   icon={Hash}
-                  title="Hashtags y términos detectados (30 días)"
-                  subtitle="Principales ejes por volumen y balance positivo/negativo en el periodo."
-                  badge="Indicadores temáticos"
+                  title={`Hashtags y términos detectados (${windowSlice?.periodLabel || '30 días'})`}
+                  subtitle={`Principales ejes por volumen y balance positivo/negativo en ${windowSlice?.rangeLabel || 'el periodo'}.`}
+                  badge={windowSlice?.periodLabel || 'Indicadores temáticos'}
                 />
                 <div className="space-y-2 text-xs">
-                  {w30.hashtags.map((h) => (
+                  {(windowSlice?.windowHashtags || w30.hashtags).map((h) => (
                     <div
                       key={h.tag}
                       className="flex items-center justify-between gap-2 rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 px-3 py-2"
                     >
                       <div>
                         <div className="font-extrabold text-[#682C7C]">{h.tag}</div>
-                        <div className="text-[11px] text-[#635C72]">{h.narrative}</div>
+                        <div className="text-[11px] text-[#635C72]">{h.narrative || h.role}</div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5 text-[11px] font-bold">
                         {h.total !== null && (
                           <span className="rounded-full bg-white px-2 py-0.5 ring-1 ring-[#E5E0EB]">
-                            {h.total}
+                            {formatInt(h.total)}
                           </span>
                         )}
                         {h.positive !== null && (
                           <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
-                            +{h.positive}
+                            +{formatInt(h.positive)}
                           </span>
                         )}
                         {h.negative !== null && (
                           <span className="rounded-full bg-rose-50 px-2 py-0.5 text-rose-700">
-                            -{h.negative}
+                            -{formatInt(h.negative)}
                           </span>
                         )}
                       </div>
@@ -2032,6 +2119,24 @@ export default function SocialListeningApp({ onSwitchModule }) {
                         Balance del día: <strong className="text-emerald-700">+{pk.positive || 0} positivas</strong> vs.{' '}
                         <strong className="text-rose-700">−{pk.negative || 0} negativas</strong>.
                       </p>
+                    </div>
+                  ))}
+                </div>
+              ) : windowSlice && !windowSlice.isDefault30d && windowSlice.p2Events?.length ? (
+                <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                  {windowSlice.p2Events.slice(0, 3).map((ev) => (
+                    <div
+                      key={ev.date}
+                      className="rounded-xl border border-[#682C7C]/25 bg-[#682C7C]/5 p-3.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-extrabold text-[#682C7C]">{ev.shortDate}</span>
+                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#008991] ring-1 ring-[#E5E0EB]">
+                          {formatInt(ev.mentions)} men. · {formatReach(ev.reach)} alc.
+                        </span>
+                      </div>
+                      <h3 className="mt-1.5 font-bold text-[#292035]">{ev.title}</h3>
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#635C72]">{ev.driver}</p>
                     </div>
                   ))}
                 </div>

@@ -512,6 +512,7 @@ export function NarrativeMomentumMatrixChart({
   prevNarratives = [],
   prevCutLabel = '',
   currentCutLabel = '',
+  periodLabel = '30d',
   activeId = null,
   onHoverId,
 }) {
@@ -613,7 +614,7 @@ export function NarrativeMomentumMatrixChart({
             {showTrails ? `✓ Evolución ${prevCutLabel} → ${currentCutLabel}` : `Ver evolución vs ${prevCutLabel}`}
           </button>
         ) : (
-          <span className="text-[10px] font-bold text-[#635C72]">Tamaño = menciones 30d</span>
+          <span className="text-[10px] font-bold text-[#635C72]">Tamaño = menciones ({periodLabel})</span>
         )}
       </div>
 
@@ -791,7 +792,7 @@ export function NarrativeMomentumMatrixChart({
             <div className="font-extrabold text-cyan-200">{hoveredPoint.name}</div>
             <div className="mt-1.5 space-y-1 text-[11px] tabular-nums">
               <div className="flex items-center justify-between">
-                <span className="text-purple-200">Cambio última quincena:</span>
+                <span className="text-purple-200">Cambio 2ª mitad:</span>
                 <strong>
                   {hoveredPoint.deltaPct > 0 ? `+${hoveredPoint.deltaPct}%` : `${hoveredPoint.deltaPct}%`}
                 </strong>
@@ -804,7 +805,7 @@ export function NarrativeMomentumMatrixChart({
                 </span>
               </div>
               <div className="flex items-center justify-between border-t border-white/15 pt-1">
-                <span className="text-purple-200">Menciones (30d):</span>
+                <span className="text-purple-200">Menciones ({periodLabel}):</span>
                 <strong>
                   {formatInt(hoveredPoint.total)} ({hoveredPoint.q1} → {hoveredPoint.q2})
                 </strong>
@@ -1115,6 +1116,8 @@ export function MetroCorridorGeoMap({
     },
   ];
 
+  const maxCorridorMentions = Math.max(...corridors.map((c) => c.mentions || 0), 1);
+
   const enriched = nodes.map((n, idx) => {
     const foundIdx = corridors.findIndex((c) => c.corridor.includes(n.matchKey));
     const item = foundIdx >= 0 ? corridors[foundIdx] : corridors[idx] || {};
@@ -1127,7 +1130,7 @@ export function MetroCorridorGeoMap({
     const neuPct = Math.max(0, 100 - posPct - negPct);
     const opTotal = pos + neg;
     const posOpPct = opTotal > 0 ? (pos / opTotal) * 100 : 50;
-    const r = Math.max(24, Math.min(38, 22 + Math.sqrt(mentions) * 0.72));
+    const r = Math.max(23, Math.min(39, 23 + Math.sqrt(mentions / maxCorridorMentions) * 16));
     const relevantToSystem = systemCode === 'ALL' || n.systems.includes(systemCode);
     return {
       ...n,
@@ -1281,11 +1284,11 @@ export function MetroCorridorGeoMap({
                 x={node.cx}
                 y={node.cy + 1}
                 textAnchor="middle"
-                fontSize="10.5"
+                fontSize={node.data.mentions >= 1000 ? '9' : '10.5'}
                 fontWeight="900"
                 fill="#FFFFFF"
               >
-                {node.data.mentions ?? 0}
+                {formatInt(node.data.mentions ?? 0)}
               </text>
               <text
                 x={node.cx}

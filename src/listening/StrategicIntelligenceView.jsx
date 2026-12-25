@@ -136,10 +136,21 @@ export default function StrategicIntelligenceView({
   const activeSysProfile = activeSystem !== 'ALL' ? systemsByCode[activeSystem] || null : null;
   const activeSysMeta = SYSTEM_META[activeSystem] || SYSTEM_META.ALL;
 
-  const q1Label = data?.meta?.windows?.w30?.q1Label || '1ª quincena';
-  const q2Label = data?.meta?.windows?.w30?.q2Label || '2ª quincena';
+  const q1Label =
+    activeSystem === 'ALL' && windowSlice?.half1Label
+      ? windowSlice.half1Label
+      : data?.meta?.windows?.w30?.q1Label || '1ª mitad';
+  const q2Label =
+    activeSystem === 'ALL' && windowSlice?.half2Label
+      ? windowSlice.half2Label
+      : data?.meta?.windows?.w30?.q2Label || '2ª mitad';
   const prevCutShort = fmtCut(prevCut?.cutDate);
   const currentCutShort = fmtCut(data?.meta?.windows?.w30?.cutDate) || 'hoy';
+  const dynPrevLabel =
+    activeSystem === 'ALL' && windowSlice?.prevRangeLabel ? windowSlice.prevRangeLabel : prevCutShort;
+  const dynCurrLabel =
+    activeSystem === 'ALL' && windowSlice?.rangeLabel ? windowSlice.rangeLabel : currentCutShort;
+  const dynPeriodLabel = activeSystem === 'ALL' ? windowSlice?.periodLabel || '30d' : '30d';
 
   const {
     pillar1_shareOfVoice: p1,
@@ -216,14 +227,30 @@ export default function StrategicIntelligenceView({
   const activeEmotions =
     activeSystem !== 'ALL' && activeSysProfile?.emotions
       ? activeSysProfile.emotions
-      : w30.emotions;
+      : windowSlice?.emotions || w30.emotions;
+  const activePrevEmotions =
+    activeSystem === 'ALL'
+      ? windowSlice?.prevEmotions || (windowSlice?.isDefault30d ? prevCut?.emotions : null)
+      : null;
+  const activeP2Events =
+    windowSlice?.p2Events?.length > 0 ? windowSlice.p2Events : p2Events;
 
-  // ---------- PILAR 3 DATA (Sensitive to Todos / AM / TM / MR — ZERO T1..T6!) ----------
+  // ---------- PILAR 3 DATA (Synced to 7d..365d when ALL + Sensitive to AM / TM / MR — ZERO T1..T6!) ----------
   const activeNarratives =
     activeSystem !== 'ALL' && activeSysProfile?.narratives?.length
       ? activeSysProfile.narratives
+      : windowSlice?.narratives?.length
+      ? windowSlice.narratives
       : p3All;
-  const prevNarrativeMap = new Map((prevCut?.narratives || []).map((n) => [n.id, n]));
+  const activePrevNarratives =
+    activeSystem === 'ALL'
+      ? windowSlice?.prevNarratives?.length
+        ? windowSlice.prevNarratives
+        : windowSlice?.isDefault30d
+        ? prevCut?.narratives || []
+        : []
+      : [];
+  const prevNarrativeMap = new Map(activePrevNarratives.map((n) => [n.id, n]));
   const trajectoryChartData = activeNarratives.map((n) => ({
     id: n.id,
     label: n.shortName || (n.name.length > 22 ? `${n.name.slice(0, 22)}…` : n.name),
@@ -264,8 +291,9 @@ export default function StrategicIntelligenceView({
       ? dedupAllAuthors
       : p4All?.topAuthorsSample || w30.topAuthors || [];
 
-  // ---------- PILAR 5 DATA ----------
-  const territoryChartData = p5.map((t) => ({
+  // ---------- PILAR 5 DATA (Synced to 7d..365d!) ----------
+  const activeCorridors = windowSlice?.corridors?.length ? windowSlice.corridors : p5;
+  const territoryChartData = activeCorridors.map((t) => ({
     shortName: t.corridor.split('·')[0].trim(),
     corridor: t.corridor,
     mentions: t.mentions,
@@ -603,7 +631,7 @@ export default function StrategicIntelligenceView({
             <SystemFilterPills value={activeSystem} onChange={setSystem} compact />
           </div>
           <ChannelPolarityMatrixChart
-            platforms={w30.platforms || []}
+            platforms={windowSlice?.platforms || w30.platforms || []}
             systemCode={activeSystem}
             systemProfile={activeSysProfile}
           />
@@ -617,7 +645,7 @@ export default function StrategicIntelligenceView({
           tag="Pulso Emocional y Coyuntura"
           icon={TrendingUp}
           title={`Sentimiento ${granularityLabel} y Emociones · ${activeSysMeta.short}`}
-          subtitle={`Menciones a favor (verde hacia arriba) y en contra (rojo hacia abajo) en ${windowSlice?.rangeLabel || 'los últimos 30 días'}. La huella emocional muestra el corte de referencia 30d.`}
+          subtitle={`Menciones a favor (verde hacia arriba), en contra (rojo hacia abajo) y huella emocional real en ${windowSlice?.rangeLabel || 'los últimos 30 días'}${activeSystem !== 'ALL' ? ' (huella emocional en corte ref. 30d para sistema individual)' : ''}.`}
           rightControl={<SystemFilterPills value={activeSystem} onChange={setSystem} compact />}
         />
 
@@ -672,22 +700,30 @@ export default function StrategicIntelligenceView({
               </ResponsiveContainer>
             </div>
             <p className="mt-1.5 text-[10px] font-semibold text-[#635C72]">
-              Líneas verticales punteadas marcan coyunturas clave: <strong>09 dic</strong> (pico vial y costos) y <strong>16 dic</strong> (debate presupuestario).
+              {!windowSlice || windowSlice.isDefault30d ? (
+                <>
+                  Líneas verticales punteadas marcan coyunturas clave: <strong>09 dic</strong> (pico vial y costos) y <strong>16 dic</strong> (debate presupuestario).
+                </>
+              ) : (
+                <>
+                  Ventana activa: <strong>{windowSlice.rangeLabel}</strong> ({windowSlice.dayCount} días · agrupación {granularityLabel}).
+                </>
+              )}
             </p>
           </div>
 
           <div className="min-w-0 lg:col-span-5">
             <EmotionRadarChart
               emotions={activeEmotions}
-              prevEmotions={prevCut?.emotions || null}
-              prevCutLabel={prevCutShort}
+              prevEmotions={activePrevEmotions}
+              prevCutLabel={dynPrevLabel}
               systemCode={activeSystem}
             />
           </div>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {p2Events.map((ev) => (
+          {activeP2Events.map((ev) => (
             <div
               key={ev.date}
               className="rounded-xl border border-[#E5E0EB] bg-[#F7F6FA]/70 p-3 text-xs"
@@ -695,7 +731,7 @@ export default function StrategicIntelligenceView({
               <div className="flex items-center justify-between gap-1">
                 <span className="font-extrabold text-[#682C7C]">{ev.shortDate}</span>
                 <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#008991] ring-1 ring-[#E5E0EB]">
-                  {ev.directMentions} dir.
+                  {activeSystem === 'ALL' ? `${ev.directMentions} dir.` : `${formatInt(ev.mentions || ev.directMentions)} menc.`}
                 </span>
               </div>
               <h3 className="mt-1.5 font-bold text-[#292035]">{ev.title}</h3>
@@ -713,7 +749,7 @@ export default function StrategicIntelligenceView({
           tag="Temas en Evolución"
           icon={Flame}
           title={`Principales Temas que Mueven la Conversación · ${activeSysMeta.short}`}
-          subtitle={`Comparación real entre la 1ª quincena (${q1Label}) y la 2ª quincena (${q2Label}) para detectar qué temas están ganando fuerza o generando fricción.`}
+          subtitle={`Comparación real entre la 1ª mitad (${q1Label}) y la 2ª mitad (${q2Label}) para detectar qué temas están ganando fuerza o generando fricción.`}
           rightControl={
             <div className="flex flex-wrap items-center gap-2">
               <SystemFilterPills value={activeSystem} onChange={setSystem} compact />
@@ -738,7 +774,7 @@ export default function StrategicIntelligenceView({
                       : 'text-[#635C72] hover:text-[#292035]'
                   }`}
                 >
-                  1ª vs 2ª Quincena
+                  1ª vs 2ª Mitad
                 </button>
               </div>
             </div>
@@ -750,9 +786,10 @@ export default function StrategicIntelligenceView({
             {narrativeView === 'quadrant' ? (
               <NarrativeMomentumMatrixChart
                 narratives={activeNarratives}
-                prevNarratives={prevCut?.narratives || []}
-                prevCutLabel={prevCutShort}
-                currentCutLabel={currentCutShort}
+                prevNarratives={activePrevNarratives}
+                prevCutLabel={dynPrevLabel}
+                currentCutLabel={dynCurrLabel}
+                periodLabel={dynPeriodLabel}
                 activeId={hoveredNarrativeId}
                 onHoverId={setHoveredNarrativeId}
               />
@@ -776,8 +813,8 @@ export default function StrategicIntelligenceView({
                       formatter={(val, name) => [`${formatInt(val)} menciones`, name]}
                       labelFormatter={(lbl) => trajectoryChartData.find((x) => x.label === lbl)?.fullName || lbl}
                     />
-                    <Bar dataKey="q1" name={`1ª quincena (${q1Label})`} fill="#94A3B8" radius={[0, 4, 4, 0]} />
-                    <Bar dataKey="q2" name={`2ª quincena (${q2Label})`} fill={activeSysMeta.color} radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="q1" name={`1ª mitad (${q1Label})`} fill="#94A3B8" radius={[0, 4, 4, 0]} />
+                    <Bar dataKey="q2" name={`2ª mitad (${q2Label})`} fill={activeSysMeta.color} radius={[0, 4, 4, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -841,7 +878,7 @@ export default function StrategicIntelligenceView({
                   <p className="mt-1.5 text-[11px] leading-relaxed text-[#635C72]">{n.story}</p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-1 border-t border-[#E5E0EB]/80 pt-2 text-[10px] font-semibold">
                     <span className="text-[#292035]">
-                      {n.q1} → {n.q2} menc. (<strong>{formatInt(n.total)}</strong> en 30d)
+                      {formatInt(n.q1)} → {formatInt(n.q2)} menc. (<strong>{formatInt(n.total)}</strong> en {dynPeriodLabel})
                     </span>
                     <span>
                       <strong className="text-emerald-700">+{n.posPct}%</strong> ·{' '}
@@ -850,7 +887,7 @@ export default function StrategicIntelligenceView({
                   </div>
                   {prevN && (
                     <div className="mt-1 text-[10px] font-semibold text-[#635C72]">
-                      Corte anterior ({prevCutShort}): tendencia{' '}
+                      Periodo anterior ({dynPrevLabel}): ritmo{' '}
                       <strong>{prevN.deltaPct > 0 ? `+${prevN.deltaPct}%` : `${prevN.deltaPct}%`}</strong>
                     </div>
                   )}
@@ -886,7 +923,7 @@ export default function StrategicIntelligenceView({
           tag="Desglose Territorial"
           icon={MapPin}
           title={`Qué se Dice por Municipio y Corredor Metropolitano · ${activeSysMeta.short}`}
-          subtitle="Cada círculo del mapa se rellena con el porcentaje real de menciones positivas (verde), neutras (gris) y negativas (rojo) en ese corredor."
+          subtitle={`Ventana ${windowSlice?.rangeLabel || '30 días'}: cada círculo del mapa se rellena con el porcentaje real de menciones positivas (verde), neutras (gris) y negativas (rojo) en ese corredor.`}
           rightControl={
             <div className="flex flex-wrap items-center gap-2">
               <SystemFilterPills value={activeSystem} onChange={setSystem} compact />
@@ -922,7 +959,7 @@ export default function StrategicIntelligenceView({
           <div className="min-w-0 lg:col-span-5">
             {territoryView === 'map' ? (
               <MetroCorridorGeoMap
-                corridors={p5}
+                corridors={activeCorridors}
                 selectedIdx={selectedCorridorIdx}
                 onSelect={setSelectedCorridorIdx}
                 systemCode={activeSystem}
@@ -945,7 +982,7 @@ export default function StrategicIntelligenceView({
           </div>
 
           <div className="min-w-0 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
-            {p5.map((ter, idx) => {
+            {activeCorridors.map((ter, idx) => {
               const total = ter.mentions || 1;
               const posPct = Number(((ter.positive / total) * 100).toFixed(1));
               const negPct = Number(((ter.negative / total) * 100).toFixed(1));
