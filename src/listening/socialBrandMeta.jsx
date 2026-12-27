@@ -455,7 +455,7 @@ export function SystemFilterCards({
               </div>
             </div>
             <div className="flex items-center gap-2 text-[11px] text-[#635C72]">
-              <span>Histórico Brand24 verificado: <strong>25 dic 2025 – 24 dic 2026</strong> (365 días)</span>
+              <span>Histórico Brum verificado: <strong>25 dic 2025 – 24 dic 2026</strong> (365 días)</span>
               <button
                 type="button"
                 onClick={() => setShowCustomDates(false)}

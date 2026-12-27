@@ -77,6 +77,13 @@ import {
   SYSTEM_META,
   SystemFilterCards,
 } from './socialBrandMeta';
+import BrumAiDrawer from '../components/BrumAiDrawer';
+import {
+  buildMovilidadAiContext,
+  buildMovilidadFallbackAnswer,
+  getMovilidadDomainConfig,
+  MOVILIDAD_PERIOD_OPTIONS,
+} from '../utils/brumAiDomain';
 
 const SYSTEM_REGEX = {
   AM: /aerometro|aero metro|cablev[ií]a|telef[eé]rico|pamplona|roosevelt|árboles|arboles|mixco/i,
@@ -210,6 +217,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
   const [mentionSentiment, setMentionSentiment] = useState('ALL');
   const [mentionScope, setMentionScope] = useState('ALL');
   const [mentionSearch, setMentionSearch] = useState('');
+  const [brumAiOpen, setBrumAiOpen] = useState(false);
   const [dark, setDark] = useState(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -381,7 +389,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
         excerpt: `Publicación verificada de ${a.name} (${formatInt(a.followers || 0)} seguidores) sobre ${sysProf.name} en ${a.source || 'redes'}.`,
         narrative: sysProf.name,
         classification: a.followers >= 100000 ? 'Medio / Gran alcance' : a.followers >= 1000 ? 'Creador / Voz activa' : 'Cuenta ciudadana',
-        sourceDoc: a.url ? 'Ver publicación original' : 'Brand24 verificado',
+        sourceDoc: a.url ? 'Ver publicación original' : 'Monitoreo Brum verificado',
         url: a.url || '',
       }));
       base = [...matchingSample, ...authorPosts];
@@ -415,6 +423,20 @@ export default function SocialListeningApp({ onSwitchModule }) {
     mentionSearch,
     activeRule,
   ]);
+
+  const movilidadAiContext = useMemo(
+    () =>
+      buildMovilidadAiContext({
+        data,
+        windowSlice,
+        section,
+        activeSystem,
+        periodDays,
+      }),
+    [data, windowSlice, section, activeSystem, periodDays]
+  );
+
+  const movilidadDomainConfig = useMemo(() => getMovilidadDomainConfig(section), [section]);
 
   if (error) {
     return (
@@ -641,8 +663,18 @@ export default function SocialListeningApp({ onSwitchModule }) {
               </span>
             )}
             {/* Clean Siero-style Cut Date Pill + 365d badge */}
+            <button
+              type="button"
+              onClick={() => setBrumAiOpen(true)}
+              aria-label="Abrir BRUM AI"
+              title="Abrir asistente estratégico BRUM AI (Infografías, PDF y análisis en vivo)"
+              className="no-print inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#008991] to-[#00B4D8] px-3.5 text-xs font-extrabold text-white shadow-md shadow-cyan-950/30 ring-1 ring-white/30 transition hover:scale-[1.03] cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#F2BB39]" />
+              <span>BRUM AI</span>
+            </button>
             <span
-              title={data.meta.liveSyncStatus || 'Histórico verificado de 365 días en Brand24'}
+              title={data.meta.liveSyncStatus || 'Histórico verificado de 365 días · Monitoreo Brum'}
               className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/20"
             >
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
@@ -1404,7 +1436,7 @@ export default function SocialListeningApp({ onSwitchModule }) {
                       icon={TrendingUp}
                       title={`Evolución de los 6 ejes narrativos (${windowSlice.rangeLabel})`}
                       subtitle={`Volumen real y cambio entre 1ª mitad (${windowSlice.half1Label}) y 2ª mitad (${windowSlice.half2Label}) en la ventana seleccionada.`}
-                      badge={`${windowSlice.periodLabel} · Brand24 real`}
+                      badge={`${windowSlice.periodLabel} · Monitoreo real`}
                     />
                     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                       <div className="min-w-0 lg:col-span-5">
@@ -2377,6 +2409,17 @@ export default function SocialListeningApp({ onSwitchModule }) {
           </div>
         )}
       </main>
+
+      <BrumAiDrawer
+        context={movilidadAiContext}
+        domainConfig={movilidadDomainConfig}
+        periodOptions={MOVILIDAD_PERIOD_OPTIONS}
+        activePeriod={periodDays}
+        onChangePeriod={setPeriodDays}
+        fallbackBuilder={buildMovilidadFallbackAnswer}
+        open={brumAiOpen}
+        setOpen={setBrumAiOpen}
+      />
     </div>
   );
 }
