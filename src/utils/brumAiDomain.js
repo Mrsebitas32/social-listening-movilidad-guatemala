@@ -1,4 +1,4 @@
-import { formatInt, formatReach } from '../listening/listeningUtils';
+import { formatInt, formatReach } from '../listening/listeningUtils.js';
 
 export const MOVILIDAD_PERIOD_OPTIONS = [
   { id: 7, label: '7d' },
@@ -26,6 +26,8 @@ const SYSTEM_LABELS = {
   TG: 'Tránsito GT',
 };
 
+const asArr = (v) => (Array.isArray(v) ? v : []);
+
 export function buildMovilidadAiContext({ data, windowSlice, section, activeSystem, periodDays }) {
   if (!data || !windowSlice) return null;
   const w30 = data.windows?.w30 || {};
@@ -51,21 +53,21 @@ export function buildMovilidadAiContext({ data, windowSlice, section, activeSyst
     .filter(Boolean)
     .sort((a, b) => b.mentions - a.mentions);
 
-  const platforms = (windowSlice.platforms || w30.platforms || []).slice(0, 8).map((p) => ({
+  const platforms = asArr(windowSlice.platforms || w30.platforms).slice(0, 8).map((p) => ({
     platform: p.platform,
     mentions: p.mentions || 0,
     share_pct: p.sharePct,
     negative_rate_pct: p.negativeRatePct,
   }));
 
-  const emotions = (windowSlice.emotions?.items || w30.emotions?.items || []).slice(0, 10).map((e) => ({
+  const emotions = asArr(windowSlice.emotions?.items || w30.emotions?.items).slice(0, 10).map((e) => ({
     label: e.label,
     pct: e.pct ?? e.sharePct,
     mentions: e.mentions,
     polarity: e.polarity,
   }));
 
-  const narratives = (w30.narratives || w30.thematicNarratives || []).slice(0, 8).map((n) => ({
+  const narratives = asArr(w30.narratives || w30.thematicNarratives).slice(0, 8).map((n) => ({
     name: n.title || n.name || n.narrative,
     mentions: n.mentions || n.volume || 0,
     share_pct: n.sharePct ?? null,
@@ -73,7 +75,7 @@ export function buildMovilidadAiContext({ data, windowSlice, section, activeSyst
     risk: n.risk || null,
   }));
 
-  const episodes = (w30.episodes || []).slice(0, 6).map((ep) => ({
+  const episodes = asArr(w30.episodes).slice(0, 6).map((ep) => ({
     dates: ep.dates,
     title: ep.title,
     volume: ep.volume,
@@ -114,9 +116,9 @@ export function buildMovilidadAiContext({ data, windowSlice, section, activeSyst
     emotions,
     narratives,
     episodes,
-    hashtags: (w30.hashtags || []).slice(0, 8).map((h) => ({ tag: h.tag || h.name, mentions: h.mentions || h.count })),
-    alerts: (data.strategicPillars?.alerts || data.alerts || []).slice(0, 5),
-    key_quotes: (data.verifiedMentionsSample || []).slice(0, 8).map((m) => ({
+    hashtags: asArr(w30.hashtags).slice(0, 8).map((h) => ({ tag: h.tag || h.name, mentions: h.mentions || h.count })),
+    alerts: asArr(data.strategicPillars?.alerts || data.alerts).slice(0, 5),
+    key_quotes: asArr(data.verifiedMentionsSample).slice(0, 8).map((m) => ({
       platform: m.platform,
       author: m.author,
       sentiment: m.sentiment,
